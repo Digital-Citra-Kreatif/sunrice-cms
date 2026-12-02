@@ -67,6 +67,25 @@ final class Access
     }
 
     /**
+     * Whose trashed entries in a collection a user may see: false for
+     * none, null for everyone's (they may delete any), or their own id
+     * (they may delete only their own: cms.entries.delete-own), so that
+     * whoever can trash an entry can find it in the trash and restore it.
+     */
+    public static function trashedEntriesBy(?Authorizable $user, Collection $collection): int|string|false|null
+    {
+        if ($user === null) {
+            return false;
+        }
+        if (self::entries($user, 'delete', $collection)) {
+            return null;
+        }
+        $id = $user instanceof Model ? $user->getKey() : null;
+
+        return (is_int($id) || is_string($id)) && $user->can('cms.entries.delete-own') && self::entries($user, 'view', $collection) ? $id : false;
+    }
+
+    /**
      * The collections whose entries a user may view (or more).
      *
      * @return \Illuminate\Database\Eloquent\Collection<int, Collection>

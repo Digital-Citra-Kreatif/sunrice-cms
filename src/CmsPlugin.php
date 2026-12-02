@@ -290,7 +290,7 @@ final class CmsPlugin extends BasePlugin
                     Route::post('entries/{entry}/restore', 'restore')->name('entries.restore')->middleware($guard('entries', 'delete'))->withTrashed();
                     Route::post('entries/{entry}/translations', 'addTranslation')->name('entries.translations.store')->middleware($guard('entries', 'add-translation'));
                     Route::delete('entries/{entry}/translations/{locale}', 'removeTranslation')->name('entries.translations.destroy')->middleware($guard('entries', 'delete'));
-                    Route::post('entries/{entry}/translations/{locale}/translate', 'translate')->name('entries.translations.translate')->middleware($guard('entries', 'update'));
+                    Route::post('entries/{entry}/translations/{locale}/translate', 'translate')->name('entries.translations.translate')->middleware([$guard('entries', 'update'), 'throttle:sunrice-translate']);
                     Route::post('entries/{entry}/revisions/{revision}/restore', 'restoreRevision')->name('entries.revisions.restore')->middleware($guard('entries', 'update'));
                     Route::get('entries/{entry}/revisions/{revision}/compare', 'compareRevision')->name('entries.revisions.compare')->middleware($guard('entries', 'view'));
                     Route::get('entries/{entry}/translations/{locale}/compare-live', 'compareLive')->name('entries.translations.compare-live')->middleware($guard('entries', 'view'));

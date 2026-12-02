@@ -39,8 +39,9 @@ final class SetSiteLocale
         $plain = Locales::prefix($default) === '' && ! in_array($default, Locales::segments(), true);
         if ($plain && in_array($request->method(), ['GET', 'HEAD'], true) && ($path === "/{$default}" || str_starts_with($path, "/{$default}/"))) {
             $query = $request->getQueryString();
+            $target = '/'.ltrim(substr($path, strlen($default) + 1), '/');
 
-            return SiteRedirect::to(url(substr($path, strlen($default) + 1) ?: '/').($query === null || $query === '' ? '' : "?{$query}"), 301);
+            return SiteRedirect::to(url($target).($query === null || $query === '' ? '' : "?{$query}"), 301);
         }
         app()->setLocale(app(Site::class)->locale($path));
 

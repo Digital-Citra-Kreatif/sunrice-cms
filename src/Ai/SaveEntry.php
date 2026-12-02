@@ -40,16 +40,21 @@ final class SaveEntry extends CmsTool
                     return Response::error('Give the "collection" to create the entry in (cms_list_entries lists them), or an "id" to change one.');
                 }
                 if (! $this->may('create', $collection)) {
-                    return $this->denied('create entries in '.$collection->title);
+                    return $this->may('view', $collection)
+                        ? $this->denied('create entries in this collection')
+                        : Response::error('No such collection. cms_list_entries lists them.');
                 }
                 if ($publishing && ! $this->may('publish', $collection)) {
-                    return $this->denied('publish entries of '.$collection->title);
+                    return $this->denied('publish entries in this collection');
                 }
                 $translation = app(CreateEntry::class)->handle($collection, $input + ($terms !== null ? ['terms' => $terms] : []));
             } else {
                 $entry = $this->findEntry($request);
                 if ($entry instanceof Response) {
                     return $entry;
+                }
+                if (! $this->may('view', $entry->collection)) {
+                    return Response::error('No such entry. cms_list_entries lists them.');
                 }
                 $translation = $this->findTranslation($request, $entry);
                 if ($translation instanceof Response) {
@@ -63,7 +68,7 @@ final class SaveEntry extends CmsTool
                     return $this->denied('change this entry\'s terms');
                 }
                 if ($publishing && ! $this->may('publish', $entry->collection)) {
-                    return $this->denied('publish entries of '.$entry->collection->title);
+                    return $this->denied('publish entries in this collection');
                 }
                 $translation = app(SaveDraft::class)->handle($translation, $input + ($terms !== null ? ['terms' => $terms] : []));
             }

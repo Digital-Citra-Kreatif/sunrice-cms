@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunrice\Cms\Actions\Entries;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use Sunrice\Cms\Models\EntryTranslation;
 use Sunrice\Cms\Translation\ContentTranslator;
@@ -37,10 +38,20 @@ final class MachineTranslateEntry
         if ($version !== null && (string) $version !== (string) $translation->version) {
             throw ValidationException::withMessages(['version' => __('Someone else saved this entry after you opened it. Reload to see their changes.')]);
         }
-        $translator = new ContentTranslator($this->translators->make(), $main->locale, $translation->locale);
-        $translator->entry($translation->entry);
-        $translation->entry->unsetRelation('translations');
 
-        return $translator->stats();
+        $lock = Cache::lock('sunrice:translate:'.$translation->id, 120);
+        if (! $lock->get()) {
+            throw ValidationException::withMessages(['locale' => __('This translation is already being machine-translated. Try again in a moment.')]);
+        }
+
+        try {
+            $translator = new ContentTranslator($this->translators->make(), $main->locale, $translation->locale);
+            $translator->entry($translation->entry);
+            $translation->entry->unsetRelation('translations');
+
+            return $translator->stats();
+        } finally {
+            $lock->release();
+        }
     }
 }

@@ -66,7 +66,7 @@ Editors write entries under **Content → Entries**: a list per collection (see 
 | `cms.entries.create` | Create and duplicate entries. |
 | `cms.entries.update` | Save drafts and restore revisions. |
 | `cms.entries.publish` | Publish (now or on a date) and unpublish, also several at once. |
-| `cms.entries.delete` | Move entries to the trash, restore them and delete them permanently, also several at once. |
+| `cms.entries.delete` | Move entries to the trash, restore them and delete them permanently, also several at once. The trash (the list's and `cms_list_entries`') shows only to those who may delete: everyone's entries with this, their own with `delete-own`. |
 | `cms.entries.export` | Download a collection's entries as CSV (with `view`). |
 | `cms.entries.update-own`, `.delete-own` | The same, for entries they created, in collections they may view. |
 | `cms.entries.translate` | Add other languages to entries and save their drafts (not the main one), in collections they may view, and translate what visitors read outside entries ([Content → Translations](#what-visitors-read-outside-entries)): to keep a translator to some collections, give them those collections' **View** (`cms.entries.{collection}.view`) instead of `cms.entries.view`. Not what every language shares: Page settings (parent, template, blueprint, comments) and the order of entries need `cms.entries.update` (or `update-own`). |

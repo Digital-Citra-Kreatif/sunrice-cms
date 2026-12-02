@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Sunrice\Cms\Actions\Entries\EntryInput;
 use Sunrice\Cms\Fields\Schema;
+use Sunrice\Cms\Fields\Types\Link;
 
 /**
  * Field values kept per language outside entries: globals, listing pages,
@@ -65,7 +66,8 @@ final class LanguageValues
         if ($complete !== null) {
             $merged = $schema->withShared($merged, $complete);
         }
-        $rules = $main === null ? $editable->rules($merged) : $editable->translationRules($merged);
+        // Links already stored are kept (Link::retaining()).
+        $rules = Link::retaining(fn (): array => $main === null ? $editable->rules($merged) : $editable->translationRules($merged), $schema, $stored, $main);
         Validator::make(['data' => $merged], $rules, [], EntryInput::attributes($editable, array_keys($rules), data: $merged))->validate();
         $data = $editable->normalize($merged);
 

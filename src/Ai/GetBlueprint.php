@@ -13,6 +13,7 @@ use Sunrice\Cms\Models\Blueprint;
 use Sunrice\Cms\Models\Collection;
 use Sunrice\Cms\Models\Fieldset;
 use Sunrice\Cms\Models\Taxonomy;
+use Sunrice\Cms\Support\Access;
 
 #[IsReadOnly]
 #[Description('Without "handle": the blueprints (the fields of collections, taxonomies, global sets, forms, listing pages and taxonomy index pages) with what uses them (handles of collections, listing_pages: collections, taxonomies, index_pages: taxonomies) or, with "kind": "fieldset", the fieldsets (reusable groups of fields, also blocks). With one: its title and field definitions as saved (a field\'s "width", when there, is how much of the row it takes in the editor, in percent; "hint" and "hint_tooltip", when there, show at the right of its label), to change and send back whole to cms_save_blueprint. cms_field_types lists the field types and their settings.')]
@@ -22,10 +23,11 @@ final class GetBlueprint extends CmsTool
 
     public function handle(Request $request): Response
     {
-        if (! $this->can('cms.blueprints.view')) {
-            return $this->denied('view blueprints');
-        }
         $fieldset = $request->get('kind') === 'fieldset';
+        $area = $fieldset ? 'fieldsets' : 'blueprints';
+        if (! $this->can("cms.{$area}.view")) {
+            return $this->denied("view {$area}");
+        }
         $class = $fieldset ? Fieldset::class : Blueprint::class;
         $handle = $request->get('handle');
         if ((! is_string($handle) || $handle === '') && $fieldset) {
@@ -40,13 +42,22 @@ final class GetBlueprint extends CmsTool
                     $usedBy[$blueprint][$what][] = $handle;
                 }
             };
+            $seeCollections = $this->can('cms.collections.view');
             foreach (Collection::query()->orderBy('handle')->get(['handle', 'blueprint', 'blueprints', 'listing_blueprint']) as $collection) {
+                if (! $seeCollections && ! $this->may('view', $collection)) {
+                    continue;
+                }
                 foreach ([$collection->blueprint, ...($collection->blueprints ?? [])] as $blueprint) {
                     $use($blueprint, 'collections', $collection->handle);
                 }
                 $use($collection->listing_blueprint, 'listing_pages', $collection->handle);
             }
+            $seeTaxonomies = $this->can('cms.taxonomies.view');
+            $user = $this->user();
             foreach (Taxonomy::query()->orderBy('handle')->get(['handle', 'blueprint', 'index_blueprint']) as $taxonomy) {
+                if (! $seeTaxonomies && ! Access::terms($user, 'view', $taxonomy)) {
+                    continue;
+                }
                 $use($taxonomy->blueprint, 'taxonomies', $taxonomy->handle);
                 $use($taxonomy->index_blueprint, 'index_pages', $taxonomy->handle);
             }

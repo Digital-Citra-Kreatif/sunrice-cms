@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunrice\Cms;
 
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Translation\Loader;
@@ -14,6 +15,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\Translator;
@@ -91,6 +93,14 @@ final class CmsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        RateLimiter::for('sunrice-translate', function (Request $request): Limit {
+            $perMinute = config('sunrice-cms.translation.requests_per_minute', 20);
+            $limit = is_numeric($perMinute) ? max(1, (int) $perMinute) : 20;
+            $key = $request->user()?->getAuthIdentifier();
+
+            return Limit::perMinute($limit)->by(is_scalar($key) ? (string) $key : (string) $request->ip());
+        });
+
         $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
         $this->loadViewsFrom(dirname(__DIR__).'/resources/views', 'sunrice-cms');
         // What visitors read (sunrice-cms::site.*); with another loader than Laravel's, Indonesian for its own lines too.

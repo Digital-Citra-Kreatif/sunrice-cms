@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunrice\Cms\Fields;
 
+use Sunrice\Cms\Fields\Types\Link;
 use Sunrice\Cms\Fields\Types\Missing;
 
 /**
@@ -270,15 +271,20 @@ final class Schema
     public function rules(array $data, string $prefix = 'data'): array
     {
         $rules = [];
-        foreach ($this->fields as $field) {
-            $key = $prefix === '' ? $field->handle : $prefix.'.'.$field->handle;
-            $type = $this->type($field);
-            // Required or nullable first, so an empty required field says "is required".
-            $own = [$key => [$field->required ? 'required' : 'nullable', ...$type->rules($field), ...$field->validation]]
-                + $type->nestedRules($field, $key, $data[$field->handle] ?? null);
-            // Hidden by its condition: nothing in it is required, but what
-            // it keeps (it's stored as it is) is still checked.
-            $rules += $field->isShownWith($data) ? $own : array_map(self::optional(...), $own);
+        Link::beginValidation();
+        try {
+            foreach ($this->fields as $field) {
+                $key = $prefix === '' ? $field->handle : $prefix.'.'.$field->handle;
+                $type = $this->type($field);
+                // Required or nullable first, so an empty required field says "is required".
+                $own = [$key => [$field->required ? 'required' : 'nullable', ...$type->rules($field), ...$field->validation]]
+                    + $type->nestedRules($field, $key, $data[$field->handle] ?? null);
+                // Hidden by its condition: nothing in it is required, but what
+                // it keeps (it's stored as it is) is still checked.
+                $rules += $field->isShownWith($data) ? $own : array_map(self::optional(...), $own);
+            }
+        } finally {
+            Link::endValidation();
         }
 
         return $rules;

@@ -27,7 +27,7 @@ final class SaveMenu extends CmsTool
         if ($menu === null) {
             return Response::error('No such menu. Create it with save_record (resource "menus") first.');
         }
-        app(Save::class)->handle($menu, self::withoutIds($args['items']), $args['version'] ?? null);
+        app(Save::class)->handle($menu, self::withoutIds($args['items']), $args['version'] ?? null, $this->user());
         $menu->load('items');
 
         return $this->json(['saved' => true, 'handle' => $menu->handle, 'version' => $menu->version, 'items' => GetMenu::tree($menu->items->all(), null)]);

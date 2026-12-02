@@ -185,9 +185,10 @@ return [
         'model' => env('SUNRICE_TRANSLATE_MODEL'),
         'gemini_key' => env('SUNRICE_GEMINI_KEY'),
         'openrouter_key' => env('SUNRICE_OPENROUTER_KEY'),
-        // Strings per request, and seconds a request may take.
+        // Strings per request, seconds a request may take, and requests per minute.
         'batch_size' => 40,
         'timeout' => 120,
+        'requests_per_minute' => (int) env('SUNRICE_TRANSLATE_PER_MINUTE', 20),
     ],
 
     'revisions' => [

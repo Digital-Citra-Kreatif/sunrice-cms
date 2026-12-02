@@ -164,6 +164,17 @@ final class Flexible extends FieldType
         return ['blocks' => $blocks] + parent::toAdmin($field, $schema);
     }
 
+    /**
+     * The fields of one of a flexible field's block types (null when it
+     * isn't one of its blocks or its fieldset is gone).
+     *
+     * @internal
+     */
+    public function blockSchema(Field $field, string $type): ?Schema
+    {
+        return in_array($type, $field->configStrings('blocks'), true) ? $this->schema($type) : null;
+    }
+
     private function schema(string $fieldset, int $depth = 0): ?Schema
     {
         $fields = app(Fieldsets::class)->fields($fieldset);

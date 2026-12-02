@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator as ValidatorInstance;
 use Sunrice\Cms\Fields\Schema;
+use Sunrice\Cms\Fields\Types\Link;
 use Sunrice\Cms\Models\Collection;
 use Sunrice\Cms\Models\EntryTranslation;
 use Sunrice\Cms\Site\RouteConflicts;
@@ -37,17 +38,19 @@ final class EntryInput
      * @param  bool  $main  whether it's the main language (another doesn't require the shared fields inside groups, rows and blocks: Schema::translationRules())
      * @param  string|null  $kept  the slug it has now (its draft's when saving the draft, its live one when publishing): kept,
      *                             it isn't checked against fixed addresses again, so a clash made before doesn't stop other changes
+     * @param  list<array<mixed>|null>  $stored  what the entry stores now (its draft, live and main language's data), read with $storedSchema
+     *                                           (the entry's whole schema): links already in its Link fields are kept (Link::retaining())
      * @return array{title: string, slug: string, data: array<string, mixed>}
      *
      * @throws ValidationException
      */
-    public static function validate(Schema $schema, mixed $title, mixed $slug, array $data, int $collectionId, string $locale, ?int $except, bool $main = true, ?string $kept = null): array
+    public static function validate(Schema $schema, mixed $title, mixed $slug, array $data, int $collectionId, string $locale, ?int $except, bool $main = true, ?string $kept = null, array $stored = [], ?Schema $storedSchema = null): array
     {
         // The slugs whose page would be at a listing or index page's address, matched first (RouteConflicts):
         // read only for a slug that changes or is made from the title.
         $fixed = is_string($slug) && $slug !== '' && $slug === $kept ? [] : self::fixedSlugs($collectionId, $locale);
         $rules = ['title' => ['required', 'string', 'max:255'], 'slug' => ['nullable', 'string', 'max:200', 'regex:'.self::SLUG], 'data' => ['array']]
-            + ($main ? $schema->rules($data) : $schema->translationRules($data));
+            + Link::retaining(fn (): array => $main ? $schema->rules($data) : $schema->translationRules($data), $storedSchema ?? $schema, ...$stored);
         $validator = Validator::make(
             ['title' => $title, 'slug' => $slug, 'data' => $data],
             $rules,

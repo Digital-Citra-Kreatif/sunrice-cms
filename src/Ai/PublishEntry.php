@@ -27,12 +27,15 @@ final class PublishEntry extends CmsTool
         if ($entry instanceof Response) {
             return $entry;
         }
+        if (! $this->may('view', $entry->collection)) {
+            return Response::error('No such entry. cms_list_entries lists them.');
+        }
         $translation = $this->findTranslation($request, $entry);
         if ($translation instanceof Response) {
             return $translation;
         }
         if (! $this->may('publish', $entry->collection)) {
-            return $this->denied('publish entries of '.$entry->collection->title);
+            return $this->denied('publish this entry');
         }
         $at = $request->get('published_at');
         try {

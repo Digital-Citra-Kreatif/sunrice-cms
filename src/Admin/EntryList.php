@@ -100,6 +100,15 @@ final class EntryList
     /** @var \Illuminate\Database\Eloquent\Collection<int, Taxonomy>|null */
     private ?\Illuminate\Database\Eloquent\Collection $taxonomies = null;
 
+    /** @var \Illuminate\Database\Eloquent\Collection<int, Collection>|null */
+    private ?\Illuminate\Database\Eloquent\Collection $viewableCollections = null;
+
+    /** @var list<string>|null */
+    private ?array $fieldTaxonomies = null;
+
+    /** Whose trashed entries are listed: null for everyone's, an author id, false for none. */
+    private int|string|false|null $trashedBy = false;
+
     public function __construct(private readonly Collection $collection, Request $request, private readonly ?Authenticatable $user, Preferences $preferences)
     {
         $this->fields = $this->fieldColumns();
@@ -107,10 +116,14 @@ final class EntryList
 
         $search = $request->query('search');
         $this->search = is_string($search) ? mb_substr(trim($search), 0, 200) : '';
+        // Whose trashed entries they may see (Access::trashedEntriesBy()): any, their own, or none.
+        $this->trashedBy = $this->user instanceof Authorizable ? Access::trashedEntriesBy($this->user, $collection) : false;
+        $canTrash = $this->trashedBy !== false;
         $status = $request->query('status');
         // "trash" too, as people type it.
         $status = $status === 'trash' ? 'trashed' : $status;
-        $this->status = is_string($status) && in_array($status, self::STATUSES, true) ? $status : ($request->boolean('trashed') ? 'trashed' : '');
+        $requested = is_string($status) && in_array($status, self::STATUSES, true) ? $status : ($request->boolean('trashed') ? 'trashed' : '');
+        $this->status = $requested === 'trashed' && ! $canTrash ? '' : $requested;
         $author = $request->query('author');
         $this->author = is_string($author) && ctype_digit($author) ? (int) $author : null;
         $terms = $request->query('terms');
@@ -151,6 +164,9 @@ final class EntryList
             ->where('locale', $this->locale)
             ->whereHas('entry', function (Builder $entry): void {
                 $this->status === 'trashed' ? $entry->onlyTrashed() : $entry->withoutTrashed();
+                if ($this->status === 'trashed' && $this->trashedBy !== null && $this->trashedBy !== false) {
+                    $entry->where('author_id', $this->trashedBy);
+                }
                 if ($this->author !== null) {
                     $entry->where('author_id', $this->author);
                 }
@@ -248,7 +264,7 @@ final class EntryList
             $data = $shown === [] ? [] : $translation->completeData(true);
             $cells = [];
             foreach ($shown as $handle => $column) {
-                $cells[self::FIELD.$handle] = $this->cell($data[$handle] ?? null, $column, $titles, true);
+                $cells[self::FIELD.$handle] = $this->cell($data[$handle] ?? null, $column, $titles[$handle] ?? [], true);
             }
             $author = $translation->entry->author_id;
 
@@ -338,16 +354,24 @@ final class EntryList
     }
 
     /**
-     * Entries' titles by id, in the list's language or else the main one.
+     * Entries' titles by id, in the list's language or else the main one, scoped to viewable collections.
      *
      * @param  list<int>  $ids
      * @return array<int, string>
      */
     private function entryTitlesById(array $ids): array
     {
+        $allowed = array_values(array_map(fn (Collection $collection): int => $collection->id, $this->viewableCollections()->all()));
+        if ($ids === [] || $allowed === []) {
+            return [];
+        }
         $titles = [];
         foreach (array_chunk($ids, 500) as $chunk) {
-            $rows = EntryTranslation::query()->whereIn('entry_id', $chunk)->whereIn('locale', array_unique([$this->locale, Locales::default()]))->get(['entry_id', 'locale', 'draft_title']);
+            $rows = EntryTranslation::query()
+                ->whereIn('entry_id', $chunk)
+                ->whereIn('collection_id', $allowed)
+                ->whereIn('locale', array_unique([$this->locale, Locales::default()]))
+                ->get(['entry_id', 'locale', 'draft_title']);
             foreach ($rows as $row) {
                 if ($row->locale === $this->locale || ! isset($titles[$row->entry_id])) {
                     $titles[$row->entry_id] = $row->draft_title;
@@ -359,17 +383,25 @@ final class EntryList
     }
 
     /**
-     * Terms' titles by id, in the list's language or else the main one.
+     * Terms' titles by id, in the list's language or else the main one, scoped to accessible taxonomies.
      *
      * @param  list<int>  $ids
      * @return array<int, string>
      */
     private function termTitlesById(array $ids): array
     {
+        if ($ids === []) {
+            return [];
+        }
+        $attachedIds = $this->taxonomies()->pluck('id')->all();
+        $fieldHandles = $this->fieldTaxonomyHandles();
+        $actor = $this->user instanceof Authorizable ? $this->user : null;
         $titles = [];
         foreach (array_chunk($ids, 500) as $chunk) {
-            foreach (Term::withTrashed()->with('translations')->whereKey($chunk)->get() as $term) {
-                $titles[$term->id] = $term->title($this->locale);
+            foreach (Term::withTrashed()->with(['translations', 'taxonomy'])->whereKey($chunk)->get() as $term) {
+                if ($actor !== null && (in_array($term->taxonomy_id, $attachedIds, true) || in_array($term->taxonomy->handle, $fieldHandles, true) || Access::terms($actor, 'view', $term->taxonomy))) {
+                    $titles[$term->id] = $term->title($this->locale);
+                }
             }
         }
 
@@ -586,11 +618,12 @@ final class EntryList
     }
 
     /**
-     * The main-language titles of the entries that shown entries fields point at, one query.
+     * The main-language titles of the entries that shown entries fields point at, one query,
+     * scoped to collections the user may view and each field's configured collections.
      *
      * @param  list<EntryTranslation>  $translations
      * @param  array<string, array{field: Field, kind: string, label: string, sortable: bool, translatable: bool}>  $shown
-     * @return array<int, string>
+     * @return array<string, array<int, string>>
      */
     private function entryTitles(array $translations, array $shown): array
     {
@@ -607,15 +640,44 @@ final class EntryList
                 }
             }
         }
-        if ($ids === []) {
+        $viewable = $this->viewableCollections();
+        if ($ids === [] || $viewable->isEmpty()) {
             return [];
         }
-        $titles = [];
-        foreach (EntryTranslation::query()->whereIn('entry_id', array_keys($ids))->where('locale', Locales::default())->get(['entry_id', 'draft_title']) as $translation) {
-            $titles[$translation->entry_id] = $translation->draft_title;
+        $allowedById = [];
+        foreach ($viewable as $collection) {
+            $allowedById[$collection->id] = $collection->handle;
+        }
+        $rows = EntryTranslation::query()
+            ->whereIn('entry_id', array_keys($ids))
+            ->whereIn('collection_id', array_keys($allowedById))
+            ->where('locale', Locales::default())
+            ->get(['entry_id', 'collection_id', 'draft_title']);
+
+        $byHandle = [];
+        foreach ($handles as $handle) {
+            $configured = $shown[$handle]['field']->configStrings('collections');
+            foreach ($rows as $row) {
+                $collectionHandle = $allowedById[$row->collection_id] ?? null;
+                if ($collectionHandle !== null && ($configured === [] || in_array($collectionHandle, $configured, true))) {
+                    $byHandle[$handle][$row->entry_id] = $row->draft_title;
+                }
+            }
         }
 
-        return $titles;
+        return $byHandle;
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Collection<int, Collection> */
+    private function viewableCollections(): \Illuminate\Database\Eloquent\Collection
+    {
+        if ($this->viewableCollections !== null) {
+            return $this->viewableCollections;
+        }
+
+        return $this->viewableCollections = $this->user instanceof Authorizable
+            ? Access::collections($this->user)
+            : new \Illuminate\Database\Eloquent\Collection;
     }
 
     /**
@@ -734,6 +796,39 @@ final class EntryList
     private function taxonomies(): \Illuminate\Database\Eloquent\Collection
     {
         return $this->taxonomies ??= $this->collection->taxonomies()->orderBy('title')->get();
+    }
+
+    /**
+     * Handles of taxonomies referenced by `terms` fields across this collection's blueprints.
+     *
+     * @return list<string>
+     */
+    private function fieldTaxonomyHandles(): array
+    {
+        if ($this->fieldTaxonomies !== null) {
+            return $this->fieldTaxonomies;
+        }
+        $handles = [];
+        $walk = function (array $fields) use (&$walk, &$handles): void {
+            foreach ($fields as $field) {
+                if (! is_array($field)) {
+                    continue;
+                }
+                if (($field['type'] ?? null) === 'terms' && is_string($field['taxonomy'] ?? null) && $field['taxonomy'] !== '') {
+                    $handles[] = $field['taxonomy'];
+                }
+                foreach (['fields', 'blocks'] as $key) {
+                    if (is_array($field[$key] ?? null)) {
+                        $walk($field[$key]);
+                    }
+                }
+            }
+        };
+        foreach ($this->collection->allSchemas() as $schema) {
+            $walk($schema->toAdmin());
+        }
+
+        return $this->fieldTaxonomies = array_values(array_unique($handles));
     }
 
     /**

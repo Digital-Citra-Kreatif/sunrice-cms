@@ -20,21 +20,29 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class CspNonceReplacer implements Replacer
 {
-    protected const PLACEHOLDER = '__sunrice_csp_nonce__';
+    protected const PLACEHOLDER_HEADER = 'X-Sunrice-Csp-Placeholder';
 
     protected const HEADERS = ['Content-Security-Policy', 'Content-Security-Policy-Report-Only'];
 
     public function prepareResponseToCache(Response $response): void
     {
         $nonce = $this->nonce();
-        if ($nonce !== '') {
-            $this->swap($response, $nonce, self::PLACEHOLDER);
+        if ($nonce === '') {
+            return;
         }
+        // Per-response random sentinel so user text in a cached page cannot trigger nonce substitution.
+        $placeholder = '__sunrice_csp_'.bin2hex(random_bytes(16)).'__';
+        $this->swap($response, $nonce, $placeholder);
+        $response->headers->set(self::PLACEHOLDER_HEADER, $placeholder);
     }
 
     public function replaceInCachedResponse(Response $response): void
     {
-        $this->swap($response, self::PLACEHOLDER, $this->nonce());
+        $placeholder = $response->headers->get(self::PLACEHOLDER_HEADER);
+        $response->headers->remove(self::PLACEHOLDER_HEADER);
+        if (is_string($placeholder) && $placeholder !== '') {
+            $this->swap($response, $placeholder, $this->nonce());
+        }
     }
 
     private function swap(Response $response, string $from, string $to): void

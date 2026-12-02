@@ -43,8 +43,8 @@ final class GetEntry extends CmsTool
         if ($entry instanceof Response) {
             return $entry;
         }
-        if (! $this->may('view', $entry->collection)) {
-            return $this->denied('view entries of '.$entry->collection->title);
+        if (! $this->may('view', $entry->collection) || ($entry->trashed() && ! $this->may('delete', $entry->collection, $entry))) {
+            return Response::error('No such entry. cms_list_entries lists them.');
         }
         $translation = $this->findTranslation($request, $entry);
         if ($translation instanceof Response) {

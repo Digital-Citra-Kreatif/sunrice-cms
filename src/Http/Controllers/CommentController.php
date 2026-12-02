@@ -36,8 +36,9 @@ final class CommentController
 
     public function index(Request $request): Response
     {
+        $canDelete = $request->user()?->can('cms.comments.delete') ?? false;
         $tab = $request->query('status');
-        $tab = is_string($tab) && isset(self::TABS[$tab]) ? $tab : 'all';
+        $tab = is_string($tab) && isset(self::TABS[$tab]) && ($tab !== 'trashed' || $canDelete) ? $tab : 'all';
         $search = $request->query('search');
         $search = is_string($search) ? trim(mb_substr($search, 0, 100)) : '';
         $collection = $request->query('collection');
@@ -61,7 +62,7 @@ final class CommentController
         }
         $counts = [];
         foreach (self::TABS as $name => $statuses) {
-            $counts[$name] = $name === 'trashed' ? $byStatus['trashed'] : array_sum(array_map(fn (string $status): int => $byStatus[$status] ?? 0, $statuses));
+            $counts[$name] = $name === 'trashed' ? ($canDelete ? $byStatus['trashed'] : 0) : array_sum(array_map(fn (string $status): int => $byStatus[$status] ?? 0, $statuses));
         }
         $comments = ($tab === 'trashed' ? $filtered()->onlyTrashed() : $filtered()->whereIn('status', self::TABS[$tab]))
             ->with(['entry.collection', 'entry.translations', 'parent'])->latest()->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString();
@@ -140,7 +141,8 @@ final class CommentController
         }
         abort_unless($request->user()?->can($moderating ? 'cms.comments.moderate' : 'cms.comments.delete') ?? false, 403);
         $done = 0;
-        foreach (Comment::query()->withTrashed()->whereKey(array_slice($ids, 0, 200))->get() as $comment) {
+        $withTrashed = in_array($action, ['restore', 'delete'], true);
+        foreach (Comment::query()->when($withTrashed, fn (Builder $q) => $q->withTrashed())->whereKey(array_slice($ids, 0, 200))->get() as $comment) {
             match ($action) {
                 'approve' => $status->handle($comment, Comment::APPROVED),
                 'unapprove' => $status->handle($comment, Comment::PENDING),

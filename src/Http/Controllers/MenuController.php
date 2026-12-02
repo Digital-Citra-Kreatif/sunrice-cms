@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunrice\Cms\Http\Controllers;
 
+use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -17,6 +18,7 @@ use Sunrice\Cms\Models\Menu;
 use Sunrice\Cms\Models\MenuItem;
 use Sunrice\Cms\Models\Taxonomy;
 use Sunrice\Cms\Models\Term;
+use Sunrice\Cms\Support\Access;
 use Sunrice\Cms\Support\Locales;
 
 /**
@@ -40,9 +42,12 @@ final class MenuController
         // Their terms, when there are few; else they're searched (the term picker).
         $listed = $withPages->isNotEmpty() && Term::query()->whereIn('taxonomy_id', $withPages->modelKeys())->count() <= TermsField::LISTED;
 
+        $user = $request->user();
+        $actor = $user instanceof Authorizable ? $user : null;
+
         return Inertia::render('Cms/Menus/Edit', [
             'menu' => ['handle' => $menu->handle, 'title' => $menu->title],
-            'items' => self::tree($menu->items->all(), null),
+            'items' => self::tree($menu->items->all(), null, $actor),
             // To refuse a save over someone else's newer one (SaveMenu).
             'version' => $menu->version,
             'locales' => Locales::all(),
@@ -70,7 +75,8 @@ final class MenuController
         $data = $request->validate(['items' => ['present', 'array']]);
         // The version the editor opened; none ("Save mine anyway") saves over whatever is there.
         $version = $request->input('version');
-        $save->handle($menu, $data['items'], is_int($version) || is_string($version) ? $version : null);
+        $user = $request->user();
+        $save->handle($menu, $data['items'], is_int($version) || is_string($version) ? $version : null, $user instanceof Authorizable ? $user : null);
 
         return back()->with('success', 'Menu saved.');
     }
@@ -114,7 +120,7 @@ final class MenuController
     }
 
     /** @return array{title: string, kind: string, live: bool, taxonomy?: int}|null */
-    private static function target(MenuItem $item): ?array
+    private static function target(MenuItem $item, ?Authorizable $user = null): ?array
     {
         if ($item->taxonomy !== null) {
             $taxonomy = $item->taxonomy;
@@ -127,8 +133,18 @@ final class MenuController
         }
         if ($item->entry !== null) {
             $main = $item->entry->mainTranslation();
+            if ($main === null) {
+                return null;
+            }
+            $live = $main->isLive() && ! $item->entry->trashed() && ! $item->entry->collection->trashed();
+            if (Access::entries($user, 'view', $item->entry->collection)) {
+                return ['title' => (string) $main->draft_title, 'kind' => $item->entry->collection->title, 'live' => $live];
+            }
+            if ($live) {
+                return ['title' => (string) ($main->title ?? ''), 'kind' => $item->entry->collection->title, 'live' => true];
+            }
 
-            return $main === null ? null : ['title' => (string) $main->draft_title, 'kind' => $item->entry->collection->title, 'live' => $main->isLive() && ! $item->entry->trashed()];
+            return ['title' => (string) __('Restricted entry'), 'kind' => $item->entry->collection->title, 'live' => false];
         }
         if ($item->term !== null) {
             $in = $item->collection;
@@ -137,9 +153,11 @@ final class MenuController
             // In a collection that's gone (or in the trash): not shown.
             $pages = $in === null ? $item->collection_id === null && ($taxonomy->route !== null || $withPages->isNotEmpty()) : ! $in->trashed() && $withPages->contains('id', $in->id);
             $kind = $in !== null ? $taxonomy->title.' · '.$in->title : ($taxonomy->route !== null ? __(':taxonomy · Shared page', ['taxonomy' => $taxonomy->title]) : $taxonomy->title);
+            $live = ! $item->term->trashed() && ! $taxonomy->trashed() && $pages;
+            $title = $live || Access::terms($user, 'view', $taxonomy) ? $item->term->title(Locales::default()) : (string) __('Restricted term');
 
             // Its taxonomy: where the editor searches for another term, in a big one.
-            return ['title' => $item->term->title(Locales::default()), 'kind' => $kind, 'live' => ! $item->term->trashed() && $pages, 'taxonomy' => $taxonomy->id];
+            return ['title' => $title, 'kind' => $kind, 'live' => $live, 'taxonomy' => $taxonomy->id];
         }
         if ($item->collection !== null) {
             return ['title' => $item->collection->title, 'kind' => __('Listing page'), 'live' => ! $item->collection->trashed() && $item->collection->listing_route !== null];
@@ -152,7 +170,7 @@ final class MenuController
      * @param  array<int, MenuItem>  $items
      * @return list<array<string, mixed>>
      */
-    private static function tree(array $items, ?int $parent): array
+    private static function tree(array $items, ?int $parent, ?Authorizable $user = null): array
     {
         $tree = [];
         foreach ($items as $item) {
@@ -163,12 +181,12 @@ final class MenuController
                     'taxonomy_id' => $item->taxonomy_id,
                     'collection_id' => $item->collection_id,
                     // For the editor: what it links to, and whether the site shows it.
-                    'target' => self::target($item),
+                    'target' => self::target($item, $user),
                     'url' => $item->url,
                     'labels' => (object) $item->labels,
                     'new_tab' => $item->new_tab,
                     'query' => $item->query_string,
-                    'children' => self::tree($items, $item->id),
+                    'children' => self::tree($items, $item->id, $user),
                 ];
             }
         }

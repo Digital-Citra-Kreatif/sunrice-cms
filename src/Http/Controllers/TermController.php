@@ -63,7 +63,8 @@ final class TermController
     {
         $locale = $request->query('locale');
         $locale = is_string($locale) && Locales::has($locale) ? $locale : Locales::default();
-        $trashed = $request->query('status') === 'trashed';
+        $canDelete = Access::terms($request->user(), 'delete', $taxonomy);
+        $trashed = $canDelete && $request->query('status') === 'trashed';
         $terms = Term::query()->when($trashed, fn ($q) => $q->onlyTrashed())->with('translations')->where('taxonomy_id', $taxonomy->id)->orderBy('sort_order')->orderBy('id')->get();
         // Counted all at once (one grouped query): the entries out of the trash, as Term::entries() has them.
         Term::countEntries($terms, $taxonomy->id, fn (QueryBuilder $collections) => Entry::query()->whereIn('collection_id', $collections)->select('id'));
@@ -85,7 +86,7 @@ final class TermController
                     'url' => route('sunrice.admin.cms.taxonomies.index-page.edit', array_filter(['taxonomy' => $taxonomy->handle, 'collection' => $page['collection']]))], IndexPageController::pages($taxonomy))],
             'trashed' => $trashed,
             // Outside the trash, how many are in it, for an empty list to say so.
-            'trashedCount' => $trashed ? 0 : Term::onlyTrashed()->where('taxonomy_id', $taxonomy->id)->count(),
+            'trashedCount' => ! $canDelete || $trashed ? 0 : Term::onlyTrashed()->where('taxonomy_id', $taxonomy->id)->count(),
             'taxonomies' => Taxonomy::query()->orderBy('title')->get()->filter(fn (Taxonomy $t): bool => Access::terms($request->user(), 'view', $t))->values()->map(fn (Taxonomy $t): array => ['handle' => $t->handle, 'title' => $t->title])->all(),
             'locales' => Locales::all(),
             'locale' => $locale,

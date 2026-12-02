@@ -12,6 +12,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Sunrice\Cms\Models\Collection;
 use Sunrice\Cms\Models\EntryTranslation;
+use Sunrice\Cms\Support\Access;
 use Sunrice\Cms\Support\Locales;
 
 #[IsReadOnly]
@@ -39,12 +40,16 @@ final class ListEntries extends CmsTool
         $search = is_string($search) ? trim($search) : '';
         $page = $request->get('page');
         $trashed = $request->get('trashed') === true;
+        $trashedBy = $trashed ? Access::trashedEntriesBy($this->user(), $collection) : null;
+        if ($trashedBy === false) {
+            return $this->denied('view trashed entries');
+        }
 
         $entries = EntryTranslation::query()
             ->with('entry.translations', 'entry.collection')
             ->where('collection_id', $collection->id)
             ->where('locale', Locales::default())
-            ->whereHas('entry', fn (Builder $query) => $trashed ? $query->onlyTrashed() : $query->withoutTrashed())
+            ->whereHas('entry', fn (Builder $query) => $trashed ? $query->onlyTrashed()->when($trashedBy !== null, fn (Builder $own) => $own->where('author_id', $trashedBy)) : $query->withoutTrashed())
             ->when($search !== '', fn (Builder $query) => $query->whereLike('draft_title', '%'.addcslashes($search, '%_\\').'%'))
             ->orderBy($collection->dated ? 'published_at' : 'draft_title', $collection->dated ? 'desc' : 'asc')
             ->orderByDesc('id')

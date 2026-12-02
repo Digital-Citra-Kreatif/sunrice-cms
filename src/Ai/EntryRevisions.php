@@ -36,8 +36,8 @@ final class EntryRevisions extends CmsTool
             if ($entry instanceof Response) {
                 return $entry;
             }
-            if (! $this->may('view', $entry->collection)) {
-                return $this->denied('view entries of '.$entry->collection->title);
+            if (! $this->may('view', $entry->collection) || ($entry->trashed() && ! $this->may('delete', $entry->collection, $entry))) {
+                return Response::error('No such entry. cms_list_entries lists them.');
             }
             $translation = $this->findTranslation($request, $entry);
             if ($translation instanceof Response) {
@@ -57,14 +57,10 @@ final class EntryRevisions extends CmsTool
         $revision = Revision::query()->with('translation.entry.collection', 'translation.entry.translations')->find($args['revision_id'] ?? 0);
         $translation = $revision?->translation;
         $entry = $translation?->entry;
-        if ($revision === null || $translation === null || $entry === null || $entry->collection->trashed() || (isset($args['id']) && $args['id'] !== $entry->id)) {
+        if ($revision === null || $translation === null || $entry === null || $entry->collection->trashed() || ! $this->may('view', $entry->collection) || ($entry->trashed() && ! $this->may('delete', $entry->collection, $entry)) || (isset($args['id']) && $args['id'] !== $entry->id)) {
             return Response::error('No such revision. "list" lists an entry\'s revisions.');
         }
         if ($action === 'show') {
-            if (! $this->may('view', $entry->collection)) {
-                return $this->denied('view entries of '.$entry->collection->title);
-            }
-
             return $this->json(['revision_id' => $revision->id, 'id' => $entry->id, 'locale' => $translation->locale, 'published_at' => $revision->created_at?->toIso8601String(),
                 'title' => $revision->title, 'slug' => $revision->slug, 'data' => $revision->data]);
         }

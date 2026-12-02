@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Sunrice\Cms\Ai;
 
-use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Http\Request as HttpRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Facade;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -24,8 +25,8 @@ final class RenderPage extends CmsTool
 
     public function handle(Request $request): Response
     {
-        if (! $this->can(Panel::ACCESS)) {
-            return $this->denied('open the panel');
+        if (! $this->may('view') && ! $this->can('cms.blueprints.view') && ! $this->can('cms.settings.site')) {
+            return $this->denied('render site pages');
         }
         /** @var array{path: string, max_length?: int|null} $args */
         $args = $request->validate([
@@ -43,35 +44,47 @@ final class RenderPage extends CmsTool
             }
         }
 
-        // As a signed-out visitor; everything is put back afterwards.
-        $guard = auth($panel->getGuard());
-        $user = $guard->user();
+        // As a signed-out visitor with isolated guards and session driver; everything is put back afterwards.
+        $guardName = $panel->getGuard();
+        $user = auth($guardName)->user();
         $original = app('request');
+        $sessionDriver = config('session.driver');
+        $locale = app()->getLocale();
+        config(['session.driver' => 'array']);
+        app('auth')->forgetGuards();
         try {
-            if ($guard instanceof SessionGuard) {
-                $guard->forgetUser();
-            }
             // On APP_URL, so links and canonical URLs come out as the site's, not http://localhost.
             $root = config('app.url');
             $response = app(Kernel::class)->handle(HttpRequest::create((is_string($root) ? rtrim($root, '/') : '').$args['path'], 'GET'));
         } catch (Throwable $e) {
-            return Response::error('Rendering failed: '.self::message($e));
+            report($e);
+
+            return Response::error('Rendering failed (500).');
         } finally {
+            config(['session.driver' => $sessionDriver]);
+            app()->setLocale($locale);
+            app('auth')->forgetGuards();
             app()->instance('request', $original);
+            Facade::clearResolvedInstance('request');
             if ($user !== null) {
-                $guard->setUser($user);
+                auth($guardName)->setUser($user);
+                Auth::shouldUse($guardName);
             }
         }
 
         $html = (string) $response->getContent();
         $max = $args['max_length'] ?? 60000;
         $exception = data_get($response, 'exception');
+        $error = null;
+        if ($exception instanceof Throwable && ! $exception instanceof HttpExceptionInterface) {
+            report($exception);
+            $error = 'Rendering failed ('.$response->getStatusCode().').';
+        }
 
         return $this->json([
             'status' => $response->getStatusCode(),
             'redirect' => $response->headers->get('Location'),
-            // What a template threw; not for answers like 404, which the status already says.
-            'error' => $exception instanceof Throwable && ! $exception instanceof HttpExceptionInterface ? self::message($exception) : null,
+            'error' => $error,
             'length' => strlen($html),
             'html' => mb_substr($html, 0, $max),
             'truncated' => mb_strlen($html) > $max,
@@ -99,14 +112,6 @@ final class RenderPage extends CmsTool
         }
 
         return '/'.implode('/', $segments);
-    }
-
-    /** The message, without the app's path (a template error names its view relative to the app). */
-    private static function message(Throwable $e): string
-    {
-        $message = str_replace(base_path().'/', '', $e->getMessage());
-
-        return $message !== '' ? $message : class_basename($e);
     }
 
     public function schema(JsonSchema $schema): array

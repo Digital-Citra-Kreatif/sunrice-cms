@@ -32,32 +32,43 @@ final class ListTerms extends CmsTool
         }
         $handle = $request->get('taxonomy');
         if (! is_string($handle) || $handle === '') {
-            return $this->json(['taxonomies' => Taxonomy::query()->with('collections')->orderBy('title')->get()->map(fn (Taxonomy $t): array => [
-                'id' => $t->id,
-                'handle' => $t->handle,
-                'title' => $t->title,
-                'hierarchical' => $t->hierarchical,
-                'shared_term_pages' => $t->route,
-                'shared_index_page' => $t->index_route,
-                'collections' => $t->collections->sortBy('title')->values()->map(function (Collection $c) use ($t): array {
-                    $pivot = $c->getRelation('pivot');
-                    $pivot = $pivot instanceof CollectionTaxonomy ? $pivot : null;
+            return $this->json(['taxonomies' => Taxonomy::query()->with('collections')->orderBy('title')->get()
+                ->filter(fn (Taxonomy $t): bool => $this->canViewTaxonomy($t))
+                ->values()
+                ->map(fn (Taxonomy $t): array => [
+                    'id' => $t->id,
+                    'handle' => $t->handle,
+                    'title' => $t->title,
+                    'hierarchical' => $t->hierarchical,
+                    'shared_term_pages' => $t->route,
+                    'shared_index_page' => $t->index_route,
+                    'collections' => $t->collections
+                        ->filter(fn (Collection $c): bool => $this->canViewTaxonomyCollection($t, $c))
+                        ->sortBy('title')
+                        ->values()
+                        ->map(function (Collection $c) use ($t): array {
+                            $pivot = $c->getRelation('pivot');
+                            $pivot = $pivot instanceof CollectionTaxonomy ? $pivot : null;
 
-                    return [
-                        'id' => $c->id,
-                        'handle' => $c->handle,
-                        'term_pages' => $pivot?->term_pages === true ? $pivot->pattern($c, $t) : null,
-                        'index_page' => $pivot?->index_page === true ? $pivot->indexPath($c, $t) : null,
-                    ];
-                })->all(),
-            ])->all()]);
+                            return [
+                                'id' => $c->id,
+                                'handle' => $c->handle,
+                                'term_pages' => $pivot?->term_pages === true ? $pivot->pattern($c, $t) : null,
+                                'index_page' => $pivot?->index_page === true ? $pivot->indexPath($c, $t) : null,
+                            ];
+                        })->all(),
+                ])->all()]);
         }
         $taxonomy = Taxonomy::query()->where('handle', $handle)->with('collections')->first();
-        if ($taxonomy === null) {
+        if ($taxonomy === null || ! $this->canViewTaxonomy($taxonomy)) {
             return Response::error('No such taxonomy. Leave out "taxonomy" to list them.');
         }
-        // The collections its terms have pages in.
-        $inCollections = $taxonomy->collections->filter(fn (Collection $c): bool => ($p = $c->getRelation('pivot')) instanceof CollectionTaxonomy && $p->term_pages)->sortBy('title');
+        // The collections its terms have pages in, scoped to those the user may see.
+        $inCollections = $taxonomy->collections->filter(
+            fn (Collection $c): bool => ($p = $c->getRelation('pivot')) instanceof CollectionTaxonomy
+                && $p->term_pages
+                && $this->canViewTaxonomyCollection($taxonomy, $c),
+        )->sortBy('title');
         $search = $request->get('search');
         $search = is_string($search) ? trim($search) : '';
         $like = '%'.addcslashes($search, '%_\\').'%';
@@ -85,6 +96,19 @@ final class ListTerms extends CmsTool
                 ))),
             ];
         })->all()]);
+    }
+
+    private function canViewTaxonomy(Taxonomy $taxonomy): bool
+    {
+        return Access::terms($this->user(), 'view', $taxonomy)
+            || $taxonomy->collections->contains(fn (Collection $c): bool => $this->may('view', $c));
+    }
+
+    private function canViewTaxonomyCollection(Taxonomy $taxonomy, Collection $collection): bool
+    {
+        return Access::terms($this->user(), 'view', $taxonomy)
+            || $this->can('cms.collections.view')
+            || $this->may('view', $collection);
     }
 
     public function schema(JsonSchema $schema): array

@@ -20,8 +20,10 @@ final class SaveBlueprint extends CmsTool
 
     public function handle(Request $request): Response
     {
-        if (! $this->can('cms.blueprints.update')) {
-            return $this->denied('manage blueprints');
+        $fieldset = $request->get('kind') === 'fieldset';
+        $area = $fieldset ? 'fieldsets' : 'blueprints';
+        if (! $this->can("cms.{$area}.create") && ! $this->can("cms.{$area}.update")) {
+            return $this->denied("manage {$area}");
         }
         /** @var array{kind?: string|null, handle: string, title?: string|null, fields?: array<mixed>|null} $args */
         $args = $request->validate([
@@ -31,7 +33,12 @@ final class SaveBlueprint extends CmsTool
             'fields' => ['nullable', 'array'],
         ]);
         $fieldset = ($args['kind'] ?? 'blueprint') === 'fieldset';
+        $area = $fieldset ? 'fieldsets' : 'blueprints';
         $model = ($fieldset ? Fieldset::query() : Blueprint::query())->where('handle', $args['handle'])->first();
+        $action = $model === null ? 'create' : 'update';
+        if (! $this->can("cms.{$area}.{$action}")) {
+            return $this->denied("{$action} {$area}");
+        }
         $input = [
             'title' => $args['title'] ?? $model->title ?? ucfirst(str_replace('_', ' ', $args['handle'])),
             'fields' => $args['fields'] ?? $model->fields ?? [],
