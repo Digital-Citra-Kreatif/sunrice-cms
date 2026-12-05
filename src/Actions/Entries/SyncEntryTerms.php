@@ -57,7 +57,8 @@ final class SyncEntryTerms
             ->where('created_at', '<', $translation->published_at)
             ->latest('id')->first();
         // Kept before revisions had terms: the terms not published yet, as before.
-        if ($revision === null || $revision->terms === null) {
+        $terms = $revision?->terms;
+        if ($revision === null || $terms === null) {
             return $this->handle($translation->entry);
         }
         $since = Revision::query()->where('id', '>', $revision->id)->whereIn('entry_translation_id', EntryTranslation::query()
@@ -67,7 +68,7 @@ final class SyncEntryTerms
             return false;
         }
 
-        return DB::transaction(fn (): bool => $this->publish($translation->entry, Ids::of($revision->terms), $this->stored($translation->entry)));
+        return DB::transaction(fn (): bool => $this->publish($translation->entry, Ids::of($terms), $this->stored($translation->entry)));
     }
 
     /**
