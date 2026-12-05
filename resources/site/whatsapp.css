@@ -1,0 +1,13 @@
+/* <x-sunrice-cms::whatsapp>, printed inline once per page. Restyle with the --sunrice-whatsapp-* tokens or the classes. */
+:where(.sunrice-whatsapp){display:inline-flex;align-items:center;gap:.5em;text-decoration:none;-webkit-tap-highlight-color:transparent}
+:where(.sunrice-whatsapp__icon){flex:none;width:1.25em;height:1.25em;fill:currentColor}
+.sunrice-whatsapp--button{box-sizing:border-box;min-height:44px;padding:.7em 1.2em;border-radius:var(--sunrice-whatsapp-radius,999px);background:var(--sunrice-whatsapp-color,#198754);color:var(--sunrice-whatsapp-text,#fff);font-weight:600;line-height:1.2}
+.sunrice-whatsapp--link{color:inherit;text-decoration:underline;text-underline-offset:.15em}
+.sunrice-whatsapp--link .sunrice-whatsapp__icon{color:var(--sunrice-whatsapp-color,#198754)}
+.sunrice-whatsapp--floating{position:fixed;z-index:var(--sunrice-whatsapp-z,60);right:calc(var(--sunrice-whatsapp-side,1rem) + env(safe-area-inset-right,0px));bottom:calc(var(--sunrice-whatsapp-bottom,1rem) + env(safe-area-inset-bottom,0px));box-sizing:border-box;justify-content:center;width:var(--sunrice-whatsapp-size,3.5rem);height:var(--sunrice-whatsapp-size,3.5rem);border-radius:50%;background:var(--sunrice-whatsapp-floating-color,#25d366);color:var(--sunrice-whatsapp-text,#fff);box-shadow:var(--sunrice-whatsapp-shadow,0 4px 14px rgb(0 0 0 / .25))}
+.sunrice-whatsapp--floating.sunrice-whatsapp--left{right:auto;left:calc(var(--sunrice-whatsapp-side,1rem) + env(safe-area-inset-left,0px))}
+.sunrice-whatsapp--floating .sunrice-whatsapp__icon{width:58%;height:58%}
+.sunrice-whatsapp--floating .sunrice-whatsapp__label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.sunrice-whatsapp:focus-visible{outline:3px solid var(--sunrice-whatsapp-focus,#0b5d33);outline-offset:3px}
+@media (hover:hover){.sunrice-whatsapp--button:hover,.sunrice-whatsapp--floating:hover{filter:brightness(.92)}}
+@media print{.sunrice-whatsapp--floating{display:none!important}}

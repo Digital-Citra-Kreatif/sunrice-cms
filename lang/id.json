@@ -1387,5 +1387,17 @@
     "Icon and logo": "Ikon dan logo",
     "Site icon": "Ikon situs",
     "Shown on the site (where its templates show it), at the top of the emails it sends and to search engines. Square or wide; emails show a PNG made from it (not from an SVG).": "Tampil di situs (di tempat yang ditampilkan template-nya), di bagian atas email yang dikirim, dan untuk mesin pencari. Persegi atau lebar; email menampilkan PNG yang dibuat darinya (tidak dari SVG).",
-    ":card saved.": ":card disimpan."
+    ":card saved.": ":card disimpan.",
+    "A chat button on the site (<x-sunrice-cms::whatsapp> in templates) opens WhatsApp with this number and a message about the page.": "Tombol chat di situs (<x-sunrice-cms::whatsapp> di template) membuka WhatsApp dengan nomor ini dan pesan tentang halamannya.",
+    "A round button in the bottom corner of every page whose layout has <x-sunrice-cms::code place=\"body-end\" /> (the CMS's and the starter templates' layouts do). Off: only where templates put <x-sunrice-cms::whatsapp>.": "Tombol bulat di sudut bawah setiap halaman yang layout-nya memuat <x-sunrice-cms::code place=\"body-end\" /> (layout CMS dan template starter memuatnya). Mati: hanya di tempat template memasang <x-sunrice-cms::whatsapp>.",
+    "Message": "Pesan",
+    "Message in other languages": "Pesan dalam bahasa lain",
+    "One line per language, with the same placeholders. Empty: the site's default message in that language.": "Satu baris per bahasa, dengan placeholder yang sama. Kosong: pesan bawaan situs dalam bahasa itu.",
+    "Show a floating WhatsApp button on every page": "Tampilkan tombol WhatsApp melayang di setiap halaman",
+    "The homepage, and the site's name, description, icon, logo and WhatsApp number.": "Beranda, serta nama, deskripsi, ikon, logo, dan nomor WhatsApp situs.",
+    "What the visitor's message starts with; they can still change it before sending. Placeholders: {title} (the page's title), {url} (its address), {query.NAME} (a value from the address, as ?NAME=…). Empty: the default above.": "Awal pesan pengunjung; mereka masih bisa mengubahnya sebelum mengirim. Placeholder: {title} (judul halaman), {url} (alamatnya), {query.NAME} (nilai dari alamat, seperti ?NAME=…). Kosong: pesan bawaan di atas.",
+    "WhatsApp": "WhatsApp",
+    "WhatsApp number": "Nomor WhatsApp",
+    "With its country code (+62 812 3456 7890); a number starting with 0 is taken as Indonesian.": "Dengan kode negaranya (+62 812 3456 7890); nomor yang diawali 0 dianggap nomor Indonesia.",
+    "Type the number with its country code (+62 812 3456 7890), or as dialled in Indonesia (0812 3456 7890).": "Tulis nomor dengan kode negaranya (+62 812 3456 7890), atau seperti dihubungi di Indonesia (0812 3456 7890)."
 }
