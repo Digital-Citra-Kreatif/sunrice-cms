@@ -18,6 +18,7 @@ use Sunrice\Cms\Query\EntryQuery;
 use Sunrice\Cms\Settings\SiteSettings;
 use Sunrice\Cms\Site\EntryVisibility;
 use Sunrice\Cms\Site\Page;
+use Sunrice\Cms\Site\SeoHooks;
 use Sunrice\Cms\Site\SiteHooks;
 use Sunrice\Cms\Support\ContentData;
 
@@ -196,6 +197,72 @@ final class Content
     public static function hideEntriesUsing(Closure $hide, Closure $viewer): void
     {
         app(EntryVisibility::class)->add($hide, $viewer);
+    }
+
+    /**
+     * Adjust the SEO tags of the site's pages (<x-sunrice-cms::seo>, after
+     * the page's own and the template's): the hook gets the tags (see
+     * Seo::for(): title, page_title, own_title, description,
+     * own_description, image, image_width, image_height, image_alt,
+     * noindex, robots, canonical, alternates, type, meta …) and the page
+     * shown (null on the app's own pages) and returns the keys it changes.
+     * `meta` is a map of extra `<meta property>` tags printed after the
+     * Open Graph ones (`['product:price:amount' => '120000']`; a list for
+     * several of one property). `title` is printed as is: build it with
+     * Cms::site()->title(). Hooks run in the order registered, each seeing
+     * the one before's tags; the result is kept with the page in the page
+     * cache.
+     *
+     *     Cms::seoUsing(fn (array $tags, ?Page $page): array =>
+     *         $page?->entry?->entry->collection->handle === 'events' ? ['type' => 'event'] : []);
+     *
+     * @param  Closure(array<string, mixed>, ?Page): array<string, mixed>  $hook
+     */
+    public static function seoUsing(Closure $hook): void
+    {
+        app(SeoHooks::class)->tagsUsing($hook);
+    }
+
+    /**
+     * Change the structured data (JSON-LD `@graph`) of the site's pages:
+     * the hook gets the nodes (WebSite, the publisher, the page's node
+     * with `@id` "{url}#webpage", its BreadcrumbList "{url}#breadcrumb",
+     * a template's own), the page shown (null on the app's own pages)
+     * and its SEO tags after Cms::seoUsing(), and returns the nodes to
+     * print. Hooks run in the order registered.
+     *
+     * @param  Closure(list<array<string, mixed>>, ?Page, array<string, mixed>): list<array<string, mixed>>  $hook
+     */
+    public static function structuredDataUsing(Closure $hook): void
+    {
+        app(SeoHooks::class)->graphUsing($hook);
+    }
+
+    /**
+     * Images for the sitemap's entry pages (`<image:image>`): the hook gets
+     * the ids of up to 500 entries at a time (Entry ids, not translations)
+     * and returns their image URLs by entry id. Every language's page of
+     * an entry lists its images.
+     *
+     * @param  Closure(list<int>): array<int, iterable<string>>  $hook
+     */
+    public static function sitemapImagesUsing(Closure $hook): void
+    {
+        app(SeoHooks::class)->imagesUsing($hook);
+    }
+
+    /**
+     * Pages of a plugin's own for the sitemap (the app's routes the CMS
+     * doesn't know): the hook returns their full URLs, each a string or
+     * `['loc' => …, 'lastmod' => DateTimeInterface|string|null]`. Read
+     * when the sitemap is built; clear the sitemap cache
+     * (SiteCache::SITEMAP) when they change.
+     *
+     * @param  Closure(): iterable<string|array{loc: string, lastmod?: \DateTimeInterface|string|null}>  $hook
+     */
+    public static function sitemapUrlsUsing(Closure $hook): void
+    {
+        app(SeoHooks::class)->urlsUsing($hook);
     }
 
     /** Settings → Site: name(), description, title(…), hidden() … */

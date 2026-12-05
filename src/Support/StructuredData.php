@@ -10,6 +10,7 @@ use Sunrice\Cms\Models\EntryTranslation;
 use Sunrice\Cms\Settings\SiteSettings;
 use Sunrice\Cms\Site\Page;
 use Sunrice\Cms\Site\Search;
+use Sunrice\Cms\Site\SeoHooks;
 use Sunrice\Cms\Site\Site;
 
 /**
@@ -49,12 +50,18 @@ final class StructuredData
      * Person) or a node of its own (a relative `url` made full); else who
      * publishes the site.
      *
+     * `$tags`: the page's SEO tags as printed (<x-sunrice-cms::seo>'s,
+     * after Cms::seoUsing()); else read again. Plugins' hooks
+     * (Cms::structuredDataUsing()) get the graph last.
+     *
      * @param  list<array<string, mixed>>  $extra
      * @param  string|array<string, mixed>|null  $author
+     * @param  array<string, mixed>|null  $tags
      * @return list<array<string, mixed>>
      */
-    public static function graph(?Page $page, array $extra = [], string|array|null $author = null): array
+    public static function graph(?Page $page, array $extra = [], string|array|null $author = null, ?array $tags = null): array
     {
+        $shown = $page;
         $site = app(SiteSettings::class);
         $locale = $page->locale ?? app()->getLocale();
         // An error page raised after a page was found (a listing past its last page) describes no page.
@@ -89,10 +96,10 @@ final class StructuredData
 
         $graph = [$website, $publisher];
         if ($page !== null && ! $page->preview) {
-            array_push($graph, ...self::forPage($page, $website['@id'], $publisher['@id'], self::author($author)));
+            array_push($graph, ...self::forPage($page, $website['@id'], $publisher['@id'], self::author($author), $tags));
         }
 
-        return [...$graph, ...$extra];
+        return app(SeoHooks::class)->graph([...$graph, ...$extra], $shown, $tags ?? ($shown !== null ? Seo::forPage($shown) : []));
     }
 
     /**
@@ -128,14 +135,15 @@ final class StructuredData
 
     /**
      * @param  array<string, mixed>|null  $author
+     * @param  array<string, mixed>|null  $tags
      * @return list<array<string, mixed>>
      */
-    private static function forPage(Page $page, string $website, string $publisher, ?array $author = null): array
+    private static function forPage(Page $page, string $website, string $publisher, ?array $author = null, ?array $tags = null): array
     {
-        $seo = Seo::forPage($page);
-        $url = $seo['canonical'] ?? url()->current();
+        $seo = $tags ?? Seo::forPage($page);
+        $url = is_string($seo['canonical'] ?? null) ? $seo['canonical'] : url()->current();
         $node = ['@id' => $url.'#webpage', 'url' => $url, 'inLanguage' => self::language($page->locale), 'isPartOf' => ['@id' => $website]];
-        if ($seo['description'] !== null) {
+        if (($seo['description'] ?? null) !== null) {
             $node['description'] = $seo['description'];
         }
         $crumbs = [];
@@ -148,10 +156,10 @@ final class StructuredData
             $thing = isset(self::THINGS[$type]) ? ['@type' => $type, '@id' => $url.'#main', 'name' => $title, 'url' => $url] : null;
             $node = ['@type' => self::THINGS[$type] ?? $type, ...$node, 'name' => $title];
             if ($thing !== null) {
-                if ($seo['description'] !== null) {
+                if (($seo['description'] ?? null) !== null) {
                     $thing['description'] = $seo['description'];
                 }
-                if ($seo['image'] !== null) {
+                if (($seo['image'] ?? null) !== null) {
                     $thing['image'] = $seo['image'];
                 }
                 $node['mainEntity'] = $thing;
@@ -169,7 +177,7 @@ final class StructuredData
                     $node['dateModified'] = $modified->toAtomString();
                 }
             }
-            if ($seo['image'] !== null) {
+            if (($seo['image'] ?? null) !== null) {
                 $node['image'] = $seo['image'];
             }
             $crumbs = self::entryCrumbs($translation, $page->home, $page->locale);

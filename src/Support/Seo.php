@@ -18,6 +18,7 @@ use Sunrice\Cms\Models\TaxonomyListing;
 use Sunrice\Cms\Models\TermTranslation;
 use Sunrice\Cms\Settings\SiteSettings;
 use Sunrice\Cms\Site\Page;
+use Sunrice\Cms\Site\SeoHooks;
 use Sunrice\Cms\Site\Site;
 
 /**
@@ -25,7 +26,7 @@ use Sunrice\Cms\Site\Site;
  * a share image and noindex. Stored with its fields under the reserved
  * "seo" key, so it has drafts and revisions like the rest.
  *
- * @phpstan-type SeoTags array{title: string, page_title: string, own_title: bool, description: string|null, image: string|null, noindex: bool, robots: string|null, canonical: string|null, alternates: array<string, string>, type: string, site_name: string, locale: string, twitter: string|null, published_time: string|null, modified_time: string|null}
+ * @phpstan-type SeoTags array{title: string, page_title: string, own_title: bool, description: string|null, own_description: bool, image: string|null, image_width: int|null, image_height: int|null, image_alt: string|null, noindex: bool, robots: string|null, canonical: string|null, alternates: array<string, string>, type: string, site_name: string, locale: string, twitter: string|null, published_time: string|null, modified_time: string|null, meta: array<string, string|list<string>>}
  *
  * @api
  */
@@ -340,15 +341,22 @@ final class Seo
         $site = app(SiteSettings::class);
         $imageId = is_int($seo['image'] ?? null) ? $seo['image'] : $site->image;
         $siteDescription = $site->descriptionIn($locale);
-        $description = is_string($seo['description'] ?? null) ? $seo['description'] : (trim($siteDescription) !== '' ? Str::squish($siteDescription) : null);
+        $ownDescription = is_string($seo['description'] ?? null);
+        $description = $ownDescription ? $seo['description'] : (trim($siteDescription) !== '' ? Str::squish($siteDescription) : null);
         $own = is_string($seo['canonical'] ?? null) && SafeUrl::isSafe($seo['canonical']) ? $seo['canonical'] : null;
+        $image = $imageId !== null ? self::image($imageId, ($seo['image_from_field'] ?? false) === true, $locale) : null;
 
         return [
             'title' => $site->title($title),
             'page_title' => $title,
             'own_title' => $ownTitle,
             'description' => $description,
-            'image' => $imageId !== null ? self::imageUrl($imageId, ($seo['image_from_field'] ?? false) === true) : null,
+            // False: the site's description (Settings → Site), for want of the page's own.
+            'own_description' => $ownDescription,
+            'image' => $image['url'] ?? null,
+            'image_width' => $image['width'] ?? null,
+            'image_height' => $image['height'] ?? null,
+            'image_alt' => $image['alt'] ?? null,
             'noindex' => $preview || ($seo['noindex'] ?? false) === true || $site->hidden(),
             // A page that asks not to be indexed still has links worth following; a preview or a hidden site doesn't.
             'robots' => match (true) {
@@ -364,7 +372,20 @@ final class Seo
             'twitter' => $site->twitterHandle(),
             'published_time' => null,
             'modified_time' => null,
+            'meta' => [],
         ];
+    }
+
+    /**
+     * The tags after the plugins' hooks (Cms::seoUsing()), for the page
+     * shown: what <x-sunrice-cms::seo> prints.
+     *
+     * @param  SeoTags  $tags
+     * @return SeoTags
+     */
+    public static function extend(array $tags, ?Page $page): array
+    {
+        return app(SeoHooks::class)->tags($tags, $page);
     }
 
     /**
@@ -387,6 +408,7 @@ final class Seo
         }
         if (($description = self::plain($description)) !== null) {
             $tags['description'] = Str::limit($description, 300);
+            $tags['own_description'] = true;
         }
         $tags['noindex'] = $tags['noindex'] || $noindex;
         $tags['robots'] ??= $noindex ? 'noindex' : null;
@@ -435,22 +457,41 @@ final class Seo
     }
 
     /**
-     * A share image's URL, read once per content version (a change to the
-     * file starts a new one). `$imagesOnly`: null for a file that isn't an
-     * image (a media field may hold any kind).
+     * A share image's URL, size and alt text, read once per content
+     * version (a change to the file starts a new one). `$imagesOnly`: null
+     * for a file that isn't an image (a media field may hold any kind).
+     *
+     * @return array{url: string, width: int|null, height: int|null, alt: string|null}|null
      */
-    private static function imageUrl(int $id, bool $imagesOnly = false): ?string
+    private static function image(int $id, bool $imagesOnly, string $locale): ?array
     {
-        $url = app(SiteCache::class)->remember("media-url:{$id}", function () use ($id): string {
+        $found = app(SiteCache::class)->remember("media-share:{$id}:{$locale}", /** @return array<string, mixed> */ function () use ($id, $locale): array {
             $media = Media::query()->find($id);
+            if ($media === null) {
+                return [];
+            }
+            $image = $media->isImage();
 
-            return $media === null ? '' : ($media->isImage() ? '' : '!').$media->url();
+            return ['url' => $media->url(), 'image' => $image, 'width' => $image ? $media->width : null, 'height' => $image ? $media->height : null,
+                'alt' => $image ? self::text($media->altIn($locale)) : null];
         });
-        if (str_starts_with($url, '!')) {
-            return $imagesOnly ? null : substr($url, 1);
+
+        return self::shareImage($found, $imagesOnly);
+    }
+
+    /**
+     * What image() kept in the cache, checked (a cache can hold anything).
+     *
+     * @return array{url: string, width: int|null, height: int|null, alt: string|null}|null
+     */
+    private static function shareImage(mixed $found, bool $imagesOnly): ?array
+    {
+        if (! is_array($found) || ! is_string($found['url'] ?? null) || (($found['image'] ?? false) !== true && $imagesOnly)) {
+            return null;
         }
 
-        return $url === '' ? null : $url;
+        return ['url' => $found['url'], 'width' => is_int($found['width'] ?? null) ? $found['width'] : null,
+            'height' => is_int($found['height'] ?? null) ? $found['height'] : null, 'alt' => is_string($found['alt'] ?? null) ? $found['alt'] : null];
     }
 
     /** Territories for languages whose own code isn't one (en: en_US); the others are doubled (fr: fr_FR). */

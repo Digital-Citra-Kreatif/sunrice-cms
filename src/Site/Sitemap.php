@@ -37,7 +37,10 @@ final class Sitemap
     /** Search engines read at most this many addresses from one sitemap file. */
     public const LIMIT = 50000;
 
-    private const OPEN = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'];
+    private const OPEN = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'];
+
+    /** Google reads at most this many images per page. */
+    private const IMAGES = 1000;
 
     /** How many rows are read at once (with their entries' or terms' other languages). */
     private const CHUNK = 500;
@@ -152,7 +155,19 @@ final class Sitemap
             ->whereIn('collection_id', $routed->modelKeys());
         // An entry's languages share their links: made once for all of them.
         $links = [];
-        foreach (self::chunks($translations) as $translation) {
+        // Plugins' images (Cms::sitemapImagesUsing()), read for a chunk of entries at a time.
+        $hooks = app(SeoHooks::class);
+        $images = [];
+        $before = $hooks->hasImages() ? function (iterable $chunk) use ($hooks, &$images): void {
+            $ids = [];
+            foreach ($chunk as $row) {
+                if ($row instanceof EntryTranslation) {
+                    $ids[$row->entry_id] = true;
+                }
+            }
+            $images = $hooks->images(array_keys($ids));
+        } : null;
+        foreach (self::chunks($translations, $before) as $translation) {
             if (self::noindex($translation) || ($url = app(Site::class)->url($translation)) === null) {
                 continue;
             }
@@ -160,7 +175,11 @@ final class Sitemap
             if (($modified = $translation->liveUpdatedAt()) !== null) {
                 $xml .= '<lastmod>'.$modified->toAtomString().'</lastmod>';
             }
-            yield $xml.self::remember($links, $translation->entry_id, fn (): string => self::links(Seo::alternates($translation))).'</url>';
+            $xml .= self::remember($links, $translation->entry_id, fn (): string => self::links(Seo::alternates($translation)));
+            foreach (array_slice($images[$translation->entry_id] ?? [], 0, self::IMAGES) as $image) {
+                $xml .= '<image:image><image:loc>'.e(AppUrl::url(url($image))).'</image:loc></image:image>';
+            }
+            yield $xml.'</url>';
         }
         // Term pages, but those that ask not to be indexed.
         $taxonomies = Taxonomy::query()->whereNotNull('route')->pluck('id');
@@ -208,6 +227,10 @@ final class Sitemap
                     yield '<url><loc>'.e(AppUrl::url($url)).'</loc>'.$links.'</url>';
                 }
             }
+        }
+        // Plugins' own pages (Cms::sitemapUrlsUsing()).
+        foreach ($hooks->urls() as $url) {
+            yield '<url><loc>'.e(AppUrl::url(url($url['loc']))).'</loc>'.($url['lastmod'] !== null ? '<lastmod>'.e($url['lastmod']).'</lastmod>' : '').'</url>';
         }
     }
 
@@ -412,14 +435,18 @@ final class Sitemap
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $query
+     * @param  (Closure(iterable<TModel>): void)|null  $before  told each chunk before its rows
      * @return Generator<int, TModel>
      */
-    private static function chunks(Builder $query): Generator
+    private static function chunks(Builder $query, ?Closure $before = null): Generator
     {
         $key = $query->getModel()->getQualifiedKeyName();
         $after = null;
         do {
             $chunk = (clone $query)->when($after !== null, fn (Builder $q) => $q->where($key, '>', $after))->orderBy($key)->limit(self::CHUNK)->get();
+            if ($before !== null) {
+                $before($chunk);
+            }
             foreach ($chunk as $row) {
                 yield $row;
             }

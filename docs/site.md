@@ -419,7 +419,40 @@ A template adds nodes of its own (an event, a product, FAQs) with `:schema`:
 ]]" />
 ```
 
-What's printed can't end the script (`<`, `>`, `&` and quotes are escaped). `Sunrice\Cms\Support\StructuredData::graph($page, $extra, $author)` gives the nodes as an array. Turn it off in Settings → SEO (`SiteSettings::$structuredData`).
+What's printed can't end the script (`<`, `>`, `&` and quotes are escaped). `Sunrice\Cms\Support\StructuredData::graph($page, $extra, $author, $tags)` gives the nodes as an array. Turn it off in Settings → SEO (`SiteSettings::$structuredData`).
+
+### SEO from plugins
+
+The share image's size and alt text are printed with it (`og:image:width`, `og:image:height`, `og:image:alt`, `twitter:image:alt`) when the media file has them. A plugin that knows more about its pages than the CMS (a shop's products and categories) adjusts the tags and the structured data from its service provider's `boot()`, so every layout that prints `<x-sunrice-cms::seo />` gets them:
+
+```php
+use Sunrice\Cms\Content as Cms;
+use Sunrice\Cms\Site\Page;
+
+// The tags (see Seo::for()), after the page's own and the template's attributes: return the keys to change.
+Cms::seoUsing(function (array $tags, ?Page $page): array {
+    if ($page?->entry?->entry->collection->handle !== 'products') {
+        return [];
+    }
+
+    return [
+        'type' => 'product',                                     // og:type
+        'description' => $tags['own_description'] ? $tags['description'] : 'Made in Jepara …',
+        'meta' => ['product:price:amount' => '1250000', 'product:price:currency' => 'IDR'],
+    ];
+});
+
+// The JSON-LD @graph (WebSite, publisher, "{url}#webpage", "{url}#breadcrumb", the template's nodes), with the tags.
+Cms::structuredDataUsing(fn (array $graph, ?Page $page, array $tags): array => [...$graph, ['@type' => 'Product', '@id' => $tags['canonical'].'#product', 'name' => '…']]);
+
+// Images of entry pages in the sitemap (<image:image>), for up to 500 entries at a time, by entry id.
+Cms::sitemapImagesUsing(fn (array $entryIds): array => [12 => ['https://…/chair.jpg']]);
+
+// Pages of your app's own routes in the sitemap.
+Cms::sitemapUrlsUsing(fn (): array => [route('shop.brands'), ['loc' => route('shop.sale'), 'lastmod' => now()]]);
+```
+
+Besides the keys `Seo::for()` returns, the tags have `own_description` (false: the description is the site's, Settings → Site, for want of the page's own), `image_width`, `image_height`, `image_alt` and `meta`, extra `<meta property>` tags printed after the Open Graph ones (a list for several of one property). `title` is printed as it is: build it with `Cms::site()->title(…)`. Hooks run in the order registered, each getting the tags the one before returned; the page cache keeps what they printed. The sitemap reads its hooks when it's built and keeps the result until the content changes.
 
 ### Site icon and logo
 

@@ -5,6 +5,7 @@
     page has no SEO title of its own), description, noindex, author (an article's author for structured data: a name,
     or a node like ['@type' => 'Person', 'name' => …, 'url' => …]; default: who publishes the site).
     Structured data (JSON-LD) follows; :schema="[[ '@type' => 'Event', … ]]" adds nodes of the template's own.
+    Plugins adjust both with Cms::seoUsing() and Cms::structuredDataUsing().
     With a site icon (Settings → Site), its <link rel="icon"> and <link rel="apple-touch-icon"> tags come first
     (SiteSettings::iconLinks()); without one, none, and the app's public/favicon.ico is what browsers ask for.
 --}}
@@ -17,6 +18,7 @@
         $listing !== null => \Sunrice\Cms\Support\Seo::forListing($listing, \Sunrice\Cms\Support\Locales::current()),
         default => \Sunrice\Cms\Support\Seo::forPage(\Sunrice\Cms\Site\Page::current(), $title),
     }, $title, $description, $defaultTitle, (bool) $noindex);
+    $seo = \Sunrice\Cms\Support\Seo::extend($seo, \Sunrice\Cms\Site\Page::current());
 @endphp
 <title>{{ $seo['title'] }}</title>
 @foreach (app(\Sunrice\Cms\Settings\SiteSettings::class)->iconLinks() as $icon)
@@ -48,6 +50,13 @@
 @endif
 @if ($seo['image'])
 <meta property="og:image" content="{{ $seo['image'] }}">
+@if ($seo['image_width'] && $seo['image_height'])
+<meta property="og:image:width" content="{{ $seo['image_width'] }}">
+<meta property="og:image:height" content="{{ $seo['image_height'] }}">
+@endif
+@if ($seo['image_alt'])
+<meta property="og:image:alt" content="{{ $seo['image_alt'] }}">
+@endif
 @endif
 @if ($seo['canonical'])
 <meta property="og:url" content="{{ $seo['canonical'] }}">
@@ -58,6 +67,11 @@
 @if ($seo['modified_time'])
 <meta property="article:modified_time" content="{{ $seo['modified_time'] }}">
 @endif
+@foreach ($seo['meta'] as $property => $contents)
+@foreach ((array) $contents as $content)
+<meta property="{{ $property }}" content="{{ $content }}">
+@endforeach
+@endforeach
 <meta name="twitter:card" content="{{ $seo['image'] ? 'summary_large_image' : 'summary' }}">
 @if ($seo['twitter'])
 <meta name="twitter:site" content="{{ $seo['twitter'] }}">
@@ -68,7 +82,10 @@
 @endif
 @if ($seo['image'])
 <meta name="twitter:image" content="{{ $seo['image'] }}">
+@if ($seo['image_alt'])
+<meta name="twitter:image:alt" content="{{ $seo['image_alt'] }}">
+@endif
 @endif
 @if (app(\Sunrice\Cms\Settings\SiteSettings::class)->structuredData)
-<script type="application/ld+json">{!! \Sunrice\Cms\Support\StructuredData::json(\Sunrice\Cms\Support\StructuredData::graph(\Sunrice\Cms\Site\Page::current(), array_values($schema), $author)) !!}</script>
+<script type="application/ld+json">{!! \Sunrice\Cms\Support\StructuredData::json(\Sunrice\Cms\Support\StructuredData::graph(\Sunrice\Cms\Site\Page::current(), array_values($schema), $author, $seo)) !!}</script>
 @endif
