@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Sunrice\Cms\Site;
 
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Sunrice\Cms\Models\EntryTranslation;
 use Sunrice\Cms\Support\Seo;
 
 /**
  * The SEO hooks plugins register (Cms::seoUsing(),
  * Cms::structuredDataUsing(), Cms::sitemapImagesUsing(),
- * Cms::sitemapUrlsUsing()), usually in a service provider's boot(); kept
+ * Cms::sitemapEntriesUsing(), Cms::sitemapUrlsUsing()), usually in a service provider's boot(); kept
  * for the life of the app.
  *
  * @phpstan-import-type SeoTags from Seo
@@ -27,6 +29,9 @@ final class SeoHooks
 
     /** @var list<Closure(list<int>): iterable<mixed>> */
     private array $images = [];
+
+    /** @var list<Closure(Builder<EntryTranslation>): mixed> */
+    private array $entries = [];
 
     /** @var list<Closure(): iterable<mixed>> */
     private array $urls = [];
@@ -47,6 +52,27 @@ final class SeoHooks
     public function imagesUsing(Closure $hook): void
     {
         $this->images[] = $hook;
+    }
+
+    /** @param Closure(Builder<EntryTranslation>): mixed $hook  narrows the query of the entries listed */
+    public function entriesUsing(Closure $hook): void
+    {
+        $this->entries[] = $hook;
+    }
+
+    /**
+     * The sitemap's entries, narrowed by each hook.
+     *
+     * @param  Builder<EntryTranslation>  $query
+     * @return Builder<EntryTranslation>
+     */
+    public function entries(Builder $query): Builder
+    {
+        foreach ($this->entries as $hook) {
+            $hook($query);
+        }
+
+        return $query;
     }
 
     /** @param Closure(): iterable<mixed> $hook  URLs, or arrays of `loc` and `lastmod` */

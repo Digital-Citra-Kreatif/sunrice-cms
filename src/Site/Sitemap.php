@@ -149,7 +149,7 @@ final class Sitemap
     {
         $routed = Collection::query()->whereNotNull('route')->get();
         $fields = self::withRouteFields($routed);
-        $translations = self::lean(self::visible(EntryTranslation::query()->live()), self::ENTRY_COLUMNS, $fields, noindex: true)
+        $translations = self::lean(self::listedEntries(), self::ENTRY_COLUMNS, $fields, noindex: true)
             ->with(['entry' => fn (BelongsTo $q) => $q->select(self::ENTRY_PARENT_COLUMNS), 'entry.collection',
                 'entry.translations' => fn (HasMany $q) => self::lean($q->getQuery(), self::ENTRY_COLUMNS, $fields)])
             ->whereIn('collection_id', $routed->modelKeys());
@@ -187,8 +187,10 @@ final class Sitemap
             ->whereHas('term', fn ($q) => $q->withoutTrashed())
             ->with(['term.taxonomy', 'term.translations' => fn (HasMany $q) => self::lean($q->getQuery(), self::TERM_COLUMNS)]);
         $links = [];
+        // Addresses listed so far of pages a plugin may claim (Cms::taxonomyUrlUsing()): each once.
+        $seen = [];
         foreach (self::chunks($terms) as $term) {
-            if (self::noindex($term) || ($url = $term->url()) === null) {
+            if (self::noindex($term) || ($url = $term->url()) === null || self::listed($seen, $url)) {
                 continue;
             }
             $xml = '<url><loc>'.e(AppUrl::url($url)).'</loc>';
@@ -200,7 +202,7 @@ final class Sitemap
         // Term pages in collections, for terms with entries there.
         $links = [];
         foreach ($this->collectionTerms() as [$collection, $term]) {
-            if (self::noindex($term) || ($url = $term->in($collection)->url()) === null) {
+            if (self::noindex($term) || ($url = $term->in($collection)->url()) === null || self::listed($seen, $url)) {
                 continue;
             }
             $xml = '<url><loc>'.e(AppUrl::url($url)).'</loc>';
@@ -213,7 +215,7 @@ final class Sitemap
         foreach (Collection::query()->with('listings')->whereNotNull('listing_route')->orderBy('id')->get() as $collection) {
             $links = self::links(Seo::listingAlternates($collection));
             foreach (Locales::all() as $locale) {
-                if (! self::listingNoindex($collection, $locale) && ($url = $collection->listingUrl($locale)) !== null) {
+                if (! self::listingNoindex($collection, $locale) && ($url = $collection->listingUrl($locale)) !== null && ! self::listed($seen, $url)) {
                     yield '<url><loc>'.e(AppUrl::url($url)).'</loc>'.$links.'</url>';
                 }
             }
@@ -223,15 +225,35 @@ final class Sitemap
             $links = self::links(Seo::indexAlternates($taxonomy, $collection));
             foreach (Locales::all() as $locale) {
                 if (! self::indexNoindex($taxonomy, $collection, $locale) && ($url = $taxonomy->indexUrl($locale, $collection)) !== null
-                    && ($collection === null || self::indexListsTerms($taxonomy, $collection, $locale))) {
+                    && ($collection === null || self::indexListsTerms($taxonomy, $collection, $locale)) && ! self::listed($seen, $url)) {
                     yield '<url><loc>'.e(AppUrl::url($url)).'</loc>'.$links.'</url>';
                 }
             }
         }
         // Plugins' own pages (Cms::sitemapUrlsUsing()).
         foreach ($hooks->urls() as $url) {
+            if (self::listed($seen, url($url['loc']))) {
+                continue;
+            }
             yield '<url><loc>'.e(AppUrl::url(url($url['loc']))).'</loc>'.($url['lastmod'] !== null ? '<lastmod>'.e($url['lastmod']).'</lastmod>' : '').'</url>';
         }
+    }
+
+    /**
+     * Whether an address is listed already (a page a plugin claims for
+     * several term or index pages, Cms::taxonomyUrlUsing(), or lists
+     * itself); else notes it.
+     *
+     * @param  array<string, true>  $seen
+     */
+    private static function listed(array &$seen, string $url): bool
+    {
+        if (isset($seen[$url])) {
+            return true;
+        }
+        $seen[$url] = true;
+
+        return false;
     }
 
     /**
@@ -289,7 +311,7 @@ final class Sitemap
     {
         $routed = Collection::query()->whereNotNull('route')->get();
         $handles = $routed->pluck('handle', 'id');
-        $translations = self::lean(self::visible(EntryTranslation::query()->live()), self::ENTRY_COLUMNS, self::withRouteFields($routed), noindex: true)
+        $translations = self::lean(self::listedEntries(), self::ENTRY_COLUMNS, self::withRouteFields($routed), noindex: true)
             ->with(['entry' => fn (BelongsTo $q) => $q->select(self::ENTRY_PARENT_COLUMNS), 'entry.collection'])->whereIn('collection_id', $routed->modelKeys())
             ->when($locale !== null, fn ($q) => $q->where('locale', $locale));
         foreach (self::chunks($translations) as $translation) {
@@ -302,19 +324,20 @@ final class Sitemap
         $terms = self::lean(TermTranslation::query(), self::TERM_COLUMNS, noindex: true)->whereIn('taxonomy_id', $taxonomies)
             ->whereHas('term', fn ($q) => $q->withoutTrashed())
             ->when($locale !== null, fn ($q) => $q->where('locale', $locale))->with('term.taxonomy');
+        $seen = [];
         foreach (self::chunks($terms) as $term) {
-            if (! self::noindex($term) && ($url = $term->url()) !== null) {
+            if (! self::noindex($term) && ($url = $term->url()) !== null && ! self::listed($seen, $url)) {
                 yield ['url' => AppUrl::url($url), 'collection' => null];
             }
         }
         foreach ($this->collectionTerms($locale) as [$collection, $term]) {
-            if (! self::noindex($term) && ($url = $term->in($collection)->url()) !== null) {
+            if (! self::noindex($term) && ($url = $term->in($collection)->url()) !== null && ! self::listed($seen, $url)) {
                 yield ['url' => AppUrl::url($url), 'collection' => $collection->handle];
             }
         }
         foreach (Collection::query()->with('listings')->whereNotNull('listing_route')->orderBy('id')->get() as $collection) {
             foreach (Locales::all() as $code) {
-                if (($locale === null || $locale === $code) && ! self::listingNoindex($collection, $code) && ($url = $collection->listingUrl($code)) !== null) {
+                if (($locale === null || $locale === $code) && ! self::listingNoindex($collection, $code) && ($url = $collection->listingUrl($code)) !== null && ! self::listed($seen, $url)) {
                     yield ['url' => AppUrl::url($url), 'collection' => $collection->handle];
                 }
             }
@@ -322,7 +345,7 @@ final class Sitemap
         foreach ($this->indexPages() as [$taxonomy, $collection]) {
             foreach (Locales::all() as $code) {
                 if (($locale === null || $locale === $code) && ! self::indexNoindex($taxonomy, $collection, $code) && ($url = $taxonomy->indexUrl($code, $collection)) !== null
-                    && ($collection === null || self::indexListsTerms($taxonomy, $collection, $code))) {
+                    && ($collection === null || self::indexListsTerms($taxonomy, $collection, $code)) && ! self::listed($seen, $url)) {
                     yield ['url' => AppUrl::url($url), 'collection' => $collection?->handle];
                 }
             }
@@ -479,6 +502,17 @@ final class Sitemap
     private static function visible(Builder $query): Builder
     {
         return app(EntryVisibility::class)->apply($query, everyone: true);
+    }
+
+    /**
+     * The live entry translations whose pages are listed: those every
+     * visitor may see, but what plugins leave out (Cms::sitemapEntriesUsing()).
+     *
+     * @return Builder<EntryTranslation>
+     */
+    private static function listedEntries(): Builder
+    {
+        return app(SeoHooks::class)->entries(self::visible(EntryTranslation::query()->live()));
     }
 
     /**

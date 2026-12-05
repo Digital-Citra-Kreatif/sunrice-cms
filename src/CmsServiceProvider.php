@@ -84,6 +84,7 @@ final class CmsServiceProvider extends ServiceProvider
         $this->app->singleton(Site\PageCache::class);
         $this->app->singleton(Site\SiteHooks::class);
         $this->app->singleton(Site\SeoHooks::class);
+        $this->app->singleton(Site\TaxonomyUrls::class);
         $this->app->singleton(Admin\EntryLinks::class);
         $this->app->singleton(Editor\EditorCards::class);
         $this->app->singleton(Site\EntryVisibility::class);

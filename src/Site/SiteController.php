@@ -54,11 +54,22 @@ final class SiteController
         }
         // Taxonomies' index pages (/tags, /books/tags): fixed too.
         if ($served?->index !== null) {
+            // An index page whose address a plugin claims (Cms::taxonomyUrlUsing()) is there.
+            if (($claimed = self::claimedElsewhere(app(TaxonomyUrls::class)->claimed($served->index->taxonomy, null, $served->index->locale), $request)) !== null) {
+                return SiteRedirect::to(self::withQuery($claimed, $request, self::OWN_QUERY), 301);
+            }
+
             return $this->renderIndex($served->index);
         }
         // The address's language: another than the page's when it stands in for a translation (Site::fallback()).
         $locale = $served === null ? $site->locale($request->path()) : $served->locale;
         if ($served?->term !== null) {
+            // A term page whose address a plugin claims (Cms::taxonomyUrlUsing()) is there.
+            $claimed = app(TaxonomyUrls::class)->claimed($served->term->term->taxonomy, $served->term, $locale);
+            if (($claimed = self::claimedElsewhere($claimed, $request)) !== null) {
+                return SiteRedirect::to(self::withQuery($claimed, $request, self::OWN_QUERY), 301);
+            }
+
             return $this->renderTerm($served->term, $locale);
         }
         $translation = $served?->entry;
@@ -146,12 +157,40 @@ final class SiteController
             ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
-    /** An address with the request's query string carried over (?utm_source=…). */
-    private static function withQuery(string $url, Request $request): string
+    /** What the CMS's own term and index pages read from the query string: not carried to a page a plugin claims. */
+    private const OWN_QUERY = ['page', 'draft'];
+
+    /**
+     * An address with the request's query string carried over
+     * (?utm_source=…), but the parameters named.
+     *
+     * @param  list<string>  $without
+     */
+    private static function withQuery(string $url, Request $request, array $without = []): string
     {
         $query = $request->getQueryString();
+        if ($without !== [] && $query !== null && $query !== '') {
+            $kept = array_filter(explode('&', $query), function (string $pair) use ($without): bool {
+                $name = urldecode(explode('=', $pair, 2)[0]);
+
+                return ! in_array(explode('[', $name, 2)[0], $without, true);
+            });
+            $query = implode('&', $kept);
+        }
 
         return $query === null || $query === '' ? $url : $url.(str_contains($url, '?') ? '&' : '?').$query;
+    }
+
+    /** A claimed address, when it's another page than the one asked for (its path differs). */
+    private static function claimedElsewhere(?string $claimed, Request $request): ?string
+    {
+        if ($claimed === null) {
+            return null;
+        }
+        $path = '/'.trim((string) parse_url($claimed, PHP_URL_PATH), '/');
+        $host = parse_url($claimed, PHP_URL_HOST);
+
+        return $path === '/'.trim($request->path(), '/') && ($host === null || $host === $request->getHost()) ? null : $claimed;
     }
 
     /** @param  string|null  $locale  the page's language: another than the translation's when it stands in for one */

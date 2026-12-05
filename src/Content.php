@@ -13,13 +13,16 @@ use Sunrice\Cms\Admin\EntryLinks;
 use Sunrice\Cms\Editor\EditorCard;
 use Sunrice\Cms\Editor\EditorCards;
 use Sunrice\Cms\Models\EntryTranslation;
+use Sunrice\Cms\Models\Taxonomy;
 use Sunrice\Cms\Models\Term;
+use Sunrice\Cms\Models\TermTranslation;
 use Sunrice\Cms\Query\EntryQuery;
 use Sunrice\Cms\Settings\SiteSettings;
 use Sunrice\Cms\Site\EntryVisibility;
 use Sunrice\Cms\Site\Page;
 use Sunrice\Cms\Site\SeoHooks;
 use Sunrice\Cms\Site\SiteHooks;
+use Sunrice\Cms\Site\TaxonomyUrls;
 use Sunrice\Cms\Support\ContentData;
 
 /**
@@ -252,6 +255,23 @@ final class Content
     }
 
     /**
+     * Leave entry pages out of the sitemap (and the page cache's preload)
+     * that a plugin asks search engines not to index (a store's sold-out
+     * products): the hook narrows the query of the live entry translations
+     * listed (`$query->whereNotIn('entry_id', …)`). The sitemap is kept
+     * until the content changes: clear it (SiteCache::SITEMAP) when what
+     * the hook leaves out changes.
+     *
+     *     Cms::sitemapEntriesUsing(fn (Builder $query) => $query->whereNotIn('entry_id', SoldOut::entryIds()));
+     *
+     * @param  Closure(Builder<EntryTranslation>): mixed  $hook
+     */
+    public static function sitemapEntriesUsing(Closure $hook): void
+    {
+        app(SeoHooks::class)->entriesUsing($hook);
+    }
+
+    /**
      * Pages of a plugin's own for the sitemap (the app's routes the CMS
      * doesn't know): the hook returns their full URLs, each a string or
      * `['loc' => …, 'lastmod' => DateTimeInterface|string|null]`. Read
@@ -263,6 +283,34 @@ final class Content
     public static function sitemapUrlsUsing(Closure $hook): void
     {
         app(SeoHooks::class)->urlsUsing($hook);
+    }
+
+    /**
+     * Claim the address of a taxonomy's pages for a page of a plugin's own
+     * (a store's category page), so a term has one address: the hook gets
+     * the taxonomy, the term's translation (null for the taxonomy's index
+     * pages) and the language of the page linked to, and returns the URL
+     * (or a path) it claims, or null to keep the CMS's. A claimed address
+     * is what $term->url(), Term::url(), menus, breadcrumbs, canonicals,
+     * hreflang links and the sitemap (once) give; the CMS's own term and
+     * index pages of the taxonomy (/tags/x, /books/tags/x, /books/tags)
+     * answer with a 301 to it, keeping the query string but `page` and
+     * `draft`. Hooks run in the order registered and the first URL wins.
+     * Inside a hook, Site::termUrl() and indexUrl() give the CMS's own
+     * addresses (`followPage: false` for the shared term page), so a hook
+     * can claim the taxonomy's shared page over the collections' copies:
+     *
+     *     Cms::taxonomyUrlUsing(fn (Taxonomy $taxonomy, ?TermTranslation $term, string $locale): ?string =>
+     *         $taxonomy->handle !== 'product_categories' ? null
+     *             : ($term === null ? route('shop') : app(Site::class)->termUrl($term, $locale, followPage: false)));
+     *
+     * Keep hooks cheap (no queries): they run for every term link.
+     *
+     * @param  Closure(Taxonomy, ?TermTranslation, string): ?string  $hook
+     */
+    public static function taxonomyUrlUsing(Closure $hook): void
+    {
+        app(TaxonomyUrls::class)->using($hook);
     }
 
     /** Settings → Site: name(), description, title(…), hidden() … */

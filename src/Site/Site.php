@@ -483,6 +483,7 @@ final class Site
      * collection's, when its terms have pages there ($followPage, for
      * links on an entry, listing or term page of a collection); else the
      * shared page (the taxonomy's route); else the first collection's (by id).
+     * An address a plugin claims (Cms::taxonomyUrlUsing()) comes first.
      */
     public function termUrl(TermTranslation $translation, ?string $locale = null, bool $followPage = true): ?string
     {
@@ -492,6 +493,9 @@ final class Site
             return null;
         }
         $taxonomy = $term->taxonomy;
+        if (($claimed = app(TaxonomyUrls::class)->claimed($taxonomy, $translation, $locale)) !== null) {
+            return $claimed;
+        }
         $inCollections = $this->collectionTerms()[$taxonomy->id] ?? [];
         if ($translation->scope !== null) {
             $record = $inCollections[$translation->scope->id] ?? null;
@@ -550,10 +554,14 @@ final class Site
 
     /**
      * The URL of a taxonomy's index page in a language: the shared one
-     * (/tags), or a collection's (/books/tags); null when it's off.
+     * (/tags), or a collection's (/books/tags); null when it's off. An
+     * address a plugin claims (Cms::taxonomyUrlUsing()) comes first.
      */
     public function indexUrl(Taxonomy $taxonomy, ?Collection $collection, string $locale): ?string
     {
+        if (($claimed = app(TaxonomyUrls::class)->claimed($taxonomy, null, $locale)) !== null) {
+            return $claimed;
+        }
         if ($collection === null) {
             $path = $taxonomy->routeIn($locale, 'index_route');
         } else {

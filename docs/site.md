@@ -448,11 +448,14 @@ Cms::structuredDataUsing(fn (array $graph, ?Page $page, array $tags): array => [
 // Images of entry pages in the sitemap (<image:image>), for up to 500 entries at a time, by entry id.
 Cms::sitemapImagesUsing(fn (array $entryIds): array => [12 => ['https://…/chair.jpg']]);
 
+// Entry pages left out of the sitemap (pages your plugin marks noindex), narrowing its query.
+Cms::sitemapEntriesUsing(fn (Builder $query) => $query->whereNotIn('entry_id', SoldOut::entryIds()));
+
 // Pages of your app's own routes in the sitemap.
 Cms::sitemapUrlsUsing(fn (): array => [route('shop.brands'), ['loc' => route('shop.sale'), 'lastmod' => now()]]);
 ```
 
-Besides the keys `Seo::for()` returns, the tags have `own_description` (false: the description is the site's, Settings → Site, for want of the page's own), `image_width`, `image_height`, `image_alt` and `meta`, extra `<meta property>` tags printed after the Open Graph ones (a list for several of one property). `title` is printed as it is: build it with `Cms::site()->title(…)`. Hooks run in the order registered, each getting the tags the one before returned; the page cache keeps what they printed. The sitemap reads its hooks when it's built and keeps the result until the content changes.
+Besides the keys `Seo::for()` returns, the tags have `own_description` (false: the description is the site's, Settings → Site, for want of the page's own), `image_width`, `image_height`, `image_alt` and `meta`, extra `<meta property>` tags printed after the Open Graph ones (a list for several of one property). `title` is printed as it is: build it with `Cms::site()->title(…)`. Hooks run in the order registered, each getting the tags the one before returned; the page cache keeps what they printed. The sitemap reads its hooks when it's built and keeps the result until the content changes: when what a hook leaves out or adds changes (a product sells out), clear it with `app(SiteCache::class)->changed('…', SiteCache::SITEMAP)`.
 
 ### Site icon and logo
 

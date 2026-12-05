@@ -58,6 +58,29 @@ The taxonomy's **Term page template** is the default for all its term pages, and
 
 Term pages and entries share URL patterns: the most specific matching pattern decides, and collections come before taxonomies when two are as specific.
 
+### Addresses a plugin claims
+
+A plugin that shows a taxonomy's terms on pages of its own (a shop's category pages) claims their address, so each term has one page for visitors and search engines instead of a shared page and a copy in every collection. From its service provider's `boot()`:
+
+```php
+use Sunrice\Cms\Content as Cms;
+use Sunrice\Cms\Models\Taxonomy;
+use Sunrice\Cms\Models\TermTranslation;
+use Sunrice\Cms\Site\Site;
+
+Cms::taxonomyUrlUsing(function (Taxonomy $taxonomy, ?TermTranslation $term, string $locale): ?string {
+    if (! in_array($taxonomy->handle, ['product_categories', 'brands'], true)) {
+        return null; // not ours: the CMS's addresses stay
+    }
+
+    // A term: its shared page (/products/category/sofas), not /products/product-categories/sofas.
+    // No term: the taxonomy's index pages (/products/product-categories) go to the shop.
+    return $term === null ? route('shop') : app(Site::class)->termUrl($term, $locale, followPage: false);
+});
+```
+
+The hook gets the taxonomy, the term's translation (null for the taxonomy's index pages, shared and in collections) and the language of the page linked to, and returns a URL or path, or null for the CMS's own address. Hooks run in the order registered; the first address wins. A claimed address is what everything links to: `$term->url()` and `Term::url($locale, $collection)` (whichever collection is named), `$taxonomy->indexUrl()`, menus, breadcrumbs, canonicals and hreflang links. The sitemap lists it once (not the pages it replaces, and not again when a [sitemap hook](site.md#seo-from-plugins) lists it). The CMS's own term and index pages of the taxonomy that are at another address answer with a **301** to it, keeping the query string (`?utm_source=…`) but the CMS's own `page` and `draft`; the page at the claimed address itself, when it's the CMS's (the shared term page), is served as usual. Inside a hook `Site::termUrl()` and `indexUrl()` give the CMS's own addresses, so a hook can read them without claiming again; the term is given without its collection, and `followPage: false` gives its shared page (else, without one, the first collection's). Taxonomies no hook claims keep all their pages. Keep hooks cheap (no queries): they run for every link to a term.
+
 ## Index pages
 
 An index page lists a taxonomy's terms, each linking to its page, with how many live entries it has. Like term pages, they're in two places:
