@@ -117,6 +117,8 @@ final class CmsServiceProvider extends ServiceProvider
             $blade->component(View\Components\Entries::class, 'sunrice-cms::entries');
             $blade->component(View\Components\Terms::class, 'sunrice-cms::terms');
             $blade->component(View\Components\Search::class, 'sunrice-cms::search');
+            $blade->component(View\Components\SearchBox::class, 'sunrice-cms::search-box');
+            $blade->component(View\Components\SearchResults::class, 'sunrice-cms::search-results');
             $blade->component(View\Components\EntryFilter::class, 'sunrice-cms::entry-filter');
             $blade->component(View\Components\Form::class, 'sunrice-cms::form');
             $blade->component(View\Components\Comments::class, 'sunrice-cms::comments');
@@ -295,6 +297,8 @@ final class CmsServiceProvider extends ServiceProvider
         Route::middleware([...$middleware, 'signed'])->get('cms-preview/{translation}', [Site\SiteController::class, 'preview'])->name('sunrice.cms.preview');
         if (config('sunrice-cms.site.enabled', true) === true) {
             Route::middleware($middleware)->get('sitemap.xml', Site\SitemapController::class)->name('sunrice.cms.sitemap');
+            // The search box's live results: never through the page cache, rate-limited on their own.
+            Route::middleware($middleware)->get(Site\Search::path().'/suggestions', Site\SearchSuggestionsController::class)->name('sunrice.cms.search.suggestions');
             Route::middleware($middleware)->get('sitemap-{part}.xml', [Site\SitemapController::class, 'part'])->where('part', '[1-9][0-9]{0,5}')->name('sunrice.cms.sitemap.part');
             // The homepage: the fallback doesn't match /. An app's own / route, loaded later, replaces it.
             // The whole-page cache, when spatie/laravel-responsecache is installed (on with cache.pages).

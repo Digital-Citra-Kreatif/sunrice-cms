@@ -47,7 +47,7 @@ resources/views/cms/
 
 `{slug}` is the main language's slug, so one file serves every language; slugs `index` and `show` never pick a file. Handles keep their underscores. So: one design for every entry of a collection: `collections/{collection}/show.blade.php`; one page of its own: `collections/pages/about.blade.php`, or any view such as `pages/landing.blade.php` set as the entry's template (`cms.pages.landing`).
 
-A template set by name (an entry's or term's Page settings, a collection's or taxonomy's `template`, `listing_template`, `index_template`) must be a view under `sunrice-cms.site.template_prefixes` (default `cms.` and `pages.`; `null` allows any of the app's views), and never one in a `layouts`, `partials`, `components`, `blocks`, `errors`, `vendor`, `emails`, `mail` or `auth` folder, one named `layout`, `search` or `comment-unsubscribe` (`cms.layout`; `cms.search` and `cms.comment-unsubscribe` are the search and unsubscribe pages' own), one with a part starting with `_` (`cms._card`), or a package's (`pkg::…`, unless a prefix names it). cms_read_template, cms_write_template and "templates" cover only `resources/views/cms/`: views elsewhere (`resources/views/pages/`) are a developer's to change.
+A template set by name (an entry's or term's Page settings, a collection's or taxonomy's `template`, `listing_template`, `index_template`) must be a view under `sunrice-cms.site.template_prefixes` (default `cms.` and `pages.`; `null` allows any of the app's views), and never one in a `layouts`, `partials`, `components`, `blocks`, `errors`, `vendor`, `emails`, `mail` or `auth` folder, one named `layout`, `search`, `search-suggestions` or `comment-unsubscribe` (`cms.layout`; `cms.search`, `cms.search-suggestions` and `cms.comment-unsubscribe` are the search page's, its live results' and the unsubscribe page's own), one with a part starting with `_` (`cms._card`), or a package's (`pkg::…`, unless a prefix names it). cms_read_template, cms_write_template and "templates" cover only `resources/views/cms/`: views elsewhere (`resources/views/pages/`) are a developer's to change.
 
 ## What views get
 
@@ -56,7 +56,7 @@ A template set by name (an entry's or term's Page settings, a collection's or ta
 - Listing pages: `$collection`, `$entries` (a paginator: `{{ $entries->links() }}`), `$values`, `$richText`, `$code`, `$url`.
 - Term pages: `$term`, `$taxonomy`, `$collection` (null on the shared one), `$entries` (paginator), `$values`, `$richText`, `$code`, `$fallback`, `$contentLocale`.
 - Taxonomy index pages: `$taxonomy`, `$collection` (null on the shared one), `$terms` (each `->title($locale)`, `->url($locale)`, `->entries_count`), `$values`, `$richText`, `$code`, `$url`.
-- Search: `$query`, `$results` (paginator).
+- Search: `$query`, `$results` (paginator), `$collection` (?collection= shown, or null). Show them with `<x-sunrice-cms::search-box :value="$query" />` and `<x-sunrice-cms::search-results :results="$results" :query="$query" />`.
 
 ## In the layout
 
@@ -68,7 +68,7 @@ A template set by name (an entry's or term's Page settings, a collection's or ta
 - Terms: `<x-sunrice-cms::terms taxonomy="categories" hide-empty tree>` with `$component->terms`. An entry's own terms: `$entry->terms`, or one taxonomy's `$entry->termsOf('categories')` (each `$term->title()`, `$term->url()`, in the page's language, else the main one's).
 - For a script (a map, a gallery, "load more"): `@php($pins = Cms::toData($entries, ['location', 'photo']))` then `data-pins='@json($pins)'` or `<script type="application/json" id="pins">@json($pins)</script>` (`@json` splits at commas: pass it a variable). Plain arrays of what the page shows: entries (`id`, `title`, `url`, `terms`, … and the fields named), terms and media (`url`, `alt`, `sizes`, `srcset`); a paginator gives `data` and `meta`. Never `toArray()` or `toJson()` of a model.
 - Menus: `@foreach (Cms::menu('main') as $item)` → `$item['label']`, `['url']`, `['new_tab']`, `['active']`, `['active_trail']`, `['children']`.
-- Globals: `Cms::global('contact')['phone'] ?? ''`. Forms: `<x-sunrice-cms::form handle="contact" />`. Comments: `<x-sunrice-cms::comments :entry="$entry" />`. Search box: `<x-sunrice-cms::search>`.
+- Globals: `Cms::global('contact')['phone'] ?? ''`. Forms: `<x-sunrice-cms::form handle="contact" />`. Comments: `<x-sunrice-cms::comments :entry="$entry" />`. Search box with live results: `<x-sunrice-cms::search-box />`.
 - read_docs "cms/site", "cms/fields", "cms/menus", "cms/forms" have the details.
 
 ## Rules

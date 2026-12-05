@@ -105,7 +105,7 @@ View names use dots (`cms/collections/pages/about.blade.php` is `cms.collections
 
 - **`{slug}` is the main language's slug** of the entry or term (its live one, else its draft's), so one file serves the page in every language, and renaming a translation's slug never changes its template. Changing the main-language slug does: rename the file too.
 - **`index` and `show` are reserved**: an entry or term with that slug never picks a slug file (it gets `show.blade.php` like the others). Only slugs that can name a file are tried (lowercase letters, digits, `-` and `_`).
-- **A page's own template comes first; a collection's or taxonomy's is a default.** An entry's or term's own **Template** wins over every file. A collection's **Entry template** and a taxonomy's **Term page template** come after the files named for one entry or term (`{slug}`) and, on a collection's term page, after that collection's files; a **Listing page template** and an **Index page template** come before every file. Every template picked in the admin, an entry's or a term's own and a collection's or taxonomy's, is a view name from the app's `resources/views` under one of `sunrice-cms.site.template_prefixes` (`['cms.', 'pages.']` by default: `pages.landing` is `pages/landing.blade.php`; add the folders editors may use, or `null` for any folder), and never one under `layouts`, `partials`, `components`, `blocks`, `errors`, `vendor`, `emails`, `mail` or `auth` (at any depth, prefixes or not: `cms.partials.card` and `cms.blocks.hero` are refused), the site's layout (`cms.layout`, any view named `layout`), the views the CMS renders for pages of its own (`cms.search`, `cms.comment-unsubscribe`: any view named `search` or `comment-unsubscribe`), a file or folder whose name starts with `_`, or a package's view (`pkg::…`), so a layout or mail (`layouts.app`, `emails.invoice`) can't be made a public page (`SaveEntrySettings::allowed()`, `NOT_PAGES`, `NOT_PAGE_NAMES`). A stored one that isn't allowed is ignored. The editors' **Template** is a choice of the views that exist (those in `cms/` first, then the other views; loaded when it opens), or any view name typed in: **Use “…”** comes first, so Enter takes it, and "No such file yet" says when it has no file. Only the collection's editors (`cms.entries.update`) pick an entry's: authors with `cms.entries.update-own` change the other page settings and keep the template as it is. A collection's and a taxonomy's templates (**Entry template**, **Listing page template**, **Term page template**, **Index page template**) are set under Structure (`cms.collections.update`, `cms.taxonomies.update`; the same choice of views, **Automatic** first and **Other view…** for any name typed in) or by a structure import, both of which check them. The **Listing page template** and **Index page template** are also on the pages they're for, with the same **Template** choice as an entry's: the listing page editor (Entries → ⋮ → Listing page) and the index page editor (Terms → ⋮ → Index page; one setting for all of the taxonomy's index pages), saved with the page by those with the same permissions.
+- **A page's own template comes first; a collection's or taxonomy's is a default.** An entry's or term's own **Template** wins over every file. A collection's **Entry template** and a taxonomy's **Term page template** come after the files named for one entry or term (`{slug}`) and, on a collection's term page, after that collection's files; a **Listing page template** and an **Index page template** come before every file. Every template picked in the admin, an entry's or a term's own and a collection's or taxonomy's, is a view name from the app's `resources/views` under one of `sunrice-cms.site.template_prefixes` (`['cms.', 'pages.']` by default: `pages.landing` is `pages/landing.blade.php`; add the folders editors may use, or `null` for any folder), and never one under `layouts`, `partials`, `components`, `blocks`, `errors`, `vendor`, `emails`, `mail` or `auth` (at any depth, prefixes or not: `cms.partials.card` and `cms.blocks.hero` are refused), the site's layout (`cms.layout`, any view named `layout`), the views the CMS renders for pages of its own (`cms.search`, `cms.search-suggestions`, `cms.comment-unsubscribe`: any view named `search`, `search-suggestions` or `comment-unsubscribe`), a file or folder whose name starts with `_`, or a package's view (`pkg::…`), so a layout or mail (`layouts.app`, `emails.invoice`) can't be made a public page (`SaveEntrySettings::allowed()`, `NOT_PAGES`, `NOT_PAGE_NAMES`). A stored one that isn't allowed is ignored. The editors' **Template** is a choice of the views that exist (those in `cms/` first, then the other views; loaded when it opens), or any view name typed in: **Use “…”** comes first, so Enter takes it, and "No such file yet" says when it has no file. Only the collection's editors (`cms.entries.update`) pick an entry's: authors with `cms.entries.update-own` change the other page settings and keep the template as it is. A collection's and a taxonomy's templates (**Entry template**, **Listing page template**, **Term page template**, **Index page template**) are set under Structure (`cms.collections.update`, `cms.taxonomies.update`; the same choice of views, **Automatic** first and **Other view…** for any name typed in) or by a structure import, both of which check them. The **Listing page template** and **Index page template** are also on the pages they're for, with the same **Template** choice as an entry's: the listing page editor (Entries → ⋮ → Listing page) and the index page editor (Terms → ⋮ → Index page; one setting for all of the taxonomy's index pages), saved with the page by those with the same permissions.
 - The built-in views are `sunrice-cms::entry`, `::listing`, `::term`, `::taxonomy-index` and `::search`; a [hook](#hooks) can still choose another view for any page.
 - Each view is looked for once per page (the editor's **How is it chosen?** lists the same views and marks the one in use).
 
@@ -256,8 +256,9 @@ Images from the media library (those with `data-media-id`) are made responsive w
 | --- | --- |
 | `$page` | the page shown (`Cms::page()`) |
 | `$query` | what was searched for (`?q=`), trimmed; empty before a search |
-| `$results` | a paginator of the `EntryTranslation`s found |
-| `$title` | the page's title ("Search", or "Search: …") |
+| `$results` | a paginator of the `EntryTranslation`s found (in `$collection` when one is shown) |
+| `$collection` | the handle of the collection shown (`?collection=blog`, one of those searched), or null for all |
+| `$title` | the page's title ("Search", or "Results for “…”") |
 | `$locale` | the language |
 
 ### Starter templates
@@ -613,7 +614,9 @@ The CMS's Blade components, each described below:
 | [`<x-sunrice-cms::entries>`](#x-sunrice-cmsentries) | A list of entries (latest posts, related ones), the markup yours. |
 | [`<x-sunrice-cms::terms>`](#x-sunrice-cmsterms) | A taxonomy's terms (categories with counts, a tree). |
 | [`<x-sunrice-cms::seo>`](#x-sunrice-cmsseo) | The `<head>`'s title, description, canonical and `hreflang` links, social cards, structured data and the site icon. |
-| [`<x-sunrice-cms::search>`](#x-sunrice-cmssearch) | The search form and results. |
+| [`<x-sunrice-cms::search-box>`](search.md#components) | A search box with live results as one types. |
+| [`<x-sunrice-cms::search-results>`](search.md#components) | A search's results: count, filter by collection, excerpts, Did you mean, page links. |
+| [`<x-sunrice-cms::search>`](#x-sunrice-cmssearch) | The search form and results, the markup yours. |
 | [`<x-sunrice-cms::entry-filter>`](#x-sunrice-cmsentry-filter) | Filters and sorting for a list of entries. |
 | [`<x-sunrice-cms::form>`](#x-sunrice-cmsform) | A form built in Content → Forms. |
 | [`<x-sunrice-cms::comments>`](#x-sunrice-cmscomments) | An entry's comments and the comment form. |
@@ -996,9 +999,11 @@ Route::get('/homes.json', function (Request $request) {
 
 ## Search
 
-`/search?q=…` (and `/{locale}/search`) searches the live entries that have pages, in that language (with the [main-language fallback](#untranslated-pages), the main language's of entries not live in it, linked at that language's address): their title and field text (the words only: no field handles, HTML tags, addresses or SEO; nor rows and blocks hidden from the site, a block's id, kind or key, or a link's kind: a link counts by its text), titles first, then newest first. It renders with `cms.search`, or the CMS's plain page, with [what the search page gets](#the-search-page-gets). Search pages are never indexed or kept by the page cache, and one visitor may search `per_minute` times a minute, everyone together `per_minute_global` times. Your app's own `/search` route wins; the search page wins over an entry at that address.
+`/search?q=…` (and `/{locale}/search`) searches the live entries that have pages, in that language (with the [main-language fallback](#untranslated-pages), the main language's of entries not live in it, linked at that language's address): their title and field text (the words only: no field handles, HTML tags, addresses or SEO; nor rows and blocks hidden from the site, a block's id, kind or key, or a link's kind: a link counts by its text), every word in any order, plurals as their singular and [synonyms](search.md#how-words-are-matched) too; titles holding what was typed first, then newest first. A search that finds nothing gets a [Did you mean](search.md#did-you-mean). It renders with `cms.search`, or the CMS's plain page, with [what the search page gets](#the-search-page-gets). Search pages are never indexed or kept by the page cache, and one visitor may search `per_minute` times a minute, everyone together `per_minute_global` times. Your app's own `/search` route wins; the search page wins over an entry at that address.
 
-Each database searches its own way, with the full-text index the CMS's migrations make on entry translations: MySQL and MariaDB by whole words with a FULLTEXT index (natural language mode, so words shorter than `innodb_ft_min_token_size`, three characters, and stopwords aren't found), Postgres by words with a GIN index (the `simple` dictionary: every language, no stemming), and SQLite, for development only, by matching what's typed anywhere (`%` and `_` aren't wildcards). The same search within a minute is answered from the [site cache](caching.md) (ids only), gone with the next change to content.
+Each database matches a word its own way, with the full-text index the CMS's migrations make on entry translations: MySQL and MariaDB with the FULLTEXT index in boolean mode (words starting with it), Postgres with the GIN index (the `simple` dictionary: every language, prefix matches), and SQLite, for development only, by matching the word anywhere (`%` and `_` aren't wildcards); a word an index can't take (under three characters, with punctuation, an InnoDB stopword) is matched with `LIKE`. The same search within a minute is answered from the [site cache](caching.md) (ids and counts only), gone with the next change to content.
+
+**[Site search](search.md)** has the details: matching, synonyms and popular searches, the live results under a search box (`/search/suggestions`, rate-limited on their own), and the components to build a search page with: `<x-sunrice-cms::search-box>` and `<x-sunrice-cms::search-results>`.
 
 ```php
 // config/sunrice-cms.php
@@ -1009,10 +1014,20 @@ Each database searches its own way, with the full-text index the CMS's migration
     'per_page' => 10,
     'per_minute' => 30,         // searches per visitor
     'per_minute_global' => 300, // and for everyone together
+    'synonyms' => [['kopi', 'coffee']],
+    'popular' => ['en' => ['pricing'], 'id' => ['harga']],
+    'suggestions' => ['enabled' => true, 'limit' => 5, 'per_minute' => 60, 'per_minute_global' => 600],
 ],
 ```
 
-`<x-sunrice-cms::search>` makes a search box anywhere, or results of your own:
+A search box with live results anywhere, and a search page's results:
+
+```blade
+<x-sunrice-cms::search-box />
+<x-sunrice-cms::search-results :results="$results" :query="$query" />
+```
+
+`<x-sunrice-cms::search>` is the bare component, for a box or results whose markup is all yours:
 
 ```blade
 <x-sunrice-cms::search>

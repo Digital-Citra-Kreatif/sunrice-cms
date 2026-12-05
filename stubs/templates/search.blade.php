@@ -1,30 +1,16 @@
 {{--
     The search page, /search?q=… (starter template). Gets $page (Cms::page()), $query, $results (a paginator of
-    EntryTranslations), $title and $locale. Search pages are never indexed.
+    EntryTranslations), $collection (the collection shown, ?collection=), $title and $locale. Search pages are never
+    indexed. The box lists results as one types; the results component shows the count, a filter by collection,
+    excerpts with the words marked, "Did you mean" and tips when nothing is found (see the CMS's search docs).
 --}}
 @extends('cms.layout', ['seoTitle' => $title])
 
 @section('content')
     <header class="page-header">
         <h1>{{ __('Search') }}</h1>
-        <x-sunrice-cms::search>
-            <form class="search-form" method="get" action="{{ $component->action }}" role="search">
-                <label for="search-query" class="visually-hidden">{{ __('Search the site') }}</label>
-                <input id="search-query" type="search" name="{{ $component->name }}" value="{{ $component->query }}" required>
-                <button type="submit">{{ __('Search') }}</button>
-            </form>
-        </x-sunrice-cms::search>
+        <x-sunrice-cms::search-box :value="$query" :label="__('Search the site')" :placeholder="__('Search the site')" :button="__('Search')" :autofocus="$query === ''" />
     </header>
 
-    @if ($query !== '')
-        <p role="status">{{ trans_choice(':count result for “:query”|:count results for “:query”', $results->total(), ['count' => $results->total(), 'query' => $query]) }}</p>
-        @if ($results->isNotEmpty())
-            <ul class="cards">
-                @foreach ($results as $item)
-                    @include('cms.partials.card', ['item' => $item])
-                @endforeach
-            </ul>
-            @include('cms.partials.pagination', ['paginator' => $results])
-        @endif
-    @endif
+    <x-sunrice-cms::search-results :results="$results" :query="$query" />
 @endsection

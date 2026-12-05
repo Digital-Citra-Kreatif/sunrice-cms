@@ -126,6 +126,22 @@ return [
         // everyone together (then everyone waits a minute).
         'per_minute' => 30,
         'per_minute_global' => 300,
+        // Words searched as one, in groups: [['kopi', 'coffee'], ['harga', 'price', 'pricing']].
+        // A visitor typing any word of a group finds pages holding any other.
+        'synonyms' => [],
+        // Searches offered on the search page before a search and when nothing
+        // is found: a list for every language, or lists by language code
+        // (['en' => ['pricing'], 'id' => ['harga']]).
+        'popular' => [],
+        // The live results under <x-sunrice-cms::search-box> (/search/suggestions):
+        // how many results it lists, and the requests one visitor (IP address)
+        // and everyone together may make per minute (one per pause in typing).
+        'suggestions' => [
+            'enabled' => true,
+            'limit' => 5,
+            'per_minute' => 60,
+            'per_minute_global' => 600,
+        ],
     ],
 
     'comments' => [

@@ -64,7 +64,7 @@ Before writing a template, go through the design (or the static site you're conv
 | Fixed interface words ("Read more", "Search", "Previous") | The app's language files, the same keys in every language | `__('site.read_more')` |
 | Analytics, chat widgets, verification tags | Settings → Site code ([Site code](site.md#site-code)) | `<x-sunrice-cms::code place="head" />` |
 | The homepage | An entry (usually in Pages) chosen in Settings → Site ([The homepage](site.md#the-homepage)) | its template, like any entry's |
-| A search box | The site search at `/search` ([Search](site.md#search)) | `<x-sunrice-cms::search>` |
+| A search box | The site search at `/search` ([Site search](search.md)) | `<x-sunrice-cms::search-box />` (live results as one types) |
 | Filters on a listing ("for sale", price range) | `<x-sunrice-cms::entry-filter>` on the listing page ([Filtering entries](site.md#filtering-entries)) | its slot, or its own markup |
 
 Decide the handles once and keep them: templates name collections, menus, global sets, forms and fields by handle, and field handles are stored with every entry (renaming one later takes `sunrice:rename-field`). Handles are lowercase letters, digits and underscores, starting with a letter. A blueprint's top level can't use `id`, `title`, `slug`, `url`, `status`, `locale`, `published_at`, `created_at`, `updated_at`, `parent`, `children`, `collection`, `blueprint`, `data`, `seo` or `author`: an entry has its title, slug and SEO already.
@@ -275,7 +275,9 @@ The starter templates' `cms/partials/fields.blade.php` prints any blueprint's fi
 | `<x-sunrice-cms::entries collection="blog" :limit="3">` | A list of entries, your markup over `$component->entries` (`order`, `terms`, `where`, `except`, `paginate`) |
 | `<x-sunrice-cms::terms taxonomy="topics" hide-empty>` | A taxonomy's terms with `entries_count`, over `$component->terms` |
 | `<x-sunrice-cms::entry-filter collection="shop" :filters="[…]" />` | Filters, sorting and pages by the address |
-| `<x-sunrice-cms::search>` | A search form (`$component->action`, `->name`, `->query`) or, with `results`, results |
+| `<x-sunrice-cms::search-box>` | A search form with live results ([Site search](search.md)) |
+| `<x-sunrice-cms::search-results>` | A search's results: count, filter by collection, excerpts, Did you mean, tips ([Site search](search.md)) |
+| `<x-sunrice-cms::search>` | A search form (`$component->action`, `->name`, `->query`) or, with `results`, results, the markup yours |
 | `<x-sunrice-cms::form handle="contact" />` | A form, its errors and thank-you message; a slot for your own markup ([your own markup](forms.md#your-own-markup)) |
 | `<x-sunrice-cms::comments :entry="$entry" />` | An entry's comments and the comment form |
 | `<x-sunrice-cms::code-block :value="…" language="html" />` | A code field shown as code |

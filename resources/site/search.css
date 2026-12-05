@@ -1,0 +1,59 @@
+/* Sunrice CMS: the search components' defaults, printed once on pages that use them. Every rule is in :where(), so any rule of the theme wins; change the look with the custom properties. */
+:where(.sunrice-search-box, .sunrice-search-results) {
+    --sunrice-search-gap: 0.75rem;
+    --sunrice-search-radius: 0.5rem;
+    --sunrice-search-border: color-mix(in srgb, currentColor 22%, transparent);
+    --sunrice-search-muted: color-mix(in srgb, currentColor 65%, transparent);
+    --sunrice-search-surface: Canvas;
+    --sunrice-search-text: CanvasText;
+    --sunrice-search-accent: LinkText;
+    --sunrice-search-active: color-mix(in srgb, currentColor 8%, transparent);
+    --sunrice-search-mark: Mark;
+    --sunrice-search-mark-text: MarkText;
+    --sunrice-search-thumb: 4rem;
+    --sunrice-search-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.12);
+}
+:where(.sunrice-visually-hidden) { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:where(.sunrice-search-box mark, .sunrice-search-results mark) { background: var(--sunrice-search-mark); color: var(--sunrice-search-mark-text); border-radius: 0.15em; padding: 0 0.05em; }
+
+:where(.sunrice-search-box) { position: relative; max-width: 100%; }
+:where(.sunrice-search-box__field) { display: flex; gap: 0.5rem; }
+:where(.sunrice-search-box__input) { flex: 1; min-width: 0; font: inherit; font-size: max(16px, 1em); padding: 0.55rem 0.75rem; border: 1px solid var(--sunrice-search-border); border-radius: var(--sunrice-search-radius); background: var(--sunrice-search-surface); color: var(--sunrice-search-text); }
+:where(.sunrice-search-box__button) { font: inherit; font-size: max(16px, 1em); padding: 0.55rem 1rem; border: 1px solid var(--sunrice-search-border); border-radius: var(--sunrice-search-radius); background: transparent; color: inherit; cursor: pointer; }
+:where(.sunrice-search-box__panel) { position: absolute; inset-inline: 0; top: calc(100% + 0.25rem); z-index: 50; max-height: min(70vh, 28rem); overflow-y: auto; padding: 0.35rem; border: 1px solid var(--sunrice-search-border); border-radius: var(--sunrice-search-radius); background: var(--sunrice-search-surface); color: var(--sunrice-search-text); box-shadow: var(--sunrice-search-shadow); }
+:where(.sunrice-search-box__results) { list-style: none; margin: 0; padding: 0; }
+:where(.sunrice-search-box__link) { display: flex; align-items: center; gap: 0.65rem; padding: 0.45rem 0.5rem; border-radius: calc(var(--sunrice-search-radius) - 0.15rem); color: inherit; text-decoration: none; }
+:where(.sunrice-search-box__option.is-active .sunrice-search-box__link, .sunrice-search-box__link:hover) { background: var(--sunrice-search-active); }
+:where(.sunrice-search-box__image) { flex: none; width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: 0.3rem; }
+:where(.sunrice-search-box__text) { display: flex; flex-direction: column; min-width: 0; }
+:where(.sunrice-search-box__title) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where(.sunrice-search-box__type) { font-size: 0.8em; color: var(--sunrice-search-muted); }
+:where(.sunrice-search-box__empty) { margin: 0; padding: 0.45rem 0.5rem; color: var(--sunrice-search-muted); }
+:where(.sunrice-search-box__suggestion, .sunrice-search-box__all) { display: block; padding: 0.45rem 0.5rem; color: var(--sunrice-search-accent); }
+:where(.sunrice-search-box__all) { border-top: 1px solid var(--sunrice-search-border); margin-top: 0.25rem; }
+
+:where(.sunrice-search-results) { display: grid; gap: var(--sunrice-search-gap); }
+:where(.sunrice-search-results__count) { margin: 0; color: var(--sunrice-search-muted); }
+:where(.sunrice-search-results__filters) { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+:where(.sunrice-search-results__filter) { display: inline-flex; gap: 0.35rem; align-items: center; padding: 0.3rem 0.8rem; border: 1px solid var(--sunrice-search-border); border-radius: 999px; color: inherit; text-decoration: none; font-size: 0.9em; }
+:where(.sunrice-search-results__filter[aria-current]) { background: var(--sunrice-search-active); border-color: currentColor; font-weight: 600; }
+:where(.sunrice-search-results__filter-count) { opacity: 0.7; }
+:where(.sunrice-search-results__list) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sunrice-search-gap); }
+:where(.sunrice-search-result) { display: flex; gap: var(--sunrice-search-gap); align-items: flex-start; padding-block: var(--sunrice-search-gap); border-bottom: 1px solid var(--sunrice-search-border); }
+:where(.sunrice-search-result__body) { flex: 1; min-width: 0; }
+:where(.sunrice-search-result__type) { margin: 0; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--sunrice-search-muted); }
+:where(.sunrice-search-result__title) { margin: 0.15rem 0; font-size: 1.15em; line-height: 1.3; }
+:where(.sunrice-search-result__title a) { color: inherit; }
+:where(.sunrice-search-result__excerpt) { margin: 0; color: var(--sunrice-search-muted); overflow-wrap: anywhere; }
+:where(.sunrice-search-result__image) { flex: none; width: var(--sunrice-search-thumb); height: var(--sunrice-search-thumb); object-fit: cover; border-radius: calc(var(--sunrice-search-radius) - 0.15rem); }
+:where(.sunrice-search-results__suggestion) { margin: 0; font-size: 1.05em; }
+:where(.sunrice-search-results__empty) { display: grid; gap: 0.5rem; padding: var(--sunrice-search-gap) 0; }
+:where(.sunrice-search-results__empty-title) { margin: 0; font-size: 1.2em; }
+:where(.sunrice-search-results__tips) { margin: 0; padding-inline-start: 1.25rem; color: var(--sunrice-search-muted); }
+:where(.sunrice-search-results__popular) { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+:where(.sunrice-search-results__pages) { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+/* Last, so what's hidden stays hidden whatever display a rule above gives it. */
+:where(.sunrice-search-box [hidden], .sunrice-search-results [hidden]) { display: none; }
+@media (max-width: 30rem) {
+    :where(.sunrice-search-results) { --sunrice-search-thumb: 3.25rem; }
+}

@@ -122,6 +122,11 @@ figure.sunrice-img-center:not([class*="sunrice-img-w-"]) { width: fit-content; }
 .search-form { display: flex; gap: 0.5rem; }
 .search-form input { flex: 1; min-width: 0; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
 
+/* The search box and results (<x-sunrice-cms::search-box>, <x-sunrice-cms::search-results>): their own styles, in the site's colours. */
+.sunrice-search-box, .sunrice-search-results { --sunrice-search-border: var(--border); --sunrice-search-muted: var(--muted); --sunrice-search-surface: var(--surface); --sunrice-search-text: var(--text); --sunrice-search-accent: var(--accent); --sunrice-search-radius: var(--radius); }
+.sunrice-search-results__filter[aria-current] { background: var(--accent); color: var(--accent-text); }
+.page-header .sunrice-search-box { margin-top: 1rem; }
+
 /* Footer */
 .site-footer { border-top: 1px solid var(--border); padding-block: 2rem; font-size: 0.9375rem; }
 .site-footer nav { margin-bottom: 1rem; }

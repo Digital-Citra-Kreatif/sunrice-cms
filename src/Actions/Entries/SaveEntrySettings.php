@@ -35,7 +35,7 @@ final class SaveEntrySettings
      * (`cms.comment-unsubscribe`), which need variables an entry's page
      * doesn't have.
      */
-    public const NOT_PAGE_NAMES = ['layout', 'search', 'comment-unsubscribe'];
+    public const NOT_PAGE_NAMES = ['layout', 'search', 'search-suggestions', 'comment-unsubscribe'];
 
     public function __construct(private readonly ActivityLog $activity) {}
 
