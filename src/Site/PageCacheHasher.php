@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 use Spatie\ResponseCache\Hasher\DefaultHasher;
 
 /**
- * What tells kept pages apart (see PageCache): the host, the path, the
- * language and only the query parameters the site reads (a `page` number
+ * What tells kept pages apart (see PageCache): the scheme, the host, the
+ * path, the language and only the query parameters the site reads (a `page` number
  * above 1, config `sunrice-cms.cache.query` and those in Settings →
  * Cache), so `?utm_source=…`,
  * `?x=<random>` or `?page=abc` can't fill the cache store with copies of
@@ -27,7 +27,9 @@ class PageCacheHasher extends DefaultHasher
 
     public function getHashFor(Request $request): string
     {
-        return hash('xxh128', parent::getHashFor($request).'-'.app()->getLocale());
+        // The scheme too: a page rendered for http:// links its CSS, JS and pages on http://,
+        // and served on https:// it would load unstyled (mixed content). responsecache keys only the host.
+        return hash('xxh128', parent::getHashFor($request).'-'.$request->getScheme().'-'.app()->getLocale());
     }
 
     /** @return list<string> see PageCacheQuery::query() */

@@ -18,7 +18,9 @@ use Sunrice\Cms\Support\SiteCache;
  * the content changes, for visitors who aren't signed in. Forms keep
  * working: each visitor gets their own CSRF token in a kept page.
  *
- * Left out: anyone signed in, a visitor with something flashed to them
+ * Left out: a request on another scheme than `APP_URL`'s (otherScheme():
+ * plain http:// on an https:// site, whose page links everything on
+ * http://), anyone signed in, a visitor with something flashed to them
  * (form errors, old input, a thank-you message), search results and any
  * address with `?q=` or `?reply_to=` (UNKEPT_QUERY), a `?page=` that isn't
  * a plain number or that the page doesn't paginate by (one past the last
@@ -99,6 +101,22 @@ final class PageCache
         return SiteCache::enabled() && filter_var(config('sunrice-cms.cache.pages', false), FILTER_VALIDATE_BOOL);
     }
 
+    /**
+     * Whether the request came on another scheme than the app's URL
+     * (`APP_URL`, config `app.url`): plain http:// on an https:// site
+     * (a server that answers http:// without redirecting, or a proxy the
+     * app doesn't trust so https:// requests read as http://). Such a page
+     * links its CSS, JS and pages on that scheme, so it's neither served
+     * from the cache nor kept. False when `APP_URL` has no scheme.
+     */
+    public static function otherScheme(Request $request): bool
+    {
+        $url = config('app.url');
+        $scheme = is_string($url) ? parse_url($url, PHP_URL_SCHEME) : null;
+
+        return is_string($scheme) && $scheme !== '' && strtolower($scheme) !== $request->getScheme();
+    }
+
     /** Whether Settings → Cache leaves an address out: its path matches an excluded pattern. */
     public function excluded(Request $request): bool
     {
@@ -138,7 +156,7 @@ final class PageCache
     /** A visitor who sees the same pages as everyone: served and kept pages. */
     public function forVisitor(Request $request): bool
     {
-        if (! self::enabled() || ! $request->isMethod('GET') || auth()->check() || auth(app(Panel::class)->getGuard())->check()) {
+        if (! self::enabled() || ! $request->isMethod('GET') || self::otherScheme($request) || auth()->check() || auth(app(Panel::class)->getGuard())->check()) {
             return false;
         }
         foreach (self::UNKEPT_QUERY as $name) {
@@ -169,7 +187,7 @@ final class PageCache
         // Search results: as many pages as searches. Drafts and previews: never. A lifetime of 0: not at all.
         // A page number the page didn't read: as many copies as numbers.
         // A `cache.query` parameter the page didn't read (or read a value it doesn't have): as many copies as values.
-        return $page?->type !== Page::SEARCH && $page?->preview !== true
+        return ! self::otherScheme($request) && $page?->type !== Page::SEARCH && $page?->preview !== true
             && $request->attributes->get(self::DONT_KEEP) !== true
             && (PageCacheQuery::pageNumber($request) === null || $request->attributes->get(self::PAGINATED) === true)
             && $this->unread($request) === [] && $this->readUnkept($request) === []
