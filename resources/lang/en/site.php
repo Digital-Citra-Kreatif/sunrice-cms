@@ -111,4 +111,8 @@ return [
         'label' => 'Languages',
         'not_translated' => '(not translated yet)',
     ],
+    'whatsapp' => [
+        'label' => 'Chat on WhatsApp',
+        'message' => "Hi, I'd like to ask about {title}: {url}",
+    ],
 ];

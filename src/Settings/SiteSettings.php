@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunrice\Cms\Settings;
 
+use Closure;
 use Illuminate\Support\Facades\Storage;
 use Sunrice\Admin\Media\Media;
 use Sunrice\Admin\Resources\Forms\Form;
@@ -21,6 +22,7 @@ use Sunrice\Cms\Actions\Settings\MakeSiteImages;
 use Sunrice\Cms\Models\Collection;
 use Sunrice\Cms\Models\EntryTranslation;
 use Sunrice\Cms\Site\Site;
+use Sunrice\Cms\Site\WhatsApp;
 use Sunrice\Cms\Support\Locales;
 
 /**
@@ -105,6 +107,22 @@ final class SiteSettings extends Settings
     public string $sameAs = '';
 
     /**
+     * The site's WhatsApp number, as typed ("0812-3456-7890", "+65 9123
+     * 4567"): <x-sunrice-cms::whatsapp> links to it (WhatsApp::number()
+     * gives it in international digits).
+     */
+    public string $whatsapp = '';
+
+    /** The chat's default message in the main language; empty: the site's words (sunrice-cms::site.whatsapp.message). */
+    public string $whatsappMessage = '';
+
+    /** The message in the other languages, one per line: "id: Halo, saya mau tanya tentang {title}". */
+    public string $whatsappMessages = '';
+
+    /** Show the floating WhatsApp button on every page (printed by <x-sunrice-cms::code place="body-end" />). */
+    public bool $whatsappFloating = false;
+
+    /**
      * Common schema.org Organization types offered for the publisher, by
      * group; any other schema.org type can be typed in (Other…).
      */
@@ -149,7 +167,7 @@ final class SiteSettings extends Settings
 
     public static function description(): string
     {
-        return 'The homepage, and the site\'s name, description, icon and logo.';
+        return 'The homepage, and the site\'s name, description, icon, logo and WhatsApp number.';
     }
 
     public static function form(Form $form): Form
@@ -170,6 +188,24 @@ final class SiteSettings extends Settings
                     ->help('Square, at least 512 × 512 pixels; shown in browser tabs, bookmarks and on phones\' home screens. PNG or JPEG; an SVG or ICO is used as it is.'),
                 MediaPicker::make('logo')->label('Logo')->images()
                     ->help('Shown on the site (where its templates show it), at the top of the emails it sends and to search engines. Square or wide; emails show a PNG made from it (not from an SVG).'),
+            ]),
+            Section::make('WhatsApp')->description('A chat button on the site (<x-sunrice-cms::whatsapp> in templates) opens WhatsApp with this number and a message about the page.')->columns(2)->schema([
+                TextInput::make('whatsapp')->label('WhatsApp number')->maxLength(30)->placeholder('0812 3456 7890')
+                    ->rules(['nullable', 'regex:/^\+?[0-9 ().\-]{8,30}$/', function (string $attribute, mixed $value, Closure $fail): void {
+                        if (is_string($value) && trim($value) !== '' && WhatsApp::normalize($value) === null) {
+                            $fail('Type the number with its country code (+62 812 3456 7890), or as dialled in Indonesia (0812 3456 7890).');
+                        }
+                    }])
+                    ->help('With its country code (+62 812 3456 7890); a number starting with 0 is taken as Indonesian.')
+                    ->searchAliases('wa', 'chat', 'phone'),
+                Toggle::make('whatsappFloating')->label('Show a floating WhatsApp button on every page')
+                    ->help('A round button in the bottom corner of every page whose layout has <x-sunrice-cms::code place="body-end" /> (the CMS\'s and the starter templates\' layouts do). Off: only where templates put <x-sunrice-cms::whatsapp>.'),
+                Textarea::make('whatsappMessage')->label('Message')->rows(3)->maxLength(1000)->span(2)
+                    ->placeholder(self::defaultWhatsAppMessage())
+                    ->help('What the visitor\'s message starts with; they can still change it before sending. Placeholders: {title} (the page\'s title), {url} (its address), {query.NAME} (a value from the address, as ?NAME=…). Empty: the default above.'),
+                ...(count(Locales::all()) > 1 ? [Pairs::make('whatsappMessages')->label('Message in other languages')->maxLength(5000)->span(2)
+                    ->fixed(array_slice(Locales::names(), 1, null, true))
+                    ->help('One line per language, with the same placeholders. Empty: the site\'s default message in that language.')] : []),
             ]),
             // Only matters with other languages; SUNRICE_FALLBACK, when set, decides instead.
             ...(count(Locales::all()) > 1 ? [Section::make('Languages')->schema([
@@ -324,6 +360,14 @@ final class SiteSettings extends Settings
     public static function noindexByConfig(): bool
     {
         return filter_var(config('sunrice-cms.seo.noindex', false), FILTER_VALIDATE_BOOL);
+    }
+
+    /** The message used while none is set, in the main language: for the form's placeholder. */
+    private static function defaultWhatsAppMessage(): string
+    {
+        $words = __('sunrice-cms::site.whatsapp.message', [], Locales::default());
+
+        return is_string($words) ? $words : '';
     }
 
     /** "About" → "About | Acme", unless titles don't get the name or it's the name already. */

@@ -624,6 +624,7 @@ The CMS's Blade components, each described below:
 | [`<x-sunrice-cms::code-block>`](#x-sunrice-cmscode-block) | A code field's value shown as code. |
 | [`<x-sunrice-cms::link>`](#x-sunrice-cmslink) | A Link field's value as an `<a>`, in the page's language. |
 | [`<x-sunrice-cms::language-switcher>`](#x-sunrice-cmslanguage-switcher) | Links to the page shown in its other languages. |
+| [`<x-sunrice-cms::whatsapp>`](#x-sunrice-cmswhatsapp) | A WhatsApp chat button (floating, inline or a link) with a message about the page. |
 
 Menus have no component, as their markup is always the site's own: loop over `Cms::menu('main')` (see [Menus](menus.md#in-templates); the starter templates' `cms/partials/menu.blade.php` is one with sub-menus). Nor do globals: `Cms::global('footer')` gives a global set's values, as fields come ([Globals](globals.md)).
 
@@ -769,6 +770,72 @@ With a slot, the markup is yours; `$component->languages` lists the page's langu
     </div>
 </x-sunrice-cms::language-switcher>
 ```
+
+#### `<x-sunrice-cms::whatsapp>`
+
+A link that opens a WhatsApp chat (`https://wa.me/…`) with the site's number and a message about the page, which the visitor can still change before sending. The number is set in **Settings → Site → WhatsApp** (`SiteSettings::$whatsapp`, typed as people write it: `0812 3456 7890` or `+62 812 3456 7890`); without one the component renders nothing.
+
+```blade
+<x-sunrice-cms::whatsapp />                                          {{-- a button: the WhatsApp glyph and "Chat on WhatsApp" --}}
+<x-sunrice-cms::whatsapp variant="floating" />                       {{-- a round button fixed in the bottom-right corner --}}
+<x-sunrice-cms::whatsapp variant="floating" position="left" label="Chat with us" />
+<x-sunrice-cms::whatsapp variant="link" label="Ask on WhatsApp" />   {{-- a plain link with the glyph --}}
+<x-sunrice-cms::whatsapp variant="plain" class="btn btn-outline" />  {{-- the glyph and label, styled only by your classes --}}
+<x-sunrice-cms::whatsapp message="Hi! I saw {title} ({query.utm_source}): {url}" query="variant, utm_source" />
+```
+
+```html
+<a href="https://wa.me/6281234567890?text=Hi%2C%20I%27d%20like%20to%20ask%20about%20Sofa%3A%20https%3A%2F%2Facme.test%2Fsofa"
+   target="_blank" rel="noopener" data-sunrice-whatsapp="{…}" class="sunrice-whatsapp sunrice-whatsapp--button">
+    <svg class="sunrice-whatsapp__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">…</svg>
+    <span class="sunrice-whatsapp__label">Chat on WhatsApp</span>
+</a>
+```
+
+| Attribute | |
+| --- | --- |
+| `variant` | `button` (default): the glyph and the label, as a green button. `floating`: a round button fixed in a bottom corner, the label visually hidden (it stays the link's accessible name and its `title`). `link`: the glyph and the label as a plain link. `plain`: the glyph and the label with no look of their own (the base rules are in `:where()`, so any class of yours wins), for a link styled like the site's other buttons. |
+| `position` | For `floating`: `right` (default) or `left` (`bottom-right`, `bottom-left` too). |
+| `label` | Instead of the site's words (`sunrice-cms::site.whatsapp.label`: "Chat on WhatsApp", "Chat di WhatsApp"). A slot replaces the label's text. |
+| `message` | The message, a template with placeholders (below). Default: Settings → Site → WhatsApp → **Message** in the page's language, else the site's words (`sunrice-cms::site.whatsapp.message`: "Hi, I'd like to ask about {title}: {url}"). |
+| `query` | Query parameters kept in `{url}` and read by `{query.NAME}`: `query="variant, utm_source"` or `:query="['variant']"`. Others never reach the message. |
+| `phone` | Another number than the site's (normalized the same way). |
+| `title`, `url` | Instead of the page's title and address. |
+| `values` | More placeholders: `:values="['product' => $product->title]"` fills `{product}`. |
+| `icon` | `:icon="false"` leaves out the glyph. |
+| `href` | An address of your own that leads to WhatsApp (a route that counts the click or chooses among several numbers, then redirects to `wa.me`): the link goes there instead, and that address makes the message, so `phone`, `message` and the placeholders aren't used and the script leaves the link alone. Renders even without a site number. Only `http(s)` addresses and paths (`SafeUrl::isSafe()`). Sunrice Commerce's product button works this way. |
+
+Other attributes (`class`, `id`, `data-…`) go on the `<a>`. The link always opens in a new tab with `rel="noopener"`; nothing is tracked or loaded from elsewhere (the glyph is inline SVG).
+
+**Placeholders** (`Sunrice\Cms\Site\WhatsApp::fill()`): `{title}` is the page's title (its SEO title when it has one, the site's name on the homepage; on your app's own pages, the `title` attribute, else the browser's `document.title`); `{url}` is the page's address, without its query string but for the parameters named in `query`; `{query.NAME}` is the value of `?NAME=` in the visitor's address (only for names listed in `query`); and any name in `values`. A placeholder without a value is left out, with what it leaves behind: a line whose placeholders are all empty (`SKU: {sku}`), empty brackets (`Sofa ({variant})` → `Sofa`), a dash, dot or bar dangling at the end or start of the line (`Sofa — {price}` → `Sofa`) and double spaces. Lines without placeholders stay as written.
+
+**Kept pages**: a page kept by the [page cache](caching.md#whole-pages) is one copy for every query string of its address (`?utm_source=…` gets the same kept page), so nothing from the query string is put in the rendered link: it's complete as rendered (the title and the address without its query, so it works without JavaScript), and a small inline script (printed once per page with the [CSP nonce](#content-security-policy), with the component's CSS) adds the `query` parameters to `{url}` and fills `{query.NAME}` from the visitor's own address in their browser. No visitor's data is ever kept in a page.
+
+**Every page**: turn on **Show a floating WhatsApp button on every page** in Settings → Site → WhatsApp (`SiteSettings::$whatsappFloating`) and the floating button is printed by `<x-sunrice-cms::code place="body-end" />`, which the CMS's own pages and the starter templates' layout have (put it before `</body>` in your layout), whether or not [site code](#site-code) is on. A page that already shows a floating one (`variant="floating"` in its template) doesn't get a second.
+
+**Restyling**: CSS custom properties on any ancestor (or `:root`): `--sunrice-whatsapp-color` (the button's green, `#198754`), `--sunrice-whatsapp-floating-color` (`#25d366`), `--sunrice-whatsapp-text`, `--sunrice-whatsapp-radius`, `--sunrice-whatsapp-size` (the floating button, `3.5rem`), `--sunrice-whatsapp-bottom` and `--sunrice-whatsapp-side` (its distance from the corner, `1rem`, plus the phone's safe area: raise `--sunrice-whatsapp-bottom` above a bottom navigation or buy bar), `--sunrice-whatsapp-z` (`60`), `--sunrice-whatsapp-shadow`, `--sunrice-whatsapp-focus`; or the classes `.sunrice-whatsapp`, `--button`, `--floating`, `--link`, `--left`, `--right`, `__icon`, `__label`. The floating button isn't printed on paper.
+
+**In code** (`Sunrice\Cms\Site\WhatsApp`, `@api`):
+
+```php
+use Sunrice\Cms\Site\WhatsApp;
+
+$whatsapp = app(WhatsApp::class);
+$whatsapp->number();                        // '6281234567890' (Settings → Site), or null
+$whatsapp->message('id');                   // the default message in a language
+WhatsApp::normalize('0812-3456-7890');      // '6281234567890': digits with the country code; a leading 0 is Indonesian (62)
+WhatsApp::fill('Hi {product} ({variant})', ['product' => 'Sofa']); // 'Hi Sofa'
+WhatsApp::link('6281234567890', 'Hi');      // 'https://wa.me/6281234567890?text=Hi'
+```
+
+**From JavaScript**: the link carries its parts in `data-sunrice-whatsapp` (`phone`, `message`, `values`, `query`). Dispatch `sunrice:whatsapp` on it to change placeholder values, and the link is rebuilt with them (a plugin keeps a product's chosen option current this way):
+
+```js
+link.dispatchEvent(new CustomEvent('sunrice:whatsapp', { detail: { values: { variant: 'Charcoal', quantity: '2' } } }));
+```
+
+`window.SunriceWhatsApp.init(element)` sets up links added to the page later.
+
 ### Filtering entries
 
 `<x-sunrice-cms::entry-filter>` lists a collection's entries filtered, sorted and paginated by the address (`/shop?q=kettle&topic[]=kitchen&price_max=100&sort=cheap`), so a result can be shared or bookmarked and works without JavaScript. Put it on a listing page's template:
