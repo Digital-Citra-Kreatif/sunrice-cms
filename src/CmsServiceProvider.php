@@ -219,7 +219,7 @@ final class CmsServiceProvider extends ServiceProvider
         // The site's middleware as a group, made when the first request comes (cached routes name it too):
         // with site.lazy_sessions, visitors get a session (and its cookies) only when a page needs one.
         $middleware = config('sunrice-cms.site.middleware', ['web']);
-        Site\StartSessionWhenNeeded::register($this->app->make(Router::class), is_array($middleware) ? array_values(array_filter($middleware, is_string(...))) : ['web']);
+        Site\StartSessionWhenNeeded::register(app()->make(Router::class), is_array($middleware) ? array_values(array_filter($middleware, is_string(...))) : ['web']);
         if (! $this->app->routesAreCached()) {
             $this->siteRoutes();
         }
