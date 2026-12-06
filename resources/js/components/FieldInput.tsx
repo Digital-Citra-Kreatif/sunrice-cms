@@ -426,7 +426,9 @@ function Rows({ field, value, onChange, errors, id, content = false }: Omit<Prop
     const keys = useItemKeys(rows.length);
     const set = (index: number, row: Record<string, unknown>) => onChange(rows.map((r, i) => (i === index ? row : r)));
     const remove = (index: number) => { keys.remove(index); onChange(rows.filter((_, i) => i !== index)); };
-    const noun = field.label ? field.label.toLowerCase().replace(/s$/, '') : t('row');
+    // A row's name: the definition's own (`item_label`; the server sets it from a translated label), else the label made singular the English way.
+    const itemLabel = typeof field.config?.item_label === 'string' && field.config.item_label !== '' ? field.config.item_label : null;
+    const noun = itemLabel ?? (field.label ? field.label.toLowerCase().replace(/s$/, '') : t('row'));
     const Noun = noun.charAt(0).toUpperCase() + noun.slice(1);
     const items = rows.map((row, index) => ({ row, index, key: keys.keys[index] ?? String(index) }));
     const folding = useCollapsed();

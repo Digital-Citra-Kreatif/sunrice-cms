@@ -490,7 +490,76 @@ final class Schema
      */
     public function toAdmin(): array
     {
-        return array_map(fn (Field $field): array => $this->type($field)->toAdmin($field, $this), $this->fields);
+        return array_map(fn (Field $field): array => self::said($this->type($field)->toAdmin($field, $this)), $this->fields);
+    }
+
+    /**
+     * A definition with its words in the panel's language: label, instructions, hints, placeholder, a
+     * repeater's row name and option and block labels are said through the JSON translations (as the
+     * admin's own words are), so a blueprint written in English reads in the editor's language where a
+     * translation exists; words without one stay as written. A repeater whose label was said names its
+     * rows with it (`item_label`), since the editor's English plural-to-singular doesn't fit other languages.
+     *
+     * @param  array<string, mixed>  $definition
+     * @return array<string, mixed>
+     */
+    private static function said(array $definition): array
+    {
+        $written = is_string($definition['label'] ?? null) ? $definition['label'] : '';
+        foreach (['label', 'instructions', 'hint', 'hint_tooltip'] as $key) {
+            if (is_string($definition[$key] ?? null)) {
+                $definition[$key] = self::say($definition[$key]);
+            }
+        }
+        $config = is_array($definition['config'] ?? null) ? $definition['config'] : null;
+        if ($config !== null) {
+            foreach (['placeholder', 'item_label', 'prepend', 'append'] as $key) {
+                if (is_string($config[$key] ?? null)) {
+                    $config[$key] = self::say($config[$key]);
+                }
+            }
+            if (is_array($config['options'] ?? null)) {
+                $options = [];
+                foreach ($config['options'] as $i => $option) {
+                    if (is_array($option) && is_string($option['label'] ?? null)) {
+                        $option['label'] = self::say($option['label']);
+                    } elseif (is_string($option) && is_string($i)) {
+                        $option = self::say($option);
+                    }
+                    $options[$i] = $option;
+                }
+                $config['options'] = $options;
+            }
+            $definition['config'] = $config;
+        }
+        if (is_array($definition['blocks'] ?? null)) {
+            $blocks = [];
+            foreach ($definition['blocks'] as $i => $block) {
+                if (is_array($block) && is_string($block['label'] ?? null)) {
+                    $block['label'] = self::say($block['label']);
+                }
+                $blocks[$i] = $block;
+            }
+            $definition['blocks'] = $blocks;
+        }
+        $label = $definition['label'] ?? null;
+        if (($definition['type'] ?? null) === 'repeater' && is_string($label) && $label !== '' && $label !== $written
+            && ! is_string($config['item_label'] ?? null)) {
+            $definition['config'] = ($config ?? []) + ['item_label' => mb_strtolower($label)];
+        }
+
+        return $definition;
+    }
+
+    /** The words in the panel's language, or as written when there's no translation. */
+    private static function say(string $words): string
+    {
+        if ($words === '') {
+            return $words;
+        }
+        $said = __($words);
+
+        return is_string($said) ? $said : $words;
     }
 
     /**

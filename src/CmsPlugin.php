@@ -156,7 +156,8 @@ final class CmsPlugin extends BasePlugin
             Permission::make('cms.fieldsets.update', 'Edit fieldsets', 'Content structure'),
             Permission::make('cms.fieldsets.delete', 'Delete fieldsets', 'Content structure'),
         );
-        // Each collection under Content, each taxonomy under Taxonomies (from the cached handles),
+        // Each collection under Content, each taxonomy under Taxonomies (from the cached handles), their titles in
+        // the panel's language where a translation exists ("Pages" → "Halaman"; a title without one stays as written),
         // but those a plugin lists in its own group (ContentNavigation).
         $panel->navigationUsing(function (): array {
             $elsewhere = app(ContentNavigation::class);
@@ -165,11 +166,11 @@ final class CmsPlugin extends BasePlugin
 
             return [
                 ...array_map(fn (string $handle, array $collection): NavigationItem => NavigationItem::make("cms-collection-{$handle}")
-                    ->label($collection['title'])->verbatim()->url("cms/collections/{$handle}/entries")->icon($collection['listing'] ? 'newspaper' : 'file-text')
+                    ->label($collection['title'])->url("cms/collections/{$handle}/entries")->icon($collection['listing'] ? 'newspaper' : 'file-text')
                     ->group('Content')->sort(10)->visible(fn (Authorizable $user): bool => Access::entries($user, 'view', $handle)),
                     array_keys($collections), $collections),
                 ...array_map(fn (string $handle, string $title): NavigationItem => NavigationItem::make("cms-taxonomy-{$handle}")
-                    ->label($title)->verbatim()->url("cms/taxonomies/{$handle}/terms")->icon('tag')
+                    ->label($title)->url("cms/taxonomies/{$handle}/terms")->icon('tag')
                     ->group('Taxonomies')->sort(60)->visible(fn (Authorizable $user): bool => Access::terms($user, 'view', $handle)),
                     array_keys($taxonomies), $taxonomies),
             ];
