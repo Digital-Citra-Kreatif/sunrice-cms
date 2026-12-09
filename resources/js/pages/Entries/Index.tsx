@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import {
-    ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Download, ListFilter, Plus, RotateCcw, Search, Trash2, X,
+    ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Download, ListFilter, Plus, RotateCcw, Trash2, X,
 } from 'lucide-react';
 import { useConfirm } from '@/components/Confirm.tsx';
 import { EntryReorderList, type ReorderRow } from '@/components/EntryReorderList.tsx';
@@ -10,7 +10,7 @@ import { TermsPicker } from '@/components/TermsPicker.tsx';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
     Badge, Button, Card, Checkbox, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel,
-    DropdownMenuSeparator, DropdownMenuTrigger, Input, Label, PageHeader, Popover, PopoverContent, PopoverTrigger, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Table,
+    DropdownMenuSeparator, DropdownMenuTrigger, Label, PageHeader, Popover, PopoverContent, PopoverTrigger, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Table,
     TableBody, TableCell, TableHead, TableHeader, TableRow, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs, useTablePreferences,
 } from '@imajiner/admin-sdk/ui';
 import { type EntryLocale, type EntryStatus, formatDate, localeName, statusLabel } from '@/lib/entries.ts';
@@ -118,7 +118,6 @@ function EntryList({
 }: Props & { collection: NonNullable<Props['collection']>; entries: NonNullable<Props['entries']>; query: EntryListQuery }) {
     const base = adminUrl(`cms/collections/${collection.handle}/entries`);
     const mainLocale = filters.locales[0] ?? query.locale;
-    const [search, setSearch] = React.useState(query.search);
     const [selected, setSelected] = React.useState<number[]>([]);
     const [reordering, setReordering] = React.useState(false);
     // The order as last loaded: a save's answer (a whole page visit) doesn't carry it again.
@@ -167,13 +166,6 @@ function EntryList({
         router.get(base, next, { preserveState: true, preserveScroll: true, replace: true });
     };
 
-    React.useEffect(() => {
-        if (search === requested.current.search) return;
-        const timer = window.setTimeout(() => visit({ search }), 300);
-        return () => window.clearTimeout(timer);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search]);
-
     const bulkActions = trashed
         ? (can?.delete ? [{ action: 'restore', label: t('Restore') }, { action: 'delete', label: t('Permanently delete'), danger: true }] : [])
         : [
@@ -199,7 +191,6 @@ function EntryList({
         router.reload({ only: ['entries', 'query'] });
     };
     const clearFilters = () => {
-        setSearch('');
         visit({ search: '', status: '', author: '', terms: {} });
     };
 
@@ -247,11 +238,7 @@ function EntryList({
 
             <div className="cms:flex cms:flex-col cms:gap-2 cms:md:flex-row cms:md:items-start">
                 <div className="cms:flex cms:min-w-0 cms:flex-1 cms:flex-wrap cms:items-center cms:gap-2">
-                <div className="cms:relative cms:w-full cms:max-w-xs">
-                    <Search className="cms:pointer-events-none cms:absolute cms:top-1/2 cms:left-3 cms:size-4 cms:-translate-y-1/2 cms:text-muted-foreground" />
-                    <Input className="cms:pl-9" placeholder={t('Search titles, slugs or #id')} aria-label={t('Search entries')} value={search}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)} />
-                </div>
+                <SearchInput value={query.search} onSearch={(search: string) => visit({ search })} placeholder={t('Search titles, slugs or #id')} aria-label={t('Search entries')} />
                 <FilterSelect label={t('Status')} value={query.status} options={statuses()} onChange={(status) => visit({ status })} />
                 {inMenu ? (
                     <Popover>

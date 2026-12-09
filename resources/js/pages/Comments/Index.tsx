@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { Head, router } from '@inertiajs/react';
-import { Check, ChevronLeft, ChevronRight, ExternalLink, MessageSquare, MessageSquareReply, Search, Pencil, RotateCcw, ShieldAlert, Trash2, Undo2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, ExternalLink, MessageSquare, MessageSquareReply, Pencil, RotateCcw, ShieldAlert, Trash2, Undo2 } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
-    Badge, Button, Card, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, PageHeader, Select,
+    Badge, Button, Card, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, PageHeader, SearchInput, Select,
     SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsList, TabsTrigger, Textarea, TrashHint, useBreadcrumbs,
 } from '@imajiner/admin-sdk/ui';
 import { useConfirm } from '@/components/Confirm.tsx';
@@ -45,7 +45,6 @@ const statusLabel = (status: Row['status']): string => ({ pending: t('Pending'),
 
 export default function CommentsIndex({ tab, counts, filters, collections, comments, can, errors = {} }: Props) {
     useBreadcrumbs([{ label: t('Comments'), href: adminUrl('cms/comments') }]);
-    const [search, setSearch] = React.useState(filters.search);
     const [selected, setSelected] = React.useState<number[]>([]);
     const [editing, setEditing] = React.useState<{ row: Row; mode: 'reply' | 'edit' } | null>(null);
     const [confirm, confirmDialog] = useConfirm();
@@ -59,12 +58,6 @@ export default function CommentsIndex({ tab, counts, filters, collections, comme
             ...(filters.entry ? { entry: filters.entry } : {}),
         }, { preserveState: true, replace: true, onSuccess: () => setSelected([]) });
     };
-
-    React.useEffect(() => {
-        if (search === filters.search) return;
-        const timer = window.setTimeout(() => visit({ search }), 300);
-        return () => window.clearTimeout(timer);
-    }, [search]);
 
     const post = (url: string, data: Record<string, string | number[]> = {}) => router.post(adminUrl(url), data, { preserveScroll: true, onSuccess: () => setSelected([]) });
     const setStatus = (row: Row, status: Row['status']) => post(`cms/comments/${row.id}/status`, { status });
@@ -80,11 +73,7 @@ export default function CommentsIndex({ tab, counts, filters, collections, comme
             <PageHeader title={t('Comments')} />
 
             <div className="cms:flex cms:flex-wrap cms:items-center cms:gap-2">
-                <div className="cms:relative cms:w-full cms:sm:w-64">
-                    <Search className="cms:pointer-events-none cms:absolute cms:top-1/2 cms:left-3 cms:size-4 cms:-translate-y-1/2 cms:text-muted-foreground" />
-                    <Input type="search" placeholder={t('Search text, name or email')} aria-label={t('Search comments')} className="cms:pl-9"
-                        value={search} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)} />
-                </div>
+                <SearchInput value={filters.search} onSearch={(search: string) => visit({ search })} placeholder={t('Search text, name or email')} aria-label={t('Search comments')} />
                 {collections.length > 1 && (
                     <Select value={filters.collection ?? 'all'} onValueChange={(value: string) => visit({ collection: value === 'all' ? null : value })}>
                         <SelectTrigger className="cms:w-48" aria-label={t('Collection')}><SelectValue /></SelectTrigger>
