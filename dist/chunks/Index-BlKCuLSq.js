@@ -1,6 +1,6 @@
-import { r as t, j as e, t as i, a as o } from "./admin-Cxtp5vnx.js";
-import { F as a } from "./FieldError-D_0cgc0O.js";
-import { S as d } from "./StructureList-DduLUvvR.js";
+import { r as t, j as e, t as i, a as o } from "./admin-DC85HFDD.js";
+import { F as a } from "./FieldError-Dhu4fqn1.js";
+import { S as d } from "./StructureList-BY35pLRZ.js";
 function m({ fieldsets: s }) {
   const r = t.usePage().props.errors;
   return /* @__PURE__ */ e.jsxs(e.Fragment, { children: [

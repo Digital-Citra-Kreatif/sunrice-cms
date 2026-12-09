@@ -1,19 +1,19 @@
-import { j as n, t as p, m as ge } from "./admin-Cxtp5vnx.js";
+import { j as n, t as h, m as xe } from "./admin-DC85HFDD.js";
 import { c as R, _ as S, u as m } from "./ui-BzV6lfEf.js";
-import { E as Z } from "./EntriesPicker-Cq1WCkGv.js";
-import { F as L } from "./FieldError-D_0cgc0O.js";
-import { c as A, T as xe, o as ye, d as z, e as be, g as je, i as Q, n as ve, f as ke, l as O, h as P, j as we, L as _e, s as Ne, b as $e, k as Se, m as Ae, p as Ce } from "./TermsPicker-CIArZKN7.js";
-import { P as ee } from "./plus-Cn7AaagX.js";
-import { T as se } from "./Confirm-ZNva8yDf.js";
-import { C as Te } from "./chevron-right-1BqdTUoX.js";
-const te = {
+import { E as Q } from "./EntriesPicker-BzzXy3-E.js";
+import { F as O } from "./FieldError-Dhu4fqn1.js";
+import { c as A, T as ye, o as be, d as z, e as je, g as ve, i as ee, n as ke, f as we, l as L, h as P, j as Ne, L as _e, s as $e, b as Se, k as Ae, m as Te, p as Ce } from "./TermsPicker-BeWgJP5r.js";
+import { P as se } from "./plus-Cn7AaagX.js";
+import { T as te } from "./Confirm-BD8WPnve.js";
+import { C as Ie } from "./chevron-right-1BqdTUoX.js";
+const ne = {
   name: "chevron-down",
   size: 24,
   node: [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]]
 };
-te.node;
-const Ie = R(te);
-const ne = {
+ne.node;
+const Ee = R(ne);
+const re = {
   name: "chevrons-down-up",
   size: 24,
   node: [
@@ -21,9 +21,9 @@ const ne = {
     ["path", { d: "m7 4 5 5 5-5", key: "1kwcof" }]
   ]
 };
-ne.node;
-const Ee = R(ne);
-const re = {
+re.node;
+const Oe = R(re);
+const ae = {
   name: "info",
   size: 24,
   node: [
@@ -32,36 +32,36 @@ const re = {
     ["path", { d: "M12 8h.01", key: "e9boi3" }]
   ]
 };
-re.node;
-const Le = R(re), Oe = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-function C(e) {
-  return e.replace(/[&<>"']/g, (s) => Oe[s] ?? s);
+ae.node;
+const Le = R(ae), Fe = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+function T(e) {
+  return e.replace(/[&<>"']/g, (s) => Fe[s] ?? s);
 }
-function Fe(e) {
+function He(e) {
   return /[\u0000- \u007f]/.test(e) ? !1 : /^(https?:\/\/[^/]|mailto:|tel:|\/(?![/\\])|#)/i.test(e);
 }
 const V = new RegExp("`([^`\\n]+)`|\\[([^\\]\\n]+)\\]\\(((?:[^()\\s]|\\([^()\\s]*\\))+)\\)|\\*\\*(?=\\S)(.+?)(?<=\\S)\\*\\*|\\*(?=[^\\s*])([^*\\n]+?)(?<=\\S)\\*");
 function I(e, s = !1) {
   let t = "", a = e;
   for (let r = V.exec(a); r !== null; r = V.exec(a)) {
-    t += C(a.slice(0, r.index));
+    t += T(a.slice(0, r.index));
     const [o, l, d, i, y, g] = r;
-    l !== void 0 ? t += `<code>${C(l)}</code>` : d !== void 0 && i !== void 0 ? t += s || !Fe(i) ? I(d, s) : `<a href="${C(i)}" target="_blank" rel="noopener noreferrer">${I(d, !0)}</a>` : y !== void 0 ? t += `<strong>${I(y, s)}</strong>` : g !== void 0 ? t += `<em>${I(g, s)}</em>` : t += C(o), a = a.slice(r.index + o.length);
+    l !== void 0 ? t += `<code>${T(l)}</code>` : d !== void 0 && i !== void 0 ? t += s || !He(i) ? I(d, s) : `<a href="${T(i)}" target="_blank" rel="noopener noreferrer">${I(d, !0)}</a>` : y !== void 0 ? t += `<strong>${I(y, s)}</strong>` : g !== void 0 ? t += `<em>${I(g, s)}</em>` : t += T(o), a = a.slice(r.index + o.length);
   }
-  return t + C(a);
+  return t + T(a);
 }
-const He = ["text", "number"], Re = ["group", "repeater", "flexible"], De = ["placeholder", "prefix", "suffix"];
+const Re = ["text", "number"], De = ["group", "repeater", "flexible"], Me = ["placeholder", "prefix", "suffix"];
 function E(e) {
   return typeof e == "string" && e.trim() !== "" ? e.trim() : null;
 }
-function ae(e) {
+function le(e) {
   return { hint: E(e.hint), tooltip: E(e.hint_tooltip) };
 }
-function le(e) {
-  return He.includes(e.type) ? { prefix: E(e.config?.prefix), suffix: E(e.config?.suffix) } : { prefix: null, suffix: null };
+function ce(e) {
+  return Re.includes(e.type) ? { prefix: E(e.config?.prefix), suffix: E(e.config?.suffix) } : { prefix: null, suffix: null };
 }
 function K({ field: e, id: s, label: t, maxWidth: a = "cms:max-w-[60%]" }) {
-  const { hint: r, tooltip: o } = ae(e);
+  const { hint: r, tooltip: o } = le(e);
   return r === null && o === null ? null : /* @__PURE__ */ n.jsxs("span", { className: `cms:ml-auto cms:flex ${a} cms:min-w-0 cms:shrink-0 cms:items-center cms:gap-1 cms:text-xs cms:leading-none cms:text-muted-foreground`, children: [
     r !== null && /* @__PURE__ */ n.jsx("span", { id: `${s}-hint`, className: "cms:min-w-0 cms:truncate cms:py-0.5", title: r, children: r }),
     o !== null && /* @__PURE__ */ n.jsxs(m.Tooltip, { children: [
@@ -69,7 +69,7 @@ function K({ field: e, id: s, label: t, maxWidth: a = "cms:max-w-[60%]" }) {
         "button",
         {
           type: "button",
-          "aria-label": p("More about :field", { field: t }),
+          "aria-label": h("More about :field", { field: t }),
           className: "cms:-m-1 cms:inline-flex cms:shrink-0 cms:rounded-full cms:p-1 cms:text-muted-foreground cms:outline-none cms:hover:text-foreground cms:focus-visible:ring-2 cms:focus-visible:ring-ring",
           children: /* @__PURE__ */ n.jsx(Le, { className: "cms:size-3.5", "aria-hidden": !0 })
         }
@@ -78,20 +78,20 @@ function K({ field: e, id: s, label: t, maxWidth: a = "cms:max-w-[60%]" }) {
     ] })
   ] });
 }
-function Me({ text: e, id: s, className: t = "" }) {
+function qe({ text: e, id: s, className: t = "" }) {
   return !e || e.trim() === "" ? null : /* @__PURE__ */ n.jsx(
     "p",
     {
       id: s,
-      className: `cms:text-sm cms:text-muted-foreground cms:[overflow-wrap:anywhere] cms:[&_a]:font-medium cms:[&_a]:text-foreground cms:[&_a]:underline cms:[&_a]:underline-offset-2 cms:[&_a:hover]:text-primary cms:[&_code]:rounded cms:[&_code]:bg-muted cms:[&_code]:px-1 cms:[&_code]:font-mono cms:[&_code]:text-[0.8125rem] cms:[&_strong]:font-semibold cms:[&_strong]:text-foreground ${t}`.trim(),
+      className: `cms:text-[0.8125rem] cms:leading-[1.4] cms:text-muted-foreground cms:[overflow-wrap:anywhere] cms:[&_a]:font-medium cms:[&_a]:text-foreground cms:[&_a]:underline cms:[&_a]:underline-offset-2 cms:[&_a:hover]:text-primary cms:[&_code]:rounded cms:[&_code]:bg-muted cms:[&_code]:px-1 cms:[&_code]:font-mono cms:[&_code]:text-[0.8125rem] cms:[&_strong]:font-semibold cms:[&_strong]:text-foreground ${t}`.trim(),
       dangerouslySetInnerHTML: { __html: I(e) }
     }
   );
 }
-const qe = S.createContext(null);
-function ze({ id: e, className: s = "" }) {
-  const t = S.useContext(qe);
-  return /* @__PURE__ */ n.jsx("p", { id: e, className: `cms:text-sm cms:text-muted-foreground ${s}`.trim(), children: t ? p("Not translatable: edit it in :language.", { language: t }) : p("Not translatable: edit it in the main language.") });
+const ze = S.createContext(null);
+function Pe({ id: e, className: s = "" }) {
+  const t = S.useContext(ze);
+  return /* @__PURE__ */ n.jsx("p", { id: e, className: `cms:text-[0.8125rem] cms:leading-[1.4] cms:text-muted-foreground ${s}`.trim(), children: t ? h("Not translatable: edit it in :language.", { language: t }) : h("Not translatable: edit it in the main language.") });
 }
 function B({ prefix: e, suffix: s, id: t, className: a = "", children: r }) {
   if (e === null && s === null) return /* @__PURE__ */ n.jsx(n.Fragment, { children: r });
@@ -102,53 +102,53 @@ function B({ prefix: e, suffix: s, id: t, className: a = "", children: r }) {
     s !== null && /* @__PURE__ */ n.jsx("span", { id: `${t}-suffix`, className: `${o} cms:border-l cms:border-input/80`, children: s })
   ] });
 }
-const G = "cms:h-full cms:min-w-0 cms:flex-1 cms:rounded-none cms:border-0 cms:bg-transparent cms:shadow-none cms:hover:border-0 cms:focus-visible:ring-0 cms:aria-invalid:ring-0 cms:disabled:opacity-100 cms:dark:bg-transparent", ce = (e, s = {}) => e.replace(/:([A-Za-z_]+)/g, (t, a) => s[a] ?? t), ws = 5;
-let Pe = 0;
-const D = () => `f${++Pe}`;
-function Ve(e) {
+const G = "cms:h-full cms:min-w-0 cms:flex-1 cms:rounded-none cms:border-0 cms:bg-transparent cms:shadow-none cms:hover:border-0 cms:focus-visible:ring-0 cms:aria-invalid:ring-0 cms:disabled:opacity-100 cms:dark:bg-transparent", oe = (e, s = {}) => e.replace(/:([A-Za-z_]+)/g, (t, a) => s[a] ?? t), Ns = 5;
+let Ve = 0;
+const D = () => `f${++Ve}`;
+function Ke(e) {
   return e.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/^[0-9_]+/, "").slice(0, 64);
 }
-function Ke(e) {
+function Be(e) {
   return e.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^[0-9_]+/, "").replace(/_{2,}/g, "_").slice(0, 64);
 }
-function oe(e, s) {
-  const t = new Set(s.map((o) => o.handle)), a = Ve(e) || "field";
+function ie(e, s) {
+  const t = new Set(s.map((o) => o.handle)), a = Ke(e) || "field";
   let r = a;
   for (let o = 2; t.has(r); o++)
     r = `${a}_${o}`;
   return r;
 }
-function Be(e) {
+function Ge(e) {
   return (e ?? []).map(({ fields: s, ...t }) => ({
     ...t,
     key: D(),
-    fields: Be(s),
+    fields: Ge(s),
     handleTouched: !0,
     savedHandle: t.handle
   }));
 }
-function Ge(e, s) {
+function Ue(e, s) {
   return e.map(({ key: t, handleTouched: a, savedHandle: r, fields: o, ...l }) => ({
     ...l,
     validation: (l.validation ?? []).map((d) => d.trim()).filter((d) => d !== ""),
-    ...s(l.type) ? { fields: Ge(o, s) } : {}
+    ...s(l.type) ? { fields: Ue(o, s) } : {}
   }));
 }
 function _s(e, s, t) {
-  return { key: D(), type: e, label: s, handle: oe(s, t), required: !1, config: {}, fields: [], handleTouched: !1 };
+  return { key: D(), type: e, label: s, handle: ie(s, t), required: !1, config: {}, fields: [], handleTouched: !1 };
 }
-function Ns(e) {
+function $s(e) {
   return e.type !== "fieldset" && e.savedHandle !== void 0 && e.savedHandle !== "" && e.handle !== e.savedHandle ? e.savedHandle : null;
 }
-function Ue(e) {
-  return e.map((s) => ({ ...s, savedHandle: s.handle, fields: Ue(s.fields) }));
+function We(e) {
+  return e.map((s) => ({ ...s, savedHandle: s.handle, fields: We(s.fields) }));
 }
-function $s(e, s, t) {
+function Ss(e, s, t) {
   if (e.handleTouched) return { ...e, label: s };
   const a = t.filter((r) => r.key !== e.key);
-  return { ...e, label: s, handle: oe(s || e.type, a) };
+  return { ...e, label: s, handle: ie(s || e.type, a) };
 }
-function We(e, s) {
+function Xe(e, s) {
   const t = `${s}.`, a = {};
   for (const [r, o] of Object.entries(e))
     r.startsWith(t) && (a[r.slice(t.length)] = o);
@@ -156,67 +156,67 @@ function We(e, s) {
 }
 function M(e, s) {
   const t = e[s];
-  return { ...We(e, s), ...t !== void 0 ? { "": t } : {} };
-}
-function Ss(e, s) {
-  return Object.keys(e).filter((t) => t === s || t.startsWith(`${s}.`));
+  return { ...Xe(e, s), ...t !== void 0 ? { "": t } : {} };
 }
 function As(e, s) {
+  return Object.keys(e).filter((t) => t === s || t.startsWith(`${s}.`));
+}
+function Ts(e, s) {
   return Object.keys(e).some((t) => t === s || t.startsWith(`${s}.`));
 }
 function Cs(e, s) {
   return s.filter((t) => t.key !== e.key && t.handle !== "" && t.type !== "fieldset");
 }
-function Ts(e, s, t, a = ce) {
+function Is(e, s, t, a = oe) {
   return e.type === "fieldset" ? null : t?.includes(e.handle) ? a('":handle" is used by the content itself; choose another handle.', { handle: e.handle }) : e.handle !== "" && s.some((r) => r.key !== e.key && r.type !== "fieldset" && r.handle === e.handle) ? a('There is already a field ":handle" here.', { handle: e.handle }) : null;
 }
-function Is(e, s) {
+function Es(e, s) {
   return typeof e.translatable == "boolean" ? e.translatable : s;
 }
-function Es(e, s, t) {
+function Os(e, s, t) {
   return { ...e, translatable: s === t ? null : s };
 }
-function Xe(e, s, t = []) {
-  const a = /* @__PURE__ */ new Set([...s.map((l) => l.handle), ...t]), r = `${(Ke(e) || "field").slice(0, 56)}_copy`;
+function Ye(e, s, t = []) {
+  const a = /* @__PURE__ */ new Set([...s.map((l) => l.handle), ...t]), r = `${(Be(e) || "field").slice(0, 56)}_copy`;
   let o = r;
   for (let l = 2; a.has(o); l++)
     o = `${r}_${l}`;
   return o;
 }
-function ie(e) {
+function me(e) {
   const { key: s, savedHandle: t, fields: a, ...r } = e;
-  return { ...structuredClone(r), key: D(), fields: a.map(ie) };
+  return { ...structuredClone(r), key: D(), fields: a.map(me) };
 }
-function Ls(e, s, t = [], a = ce) {
+function Ls(e, s, t = [], a = oe) {
   const r = e[s];
   if (r === void 0) return null;
   const o = r.label || r.handle, l = {
-    ...ie(r),
+    ...me(r),
     label: a(":label (copy)", { label: o }),
-    handle: r.type === "fieldset" ? r.handle : Xe(r.handle, e, t),
+    handle: r.type === "fieldset" ? r.handle : Ye(r.handle, e, t),
     handleTouched: !0
   };
   return { fields: [...e.slice(0, s + 1), l, ...e.slice(s + 1)], copy: l };
 }
-function Ye(e, s) {
+function Je(e, s) {
   const t = e.condition;
   return !t || "rules" in t ? null : (t.operator === "filled" || t.operator === "equals" && (t.value === !0 || t.value === "true")) && s.some((r) => r.handle === t.field && r.type === "toggle") ? t.field : null;
 }
-function Os(e) {
-  const s = (l) => l.type === "number" || l.type === "text" && (l.instructions ?? "").length <= 60, t = (l) => l.type === "text" && De.includes(l.handle), a = {}, r = [];
+function Fs(e) {
+  const s = (l) => l.type === "number" || l.type === "text" && (l.instructions ?? "").length <= 60, t = (l) => l.type === "text" && Me.includes(l.handle), a = {}, r = [];
   for (const l of e) {
-    const d = Ye(l, e);
+    const d = Je(l, e);
     d === null ? r.push(l) : (a[d] ??= []).push(l);
   }
   const o = r.filter((l) => !t(l));
   return { options: o.filter((l) => !s(l)), limits: o.filter(s), appearance: r.filter(t), dependents: a };
 }
-const Je = ["html", "css", "javascript", "json", "plain"];
-function Ze(e) {
+const Ze = ["html", "css", "javascript", "json", "plain"];
+function Qe(e) {
   const s = e.config?.language;
-  return typeof s == "string" && Je.includes(s) ? s : "plain";
+  return typeof s == "string" && Ze.includes(s) ? s : "plain";
 }
-const Fs = [
+const Hs = [
   { value: "equals", label: "is", needsValue: !0 },
   { value: "not_equals", label: "is not", needsValue: !0 },
   { value: "filled", label: "is filled in", needsValue: !1 },
@@ -225,13 +225,13 @@ const Fs = [
 function U(e) {
   return e === !0 ? "true" : e === !1 ? "false" : typeof e == "string" || typeof e == "number" ? String(e) : "";
 }
-function Qe(e) {
+function es(e) {
   return e ? "rules" in e ? Array.isArray(e.rules) ? e.rules : [] : [e] : [];
 }
-function es(e) {
+function ss(e) {
   return e && "rules" in e && e.match === "any" ? "any" : "all";
 }
-function Hs(e, s) {
+function Rs(e, s) {
   return e.length === 0 ? null : e.length === 1 ? e[0] : { match: s, rules: e };
 }
 function W(e, s) {
@@ -247,11 +247,11 @@ function W(e, s) {
       return !a;
   }
 }
-function me(e, s) {
-  const t = Qe(e.condition);
-  return t.length === 0 ? !0 : es(e.condition) === "any" ? t.some((a) => W(a, s)) : t.every((a) => W(a, s));
+function ue(e, s) {
+  const t = es(e.condition);
+  return t.length === 0 ? !0 : ss(e.condition) === "any" ? t.some((a) => W(a, s)) : t.every((a) => W(a, s));
 }
-function Rs(e) {
+function Ds(e) {
   const s = e?.config ?? {};
   switch (e?.type) {
     case "select": {
@@ -277,7 +277,7 @@ function Rs(e) {
       return { kind: "text" };
   }
 }
-function Ds(e) {
+function Ms(e) {
   switch (e.kind) {
     case "toggle":
       return !0;
@@ -291,19 +291,19 @@ function Ds(e) {
       return "";
   }
 }
-function ss(e, s) {
+function ts(e, s) {
   if (!s || typeof s != "object" || Array.isArray(s)) return [];
   const t = s;
-  return e.filter((a) => me(a, t)).flatMap((a) => a.type === "group" && a.fields ? ss(a.fields, t[a.handle]) : [t[a.handle]]);
+  return e.filter((a) => ue(a, t)).flatMap((a) => a.type === "group" && a.fields ? ts(a.fields, t[a.handle]) : [t[a.handle]]);
 }
-const ts = [25, 33, 50, 66, 75, 100];
-function ns(e) {
-  return ts.find((s) => s === e.width) ?? 100;
+const ns = [25, 33, 50, 66, 75, 100];
+function rs(e) {
+  return ns.find((s) => s === e.width) ?? 100;
 }
-function rs(e = "cms:gap-x-4 cms:gap-y-6") {
+function as(e = "cms:gap-x-4 cms:gap-y-6") {
   return `cms:@container cms:grid cms:grid-cols-12 cms:items-start ${e}`;
 }
-const as = {
+const ls = {
   25: "cms:@lg:col-span-3",
   33: "cms:@lg:col-span-4",
   50: "cms:@lg:col-span-6",
@@ -312,9 +312,9 @@ const as = {
   100: ""
 };
 function X(e) {
-  return `cms:col-span-12 cms:min-w-0 ${as[ns(e)]}`.trim();
+  return `cms:col-span-12 cms:min-w-0 ${ls[rs(e)]}`.trim();
 }
-function Ms(e, s) {
+function qs(e, s) {
   const { width: t, ...a } = e;
   return s === 100 ? a : { ...a, width: s };
 }
@@ -330,14 +330,14 @@ function H(e) {
     return [];
   }) : [];
 }
-const ls = ["repeater", "group", "flexible", "link", "media", "rich_text", "entries"];
-function ue(e) {
+const cs = ["repeater", "group", "flexible", "link", "media", "rich_text", "entries"];
+function de(e) {
   if (e.label) return e.label;
   const s = e.handle.replace(/_/g, " ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 function Y({ field: e, value: s, onChange: t, errors: a, id: r, content: o = !1, fill: l = !1, marker: d = null, shared: i = e.shared === !0 }) {
-  const y = ue(e), g = ls.includes(e.type) || ["select", "terms"].includes(e.type) && e.config?.multiple === !0, v = a[""] !== void 0, c = Re.includes(e.type), u = e.instructions && e.instructions.trim() !== "" ? /* @__PURE__ */ n.jsx(Me, { id: `${r}-help`, text: e.instructions }) : null, b = i ? /* @__PURE__ */ n.jsx(ze, { id: `${r}-shared` }) : null, { hint: w } = ae(e), { prefix: f, suffix: x } = le(e), k = [w && `${r}-hint`, f && `${r}-prefix`, x && `${r}-suffix`, u && `${r}-help`, b && `${r}-shared`, v && `${r}-error`].filter(Boolean).join(" ") || void 0;
+  const y = de(e), g = cs.includes(e.type) || ["select", "terms"].includes(e.type) && e.config?.multiple === !0, v = a[""] !== void 0, c = De.includes(e.type), u = e.instructions && e.instructions.trim() !== "" ? /* @__PURE__ */ n.jsx(qe, { id: `${r}-help`, text: e.instructions }) : null, b = i ? /* @__PURE__ */ n.jsx(Pe, { id: `${r}-shared` }) : null, { hint: N } = le(e), { prefix: f, suffix: x } = ce(e), k = ["text", "textarea", "code"].includes(e.type) ? $(e, "max") : void 0, j = k !== void 0 ? /* @__PURE__ */ n.jsx(os, { id: `${r}-count`, length: typeof s == "string" ? [...s].length : 0, max: k }) : null, w = [N && `${r}-hint`, f && `${r}-prefix`, x && `${r}-suffix`, u && `${r}-help`, b && `${r}-shared`, j && `${r}-count`, v && `${r}-error`].filter(Boolean).join(" ") || void 0, p = /* @__PURE__ */ n.jsx(O, { message: a[""], id: `${r}-error` });
   return /* @__PURE__ */ n.jsxs(
     "div",
     {
@@ -345,7 +345,7 @@ function Y({ field: e, value: s, onChange: t, errors: a, id: r, content: o = !1,
       ...g ? { role: "group", "aria-labelledby": `${r}-label`, ...v ? { "aria-invalid": !0 } : {}, ...v || u || b ? { "aria-describedby": [u && `${r}-help`, b && `${r}-shared`, v && `${r}-error`].filter(Boolean).join(" ") } : {} } : {},
       children: [
         e.type === "toggle" ? /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:min-w-0 cms:items-center cms:gap-3", children: [
-          /* @__PURE__ */ n.jsx(m.Switch, { id: r, checked: s === !0, "aria-describedby": k, onCheckedChange: (j) => t(j) }),
+          /* @__PURE__ */ n.jsx(m.Switch, { id: r, checked: s === !0, "aria-describedby": w, onCheckedChange: (_) => t(_) }),
           /* @__PURE__ */ n.jsx(m.Label, { htmlFor: r, className: "cms:min-w-0", children: y }),
           d,
           /* @__PURE__ */ n.jsx(K, { field: e, id: r, label: y })
@@ -357,37 +357,44 @@ function Y({ field: e, value: s, onChange: t, errors: a, id: r, content: o = !1,
           ] }),
           /* @__PURE__ */ n.jsx(K, { field: e, id: r, label: y })
         ] }),
-        c && u,
-        c && b,
-        /* @__PURE__ */ n.jsx(os, { field: e, value: s, onChange: t, errors: a, id: r, content: o, fill: l, describedBy: k }),
-        ["text", "textarea", "code"].includes(e.type) && N(e, "max") !== void 0 && /* @__PURE__ */ n.jsx(cs, { length: typeof s == "string" ? [...s].length : 0, max: N(e, "max") ?? 0 }),
-        !c && u,
-        !c && b,
-        /* @__PURE__ */ n.jsx(L, { message: a[""], id: `${r}-error` })
+        c && (u || b) && /* @__PURE__ */ n.jsxs("div", { className: `${J} cms:-mt-1`, children: [
+          u,
+          b
+        ] }),
+        /* @__PURE__ */ n.jsx(is, { field: e, value: s, onChange: t, errors: a, id: r, content: o, fill: l, describedBy: w }),
+        (!c && (u || b) || v || j) && /* @__PURE__ */ n.jsxs("div", { className: "cms:-mt-1 cms:flex cms:min-w-0 cms:items-start cms:gap-3", children: [
+          /* @__PURE__ */ n.jsxs("div", { className: `${J} cms:flex-1`, children: [
+            !c && u,
+            !c && b,
+            p
+          ] }),
+          j
+        ] })
       ]
     }
   );
 }
-function cs({ length: e, max: s }) {
-  const t = e > s;
-  return /* @__PURE__ */ n.jsxs("p", { className: `cms:-mt-1 cms:self-end cms:text-xs cms:tabular-nums ${t ? "cms:font-medium cms:text-destructive" : "cms:text-muted-foreground"}`, children: [
-    e,
-    " / ",
+const J = "cms:flex cms:min-w-0 cms:flex-col cms:gap-0.5 cms:empty:hidden";
+function os({ id: e, length: s, max: t }) {
+  const a = s > t;
+  return /* @__PURE__ */ n.jsxs("p", { id: e, className: `cms:ml-auto cms:shrink-0 cms:text-xs cms:leading-[1.4] cms:tabular-nums ${a ? "cms:font-medium cms:text-destructive" : "cms:text-muted-foreground"}`, children: [
     s,
-    t && /* @__PURE__ */ n.jsxs("span", { children: [
+    " / ",
+    t,
+    a && /* @__PURE__ */ n.jsxs("span", { children: [
       " · ",
-      e - s,
+      s - t,
       " too many"
     ] })
   ] });
 }
-function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fill: l = !1, describedBy: d }) {
-  const i = a[""] !== void 0, { prefix: y, suffix: g } = le(e), v = y !== null || g !== null;
+function is({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fill: l = !1, describedBy: d }) {
+  const i = a[""] !== void 0, { prefix: y, suffix: g } = ce(e), v = y !== null || g !== null;
   switch (e.type) {
     case "toggle":
       return null;
     case "file":
-      return /* @__PURE__ */ n.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: p("Visitors attach a file here when they send a form.") });
+      return /* @__PURE__ */ n.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: h("Visitors attach a file here when they send a form.") });
     case "textarea":
       return /* @__PURE__ */ n.jsx(
         m.Textarea,
@@ -397,8 +404,8 @@ function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fil
           "aria-invalid": i,
           "aria-describedby": d,
           value: typeof s == "string" ? s : "",
-          rows: N(e, "rows") ?? 4,
-          placeholder: T(e, "placeholder"),
+          rows: $(e, "rows") ?? 4,
+          placeholder: C(e, "placeholder"),
           onChange: (c) => t(c.target.value)
         }
       );
@@ -410,16 +417,16 @@ function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fil
           "aria-labelledby": `${r}-label`,
           "aria-describedby": d,
           invalid: i,
-          language: Ze(e),
+          language: Qe(e),
           value: typeof s == "string" ? s : "",
-          placeholder: T(e, "placeholder"),
+          placeholder: C(e, "placeholder"),
           onChange: (c) => t(c)
         }
       );
     case "rich_text":
       return /* @__PURE__ */ n.jsx(m.RichTextEditor, { id: r, labelledBy: `${r}-label`, invalid: i, imageStyles: e.imageStyles, value: typeof s == "string" ? s : "", onChange: t });
     case "number": {
-      const c = je(s);
+      const c = ve(s);
       return /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-wrap cms:items-center cms:gap-3", children: [
         /* @__PURE__ */ n.jsx(B, { prefix: y, suffix: g, id: r, className: l ? "" : "cms:max-w-64", children: /* @__PURE__ */ n.jsx(
           m.Input,
@@ -427,13 +434,13 @@ function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fil
             id: r,
             type: "number",
             className: v ? G : l ? "cms:w-full" : "cms:max-w-48",
-            placeholder: T(e, "placeholder"),
+            placeholder: C(e, "placeholder"),
             "aria-invalid": i,
             "aria-describedby": [d, c && `${r}-grouped`].filter(Boolean).join(" ") || void 0,
             value: typeof s == "number" ? String(s) : typeof s == "string" ? s : "",
-            min: N(e, "min"),
-            max: N(e, "max"),
-            step: N(e, "step") ?? "any",
+            min: $(e, "min"),
+            max: $(e, "max"),
+            step: $(e, "step") ?? "any",
             onChange: (u) => t(u.target.value === "" ? null : Number(u.target.value))
           }
         ) }),
@@ -449,14 +456,14 @@ function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fil
           withTime: c,
           invalid: i,
           required: e.required === !0,
-          value: z(be(s, c)),
+          value: z(je(s, c)),
           onChange: (u) => t(z(u ?? ""))
         }
       );
     }
     case "select":
       return e.config?.multiple === !0 ? /* @__PURE__ */ n.jsx(
-        ms,
+        us,
         {
           options: H(e),
           value: Array.isArray(s) ? s.map(String) : [],
@@ -466,25 +473,25 @@ function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fil
           inTickOrder: e.config?.in_tick_order === !0
         }
       ) : /* @__PURE__ */ n.jsx(
-        is,
+        ms,
         {
           options: H(e),
           value: typeof s == "string" ? s : null,
           onChange: t,
           id: r,
           fill: l,
-          empty: ye(H(e), e.required === !0, typeof e.config?.default == "string" && e.config.default !== "", typeof s == "string" && s !== "")
+          empty: be(H(e), e.required === !0, typeof e.config?.default == "string" && e.config.default !== "", typeof s == "string" && s !== "")
         }
       );
     case "terms": {
       const c = e.config?.multiple === !0, u = Array.isArray(s) ? s.filter((b) => typeof b == "number") : typeof s == "number" ? s : null;
       return /* @__PURE__ */ n.jsx(
-        xe,
+        ye,
         {
           id: r,
           taxonomy: typeof e.taxonomy == "string" ? e.taxonomy : null,
           multiple: c,
-          max: N(e, "max") ?? null,
+          max: $(e, "max") ?? null,
           required: e.required === !0,
           invalid: i,
           value: c ? Array.isArray(u) ? u : [] : typeof u == "number" ? u : null,
@@ -494,12 +501,12 @@ function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fil
     }
     case "entries":
       return /* @__PURE__ */ n.jsx(
-        Z,
+        Q,
         {
           id: r,
           invalid: i,
           multiple: e.config?.multiple === !0,
-          max: N(e, "max") ?? null,
+          max: $(e, "max") ?? null,
           collections: e.collections ?? [],
           onChange: t,
           value: typeof s == "number" || Array.isArray(s) && s.every((c) => typeof c == "number") ? s : null
@@ -507,15 +514,15 @@ function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fil
       );
     case "link":
       return /* @__PURE__ */ n.jsx(
-        ds,
+        fs,
         {
-          label: ue(e),
+          label: de(e),
           value: A(s),
           onChange: t,
           errors: a,
           id: r,
           collections: e.collections ?? [],
-          placeholder: T(e, "placeholder"),
+          placeholder: C(e, "placeholder"),
           describedBy: d
         }
       );
@@ -527,7 +534,7 @@ function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fil
           invalid: i,
           disabled: !1,
           multiple: e.config?.multiple === !0,
-          max: N(e, "max") ?? null,
+          max: $(e, "max") ?? null,
           types: Array.isArray(e.config?.types) ? e.config.types : [],
           value: typeof s == "number" || Array.isArray(s) && s.every((c) => typeof c == "number") ? s : null,
           onChange: t
@@ -536,11 +543,11 @@ function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fil
     case "group":
       return /* @__PURE__ */ n.jsx(q, { fields: e.fields ?? [], value: A(s), onChange: t, errors: a, id: r, content: o });
     case "repeater":
-      return /* @__PURE__ */ n.jsx(fs, { field: e, value: Array.isArray(s) ? s : [], onChange: t, errors: a, id: r, content: o });
+      return /* @__PURE__ */ n.jsx(ps, { field: e, value: Array.isArray(s) ? s : [], onChange: t, errors: a, id: r, content: o });
     case "flexible":
-      return /* @__PURE__ */ n.jsx(ps, { field: e, value: Array.isArray(s) ? s : [], onChange: t, errors: a, id: r });
+      return /* @__PURE__ */ n.jsx(hs, { field: e, value: Array.isArray(s) ? s : [], onChange: t, errors: a, id: r });
     default: {
-      const c = ge(e.type);
+      const c = xe(e.type);
       return c ? /* @__PURE__ */ n.jsx(c, { field: e, value: s, onChange: t, errors: a, id: r, describedBy: d }) : /* @__PURE__ */ n.jsx(B, { prefix: y, suffix: g, id: r, children: /* @__PURE__ */ n.jsx(
         m.Input,
         {
@@ -550,23 +557,23 @@ function os({ field: e, value: s, onChange: t, errors: a, id: r, content: o, fil
           "aria-describedby": d,
           className: v ? G : void 0,
           value: typeof s == "string" ? s : "",
-          placeholder: T(e, "placeholder"),
+          placeholder: C(e, "placeholder"),
           onChange: (u) => t(u.target.value)
         }
       ) });
     }
   }
 }
-function N(e, s) {
+function $(e, s) {
   const t = e.config?.[s];
   return typeof t == "number" ? t : void 0;
 }
-function T(e, s) {
+function C(e, s) {
   const t = e.config?.[s];
   return typeof t == "string" ? t : void 0;
 }
 function q({ fields: e, value: s, onChange: t, errors: a, id: r, content: o, bare: l = !1 }) {
-  const d = /* @__PURE__ */ n.jsx("div", { className: rs(l ? void 0 : "cms:gap-4"), children: e.filter((i) => me(i, s)).map((i) => i.shared ? (
+  const d = /* @__PURE__ */ n.jsx("div", { className: as(l ? void 0 : "cms:gap-4"), children: e.filter((i) => ue(i, s)).map((i) => i.shared ? (
     // Greyed out, with where to edit it under it.
     /* @__PURE__ */ n.jsx("fieldset", { disabled: !0, className: `cms:flex cms:flex-col cms:gap-1 cms:opacity-60 ${X(i)}`, children: /* @__PURE__ */ n.jsx(Y, { id: `${r}-${i.handle}`, field: i, value: s[i.handle], content: o, errors: {}, onChange: () => {
     }, shared: !0 }) }, i.handle)
@@ -583,17 +590,17 @@ function q({ fields: e, value: s, onChange: t, errors: a, id: r, content: o, bar
   ) }, i.handle)) });
   return l ? d : /* @__PURE__ */ n.jsx("div", { className: "cms:rounded-lg cms:border cms:p-4", children: d });
 }
-function is({ options: e, value: s, onChange: t, id: a, empty: r, fill: o = !1 }) {
+function ms({ options: e, value: s, onChange: t, id: a, empty: r, fill: o = !1 }) {
   return /* @__PURE__ */ n.jsxs(m.Select, { value: s ?? F, onValueChange: (l) => t(l === F ? null : l), children: [
     /* @__PURE__ */ n.jsx(m.SelectTrigger, { id: a, className: o ? "cms:w-full" : "cms:w-full cms:max-w-sm", children: /* @__PURE__ */ n.jsx(m.SelectValue, {}) }),
     /* @__PURE__ */ n.jsxs(m.SelectContent, { children: [
-      r && /* @__PURE__ */ n.jsx(m.SelectItem, { value: F, children: p("None") }),
+      r && /* @__PURE__ */ n.jsx(m.SelectItem, { value: F, children: h("None") }),
       e.map((l) => /* @__PURE__ */ n.jsx(m.SelectItem, { value: l.value, children: l.label }, l.value))
     ] })
   ] });
 }
-function ms({ options: e, value: s, onChange: t, empty: a, inTickOrder: r = !1, invalid: o = !1 }) {
-  return e.length === 0 ? /* @__PURE__ */ n.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: a ?? p("Nothing to choose from yet.") }) : /* @__PURE__ */ n.jsx("div", { className: "cms:flex cms:flex-col cms:gap-2", children: e.map((l) => /* @__PURE__ */ n.jsxs("label", { className: "cms:flex cms:items-center cms:gap-2 cms:text-sm", children: [
+function us({ options: e, value: s, onChange: t, empty: a, inTickOrder: r = !1, invalid: o = !1 }) {
+  return e.length === 0 ? /* @__PURE__ */ n.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: a ?? h("Nothing to choose from yet.") }) : /* @__PURE__ */ n.jsx("div", { className: "cms:flex cms:flex-col cms:gap-2", children: e.map((l) => /* @__PURE__ */ n.jsxs("label", { className: "cms:flex cms:items-center cms:gap-2 cms:text-sm", children: [
     /* @__PURE__ */ n.jsx(
       m.Checkbox,
       {
@@ -609,35 +616,35 @@ function ms({ options: e, value: s, onChange: t, empty: a, inTickOrder: r = !1, 
     ] })
   ] }, l.value)) });
 }
-function us(e) {
-  return { url: p("Link"), entry: p("Entry"), term: p("Term"), listing: p("Listing") }[e];
+function ds(e) {
+  return { url: h("Link"), entry: h("Entry"), term: h("Term"), listing: h("Listing") }[e];
 }
-function ds({ label: e, value: s, onChange: t, errors: a, id: r, collections: o, placeholder: l, describedBy: d }) {
-  const [i, y] = S.useState(O(s.type) ?? "url"), g = O(s.type) ?? i, v = S.useRef({}), c = S.useRef(Object.keys(s).length === 0), [u, b] = S.useState(!1), w = typeof s.new_tab == "boolean" ? s.new_tab : c.current && !u && P(g), f = (h) => t(Ce({ ...s, type: g, new_tab: w, ...h })), x = (h) => {
-    if (h === g) return;
-    const $ = Ae(s, g, h, v.current);
-    v.current = $.remembered, y(h), t($.value === null || !c.current || u ? $.value : { ...$.value, new_tab: P(h) });
-  }, k = we(s.rel), j = Se[g], _ = a[j] ?? a.url ?? a.label ?? a.type ?? a.rel;
+function fs({ label: e, value: s, onChange: t, errors: a, id: r, collections: o, placeholder: l, describedBy: d }) {
+  const [i, y] = S.useState(L(s.type) ?? "url"), g = L(s.type) ?? i, v = S.useRef({}), c = S.useRef(Object.keys(s).length === 0), [u, b] = S.useState(!1), N = typeof s.new_tab == "boolean" ? s.new_tab : c.current && !u && P(g), f = (p) => t(Ce({ ...s, type: g, new_tab: N, ...p })), x = (p) => {
+    if (p === g) return;
+    const _ = Te(s, g, p, v.current);
+    v.current = _.remembered, y(p), t(_.value === null || !c.current || u ? _.value : { ..._.value, new_tab: P(p) });
+  }, k = Ne(s.rel), j = Ae[g], w = a[j] ?? a.url ?? a.label ?? a.type ?? a.rel;
   return /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
     /* @__PURE__ */ n.jsxs("div", { className: "cms:grid cms:gap-2 cms:md:grid-cols-[10rem_1fr] cms:md:items-start", children: [
-      /* @__PURE__ */ n.jsxs(m.Select, { value: g, onValueChange: (h) => x(O(h) ?? "url"), children: [
-        /* @__PURE__ */ n.jsx(m.SelectTrigger, { "aria-label": p(":field: link to", { field: e }), className: "cms:w-full", children: /* @__PURE__ */ n.jsx(m.SelectValue, {}) }),
-        /* @__PURE__ */ n.jsx(m.SelectContent, { children: _e.map((h) => /* @__PURE__ */ n.jsx(m.SelectItem, { value: h, children: us(h) }, h)) })
+      /* @__PURE__ */ n.jsxs(m.Select, { value: g, onValueChange: (p) => x(L(p) ?? "url"), children: [
+        /* @__PURE__ */ n.jsx(m.SelectTrigger, { "aria-label": h(":field: link to", { field: e }), className: "cms:w-full", children: /* @__PURE__ */ n.jsx(m.SelectValue, {}) }),
+        /* @__PURE__ */ n.jsx(m.SelectContent, { children: _e.map((p) => /* @__PURE__ */ n.jsx(m.SelectItem, { value: p, children: ds(p) }, p)) })
       ] }),
       g === "url" && /* @__PURE__ */ n.jsx(
         m.Input,
         {
           id: r,
-          "aria-label": p(":field: address", { field: e }),
-          placeholder: l || p("https://… or /about"),
+          "aria-label": h(":field: address", { field: e }),
+          placeholder: l || h("https://… or /about"),
           "aria-describedby": d,
           value: typeof s.url == "string" ? s.url : "",
-          onChange: (h) => f({ url: h.target.value }),
+          onChange: (p) => f({ url: p.target.value }),
           "aria-invalid": a.url !== void 0
         }
       ),
       g === "entry" && /* @__PURE__ */ n.jsx(
-        Z,
+        Q,
         {
           id: r,
           invalid: a.entry_id !== void 0,
@@ -645,7 +652,7 @@ function ds({ label: e, value: s, onChange: t, errors: a, id: r, collections: o,
           max: null,
           collections: o,
           value: typeof s.entry_id == "number" ? s.entry_id : null,
-          onChange: (h) => f({ entry_id: typeof h == "number" ? h : void 0 })
+          onChange: (p) => f({ entry_id: typeof p == "number" ? p : void 0 })
         }
       ),
       (g === "term" || g === "listing") && /* @__PURE__ */ n.jsx(
@@ -653,10 +660,10 @@ function ds({ label: e, value: s, onChange: t, errors: a, id: r, collections: o,
         {
           id: r,
           source: g,
-          label: p(":field: search", { field: e }),
+          label: h(":field: search", { field: e }),
           invalid: a[j] !== void 0,
           value: typeof s[j] == "number" ? s[j] : null,
-          onChange: (h) => f({ [j]: h?.id ?? void 0 })
+          onChange: (p) => f({ [j]: p?.id ?? void 0 })
         }
       )
     ] }),
@@ -664,33 +671,33 @@ function ds({ label: e, value: s, onChange: t, errors: a, id: r, collections: o,
       m.Input,
       {
         dir: "auto",
-        "aria-label": p(":field: link text", { field: e }),
-        placeholder: g === "url" ? p("Link text") : p("Link text (its title)"),
+        "aria-label": h(":field: link text", { field: e }),
+        placeholder: g === "url" ? h("Link text") : h("Link text (its title)"),
         value: typeof s.label == "string" ? s.label : "",
-        onChange: (h) => f({ label: h.target.value })
+        onChange: (p) => f({ label: p.target.value })
       }
     ),
     /* @__PURE__ */ n.jsx(
       m.LinkAttributes,
       {
-        label: p(":field: link attributes", { field: e }),
-        newTab: w,
+        label: h(":field: link attributes", { field: e }),
+        newTab: N,
         rel: k,
-        onNewTabChange: (h) => {
-          b(!0), f({ new_tab: h });
+        onNewTabChange: (p) => {
+          b(!0), f({ new_tab: p });
         },
-        onRelChange: (h) => f({ rel: h.length === 0 ? void 0 : h })
+        onRelChange: (p) => f({ rel: p.length === 0 ? void 0 : p })
       }
     ),
-    /* @__PURE__ */ n.jsx(L, { message: _ })
+    /* @__PURE__ */ n.jsx(O, { message: w })
   ] });
 }
-function J(e, s) {
+function Z(e, s) {
   return !s && (e.fields ?? []).every((t) => t.type === "text");
 }
-function de(e) {
+function fe(e) {
   const s = S.useRef([]);
-  return s.current = Ne(s.current, e), {
+  return s.current = $e(s.current, e), {
     keys: s.current,
     remove: (t) => {
       s.current = s.current.filter((a, r) => r !== t);
@@ -700,7 +707,7 @@ function de(e) {
     }
   };
 }
-function fe() {
+function pe() {
   const [e, s] = S.useState(() => /* @__PURE__ */ new Set());
   return {
     isCollapsed: (t, a) => !a && e.has(t),
@@ -712,19 +719,19 @@ function fe() {
     anyOpen: (t) => t.some((a) => !e.has(a))
   };
 }
-function pe({ keys: e, folding: s }) {
+function he({ keys: e, folding: s }) {
   if (e.length < 2) return null;
   const t = s.anyOpen(e);
   return /* @__PURE__ */ n.jsxs(m.Button, { type: "button", variant: "ghost", size: "sm", onClick: () => s.setAll(e, t), children: [
-    t ? /* @__PURE__ */ n.jsx(Ee, {}) : /* @__PURE__ */ n.jsx($e, {}),
+    t ? /* @__PURE__ */ n.jsx(Oe, {}) : /* @__PURE__ */ n.jsx(Se, {}),
     " ",
-    t ? p("Collapse all") : p("Expand all")
+    t ? h("Collapse all") : h("Expand all")
   ] });
 }
-function fs({ field: e, value: s, onChange: t, errors: a, id: r, content: o = !1 }) {
-  const l = e.fields ?? [], d = s.map(A), i = de(d.length), y = (f, x) => t(d.map((k, j) => j === f ? x : k)), g = (f) => {
+function ps({ field: e, value: s, onChange: t, errors: a, id: r, content: o = !1 }) {
+  const l = e.fields ?? [], d = s.map(A), i = fe(d.length), y = (f, x) => t(d.map((k, j) => j === f ? x : k)), g = (f) => {
     i.remove(f), t(d.filter((x, k) => k !== f));
-  }, c = (typeof e.config?.item_label == "string" && e.config.item_label !== "" ? e.config.item_label : null) ?? (e.label ? e.label.toLowerCase().replace(/s$/, "") : p("row")), u = c.charAt(0).toUpperCase() + c.slice(1), b = d.map((f, x) => ({ row: f, index: x, key: i.keys[x] ?? String(x) })), w = fe();
+  }, c = (typeof e.config?.item_label == "string" && e.config.item_label !== "" ? e.config.item_label : null) ?? (e.label ? e.label.toLowerCase().replace(/s$/, "") : h("row")), u = c.charAt(0).toUpperCase() + c.slice(1), b = d.map((f, x) => ({ row: f, index: x, key: i.keys[x] ?? String(x) })), N = pe();
   return /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
     /* @__PURE__ */ n.jsx(
       m.SortableList,
@@ -735,58 +742,58 @@ function fs({ field: e, value: s, onChange: t, errors: a, id: r, content: o = !1
         onReorder: (f, x, k) => {
           i.move(x, k), t(f.map((j) => j.row));
         },
-        children: ({ row: f, index: x, key: k }, { handle: j }) => J(e, o) ? /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:items-start cms:gap-2", children: [
-          /* @__PURE__ */ n.jsx(m.SortableHandle, { ...j, label: p("Move :item :number", { item: c, number: x + 1 }), className: "cms:mt-1" }),
-          l.map((_) => /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-1 cms:flex-col cms:gap-1", children: [
+        children: ({ row: f, index: x, key: k }, { handle: j }) => Z(e, o) ? /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:items-start cms:gap-2", children: [
+          /* @__PURE__ */ n.jsx(m.SortableHandle, { ...j, label: h("Move :item :number", { item: c, number: x + 1 }), className: "cms:mt-1" }),
+          l.map((w) => /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-1 cms:flex-col cms:gap-1", children: [
             /* @__PURE__ */ n.jsx(
               m.Input,
               {
                 dir: "auto",
-                "aria-label": _.label || _.handle,
-                placeholder: _.label || _.handle,
-                value: typeof f[_.handle] == "string" ? f[_.handle] : "",
-                onChange: (h) => y(x, { ...f, [_.handle]: h.target.value })
+                "aria-label": w.label || w.handle,
+                placeholder: w.label || w.handle,
+                value: typeof f[w.handle] == "string" ? f[w.handle] : "",
+                onChange: (p) => y(x, { ...f, [w.handle]: p.target.value })
               }
             ),
-            /* @__PURE__ */ n.jsx(L, { message: a[`${x}.${_.handle}`] })
-          ] }, _.handle)),
-          /* @__PURE__ */ n.jsx(m.Button, { type: "button", variant: "ghost", size: "icon", "aria-label": p("Remove :item :number", { item: c, number: x + 1 }), onClick: () => g(x), children: /* @__PURE__ */ n.jsx(se, {}) })
+            /* @__PURE__ */ n.jsx(O, { message: a[`${x}.${w.handle}`] })
+          ] }, w.handle)),
+          /* @__PURE__ */ n.jsx(m.Button, { type: "button", variant: "ghost", size: "icon", "aria-label": h("Remove :item :number", { item: c, number: x + 1 }), onClick: () => g(x), children: /* @__PURE__ */ n.jsx(te, {}) })
         ] }) : (() => {
-          const _ = M(a, String(x)), h = w.isCollapsed(k, Object.keys(_).length > 0);
+          const w = M(a, String(x)), p = N.isCollapsed(k, Object.keys(w).length > 0);
           return /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
             /* @__PURE__ */ n.jsx(
-              he,
+              ge,
               {
                 label: `${u} ${x + 1}`,
-                summary: Q(l, f),
+                summary: ee(l, f),
                 handle: j,
                 onRemove: () => g(x),
-                collapsed: h,
-                onToggle: () => w.toggle(k),
+                collapsed: p,
+                onToggle: () => N.toggle(k),
                 controls: `${r}-${x}-fields`,
                 hidden: o ? f._hidden === !0 : void 0,
-                onHidden: ($) => y(x, { ...f, _hidden: $ })
+                onHidden: (_) => y(x, { ...f, _hidden: _ })
               }
             ),
-            /* @__PURE__ */ n.jsx("div", { id: `${r}-${x}-fields`, hidden: h, children: !h && /* @__PURE__ */ n.jsx(q, { fields: l, value: f, onChange: ($) => y(x, $), errors: _, id: `${r}-${x}`, content: o }) })
+            /* @__PURE__ */ n.jsx("div", { id: `${r}-${x}-fields`, hidden: p, children: !p && /* @__PURE__ */ n.jsx(q, { fields: l, value: f, onChange: (_) => y(x, _), errors: w, id: `${r}-${x}`, content: o }) })
           ] });
         })()
       }
     ),
     /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-wrap cms:items-center cms:gap-2", children: [
-      /* @__PURE__ */ n.jsxs(m.Button, { type: "button", variant: "outline", size: "sm", onClick: () => t([...d, o ? ke(e.defaults) : {}]), children: [
-        /* @__PURE__ */ n.jsx(ee, {}),
+      /* @__PURE__ */ n.jsxs(m.Button, { type: "button", variant: "outline", size: "sm", onClick: () => t([...d, o ? we(e.defaults) : {}]), children: [
+        /* @__PURE__ */ n.jsx(se, {}),
         " ",
-        p("Add :item", { item: c })
+        h("Add :item", { item: c })
       ] }),
-      !J(e, o) && /* @__PURE__ */ n.jsx(pe, { keys: b.map((f) => f.key), folding: w })
+      !Z(e, o) && /* @__PURE__ */ n.jsx(he, { keys: b.map((f) => f.key), folding: N })
     ] })
   ] });
 }
-function ps({ field: e, value: s, onChange: t, errors: a, id: r }) {
-  const o = e.blocks ?? [], l = s.map(A), d = de(l.length), i = (c, u) => t(l.map((b, w) => w === c ? u : b)), y = (c) => {
+function hs({ field: e, value: s, onChange: t, errors: a, id: r }) {
+  const o = e.blocks ?? [], l = s.map(A), d = fe(l.length), i = (c, u) => t(l.map((b, N) => N === c ? u : b)), y = (c) => {
     d.remove(c), t(l.filter((u, b) => b !== c));
-  }, g = l.map((c, u) => ({ block: c, index: u, key: d.keys[u] ?? String(u) })), v = fe();
+  }, g = l.map((c, u) => ({ block: c, index: u, key: d.keys[u] ?? String(u) })), v = pe();
   return /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-3", children: [
     /* @__PURE__ */ n.jsx(
       m.SortableList,
@@ -794,20 +801,20 @@ function ps({ field: e, value: s, onChange: t, errors: a, id: r }) {
         items: g,
         getId: (c) => c.key,
         className: "cms:gap-3",
-        getLabel: (c) => p(":type block", { type: o.find((u) => u.type === c.block.type)?.label ?? String(c.block.type) }),
+        getLabel: (c) => h(":type block", { type: o.find((u) => u.type === c.block.type)?.label ?? String(c.block.type) }),
         onReorder: (c, u, b) => {
-          d.move(u, b), t(c.map((w) => w.block));
+          d.move(u, b), t(c.map((N) => N.block));
         },
-        children: ({ block: c, index: u, key: b }, { handle: w }) => {
+        children: ({ block: c, index: u, key: b }, { handle: N }) => {
           const f = o.find((j) => j.type === c.type), x = M(a, `${u}.values`), k = v.isCollapsed(b, Object.keys(x).length > 0 || a[`${u}.type`] !== void 0);
           return /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
             /* @__PURE__ */ n.jsx(
-              he,
+              ge,
               {
                 label: f?.label ?? String(c.type),
-                summary: f ? Q(f.fields, A(c.values)) : null,
+                summary: f ? ee(f.fields, A(c.values)) : null,
                 badge: !0,
-                handle: w,
+                handle: N,
                 onRemove: () => y(u),
                 collapsed: k,
                 onToggle: () => v.toggle(b),
@@ -826,8 +833,8 @@ function ps({ field: e, value: s, onChange: t, errors: a, id: r }) {
                 id: `${r}-${u}`,
                 content: !0
               }
-            ) : /* @__PURE__ */ n.jsx("p", { className: "cms:rounded-lg cms:border cms:p-4 cms:text-sm cms:text-muted-foreground", children: p("This kind of block no longer exists. Its values are kept.") }) }),
-            /* @__PURE__ */ n.jsx(L, { message: a[`${u}.type`] })
+            ) : /* @__PURE__ */ n.jsx("p", { className: "cms:rounded-lg cms:border cms:p-4 cms:text-sm cms:text-muted-foreground", children: h("This kind of block no longer exists. Its values are kept.") }) }),
+            /* @__PURE__ */ n.jsx(O, { message: a[`${u}.type`] })
           ] });
         }
       }
@@ -835,20 +842,20 @@ function ps({ field: e, value: s, onChange: t, errors: a, id: r }) {
     /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-wrap cms:items-center cms:gap-2", children: [
       /* @__PURE__ */ n.jsxs(m.DropdownMenu, { children: [
         /* @__PURE__ */ n.jsx(m.DropdownMenuTrigger, { asChild: !0, children: /* @__PURE__ */ n.jsxs(m.Button, { type: "button", variant: "outline", size: "sm", disabled: o.length === 0, children: [
-          /* @__PURE__ */ n.jsx(ee, {}),
+          /* @__PURE__ */ n.jsx(se, {}),
           " ",
-          p("Add block")
+          h("Add block")
         ] }) }),
-        /* @__PURE__ */ n.jsx(m.DropdownMenuContent, { align: "start", children: o.map((c) => /* @__PURE__ */ n.jsx(m.DropdownMenuItem, { onSelect: () => t([...l, ve(c.type, c.defaults)]), children: c.label }, c.type)) })
+        /* @__PURE__ */ n.jsx(m.DropdownMenuContent, { align: "start", children: o.map((c) => /* @__PURE__ */ n.jsx(m.DropdownMenuItem, { onSelect: () => t([...l, ke(c.type, c.defaults)]), children: c.label }, c.type)) })
       ] }),
-      /* @__PURE__ */ n.jsx(pe, { keys: g.map((c) => c.key), folding: v })
+      /* @__PURE__ */ n.jsx(he, { keys: g.map((c) => c.key), folding: v })
     ] })
   ] });
 }
-function he({ label: e, summary: s, badge: t = !1, handle: a, onRemove: r, collapsed: o, onToggle: l, controls: d, hidden: i, onHidden: y }) {
-  const g = o ? Te : Ie, v = s ? `${e}: ${s}` : e;
+function ge({ label: e, summary: s, badge: t = !1, handle: a, onRemove: r, collapsed: o, onToggle: l, controls: d, hidden: i, onHidden: y }) {
+  const g = o ? Ie : Ee, v = s ? `${e}: ${s}` : e;
   return /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:items-center cms:gap-2", children: [
-    /* @__PURE__ */ n.jsx(m.SortableHandle, { ...a, label: p("Move :title", { title: v }) }),
+    /* @__PURE__ */ n.jsx(m.SortableHandle, { ...a, label: h("Move :title", { title: v }) }),
     /* @__PURE__ */ n.jsxs(
       "button",
       {
@@ -861,13 +868,13 @@ function he({ label: e, summary: s, badge: t = !1, handle: a, onRemove: r, colla
           /* @__PURE__ */ n.jsx(g, { className: "cms:size-4 cms:shrink-0 cms:text-muted-foreground", "aria-hidden": !0 }),
           t ? /* @__PURE__ */ n.jsx(m.Badge, { variant: "secondary", children: e }) : /* @__PURE__ */ n.jsx("span", { className: "cms:shrink-0 cms:text-sm cms:font-medium", children: e }),
           s && /* @__PURE__ */ n.jsx("span", { className: "cms:truncate cms:text-sm cms:text-muted-foreground", children: s }),
-          /* @__PURE__ */ n.jsx("span", { className: "cms:sr-only", children: o ? p("(collapsed)") : "" })
+          /* @__PURE__ */ n.jsx("span", { className: "cms:sr-only", children: o ? h("(collapsed)") : "" })
         ]
       }
     ),
-    i !== void 0 && /* @__PURE__ */ n.jsxs("label", { className: "cms:flex cms:shrink-0 cms:items-center cms:gap-2 cms:text-sm cms:text-muted-foreground", title: p("Off: kept here, but left out of the page"), children: [
-      /* @__PURE__ */ n.jsx(m.Switch, { checked: !i, onCheckedChange: (c) => y(!c), "aria-label": p(":title: visible on site", { title: v }) }),
-      p("Visible on site")
+    i !== void 0 && /* @__PURE__ */ n.jsxs("label", { className: "cms:flex cms:shrink-0 cms:items-center cms:gap-2 cms:text-sm cms:text-muted-foreground", title: h("Off: kept here, but left out of the page"), children: [
+      /* @__PURE__ */ n.jsx(m.Switch, { checked: !i, onCheckedChange: (c) => y(!c), "aria-label": h(":title: visible on site", { title: v }) }),
+      h("Visible on site")
     ] }),
     /* @__PURE__ */ n.jsx(
       m.Button,
@@ -876,53 +883,53 @@ function he({ label: e, summary: s, badge: t = !1, handle: a, onRemove: r, colla
         variant: "ghost",
         size: "icon",
         className: "cms:size-8 cms:shrink-0 cms:text-destructive",
-        "aria-label": p("Remove :title", { title: v }),
+        "aria-label": h("Remove :title", { title: v }),
         onClick: r,
-        children: /* @__PURE__ */ n.jsx(se, {})
+        children: /* @__PURE__ */ n.jsx(te, {})
       }
     )
   ] });
 }
 export {
-  Ss as A,
-  qe as B,
-  Ie as C,
-  me as D,
+  As as A,
+  ze as B,
+  Ee as C,
+  ue as D,
   X as E,
   Y as F,
-  rs as G,
-  Me as H,
-  ue as I,
+  as as G,
+  qe as H,
+  de as I,
   K as J,
-  ss as K,
-  ae as L,
-  ws as M,
-  Fs as O,
-  ze as S,
-  Ts as a,
+  ts as K,
+  le as L,
+  Ns as M,
+  Hs as O,
+  Pe as S,
+  Is as a,
   M as b,
-  Ke as c,
+  Be as c,
   Ls as d,
-  We as e,
-  ns as f,
-  Ns as g,
-  As as h,
-  Is as i,
-  Es as j,
-  ts as k,
+  Xe as e,
+  rs as f,
+  $s as g,
+  Ts as h,
+  Es as i,
+  Os as j,
+  ns as k,
   Cs as l,
-  Qe as m,
+  es as m,
   _s as n,
-  es as o,
-  Rs as p,
-  Ds as q,
-  $s as r,
-  Os as s,
-  Hs as t,
-  Be as u,
-  Ve as v,
-  Ms as w,
-  Ge as x,
-  Ue as y,
+  ss as o,
+  Ds as p,
+  Ms as q,
+  Ss as r,
+  Fs as s,
+  Rs as t,
+  Ge as u,
+  Ke as v,
+  qs as w,
+  Ue as x,
+  We as y,
   q as z
 };

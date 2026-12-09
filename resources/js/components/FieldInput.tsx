@@ -92,8 +92,13 @@ export function FieldInput({ field, value, onChange, errors, id, content = false
     const sharedHint = shared ? <SharedHint id={`${id}-shared`} /> : null;
     const { hint } = hintOf(field);
     const { prefix, suffix } = affixesOf(field);
-    // What the input is described by: its hint, prefix and suffix, helper text, where to edit it (shared) and error.
-    const describedBy = [hint && `${id}-hint`, prefix && `${id}-prefix`, suffix && `${id}-suffix`, helper && `${id}-help`, sharedHint && `${id}-shared`, invalid && `${id}-error`].filter(Boolean).join(' ') || undefined;
+    const max = ['text', 'textarea', 'code'].includes(field.type) ? numberConfig(field, 'max') : undefined;
+    const counter = max !== undefined
+        ? <CharacterCount id={`${id}-count`} length={typeof value === 'string' ? [...value].length : 0} max={max} />
+        : null;
+    // What the input is described by: its hint, prefix and suffix, helper text, where to edit it (shared), its limit and error.
+    const describedBy = [hint && `${id}-hint`, prefix && `${id}-prefix`, suffix && `${id}-suffix`, helper && `${id}-help`, sharedHint && `${id}-shared`, counter && `${id}-count`, invalid && `${id}-error`].filter(Boolean).join(' ') || undefined;
+    const error = <FieldError message={errors['']} id={`${id}-error`} />;
 
     return (
         <div className="cms:flex cms:min-w-0 cms:flex-col cms:gap-2"
@@ -111,25 +116,37 @@ export function FieldInput({ field, value, onChange, errors, id, content = false
                     <FieldHint field={field} id={id} label={label} />
                 </div>
             )}
-            {container && helper}
-            {container && sharedHint}
+            {container && (helper || sharedHint) && <div className={`${FOOT_TEXT} cms:-mt-1`}>{helper}{sharedHint}</div>}
             <Control field={field} value={value} onChange={onChange} errors={errors} id={id} content={content} fill={fill} describedBy={describedBy} />
-            {['text', 'textarea', 'code'].includes(field.type) && numberConfig(field, 'max') !== undefined && (
-                <CharacterCount length={typeof value === 'string' ? [...value].length : 0} max={numberConfig(field, 'max') ?? 0} />
+            {/* Under the input, close to it: its helper text (then where to edit it, then the error) at the left, the counter at the right. */}
+            {((!container && (helper || sharedHint)) || invalid || counter) && (
+                <div className="cms:-mt-1 cms:flex cms:min-w-0 cms:items-start cms:gap-3">
+                    <div className={`${FOOT_TEXT} cms:flex-1`}>
+                        {!container && helper}
+                        {!container && sharedHint}
+                        {error}
+                    </div>
+                    {counter}
+                </div>
             )}
-            {!container && helper}
-            {!container && sharedHint}
-            <FieldError message={errors['']} id={`${id}-error`} />
         </div>
     );
 }
 
-/** "123 / 300" under a text with a limit, in red once over it (the server refuses more). */
-function CharacterCount({ length, max }: { length: number; max: number }) {
+/**
+ * The helper text, shared hint and error under an input (or under a group's
+ * label): a column of small lines, 2px apart, its own gap from the input
+ * kept small (the row has -mt-1 in the field's gap-2) so it reads as that
+ * field's, with the full gap to the next field.
+ */
+const FOOT_TEXT = 'cms:flex cms:min-w-0 cms:flex-col cms:gap-0.5 cms:empty:hidden';
+
+/** "123 / 300" under a text with a limit (at the right of its helper text), in red once over it (the server refuses more). */
+function CharacterCount({ id, length, max }: { id?: string; length: number; max: number }) {
     const over = length > max;
 
     return (
-        <p className={`cms:-mt-1 cms:self-end cms:text-xs cms:tabular-nums ${over ? 'cms:font-medium cms:text-destructive' : 'cms:text-muted-foreground'}`}>
+        <p id={id} className={`cms:ml-auto cms:shrink-0 cms:text-xs cms:leading-[1.4] cms:tabular-nums ${over ? 'cms:font-medium cms:text-destructive' : 'cms:text-muted-foreground'}`}>
             {length} / {max}{over && <span> · {length - max} too many</span>}
         </p>
     );

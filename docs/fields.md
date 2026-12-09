@@ -183,7 +183,7 @@ In the editor a field shows, like a Filament form field:
 
 1. its **label** (and a red `*` when it's required), with its **hint** at the right of the label in small grey text and, when it has a **hint tooltip**, an ⓘ after the hint (or alone) that shows the tooltip on hover or focus. A hint too long for a narrow field (one at 25%) is cut short with "…" and reads whole on hover;
 2. the **input**, with the type's **placeholder** in it while it's empty (`text`, `textarea`, `code`, `number`, and a `link`'s address) and, on `text` and `number`, a **prefix** and **suffix** attached to it as one box (`Rp` 150000, 120 `m²`, `https://` example.com);
-3. the **helper text** (the field's `instructions`) under the input, then the field's error under that. A group, repeater or flexible field has no one input to be under: its helper text sits under its label (a top-level group's under its card's heading), and its hint in its card's header.
+3. the **helper text** (the field's `instructions`) right under the input, in one small row with the character counter (a text with a `max`) at its right; the field's error is in that row too, under the helper text. All of them describe the input (`aria-describedby`). A group, repeater or flexible field has no one input to be under: its helper text sits under its label (a top-level group's under its card's heading), and its hint in its card's header.
 
 ```php
 app(SaveBlueprint::class)->handle(['handle' => 'property', 'title' => 'Property', 'fields' => [

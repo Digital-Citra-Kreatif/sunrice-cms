@@ -1,6 +1,6 @@
-import { r as t, j as r, t as i, a as n } from "./admin-Cxtp5vnx.js";
-import { F as o } from "./FieldError-D_0cgc0O.js";
-import { S as a } from "./StructureList-DduLUvvR.js";
+import { r as t, j as r, t as i, a as n } from "./admin-DC85HFDD.js";
+import { F as o } from "./FieldError-Dhu4fqn1.js";
+import { S as a } from "./StructureList-BY35pLRZ.js";
 function p({ blueprints: e }) {
   const s = t.usePage().props.errors;
   return /* @__PURE__ */ r.jsxs(r.Fragment, { children: [

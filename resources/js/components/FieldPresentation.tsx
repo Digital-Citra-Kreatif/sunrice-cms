@@ -47,7 +47,7 @@ export function HelperText({ text, id, className = '' }: { text: string | null |
     if (!text || text.trim() === '') return null;
 
     return (
-        <p id={id} className={`cms:text-sm cms:text-muted-foreground cms:[overflow-wrap:anywhere] cms:[&_a]:font-medium cms:[&_a]:text-foreground cms:[&_a]:underline cms:[&_a]:underline-offset-2 cms:[&_a:hover]:text-primary cms:[&_code]:rounded cms:[&_code]:bg-muted cms:[&_code]:px-1 cms:[&_code]:font-mono cms:[&_code]:text-[0.8125rem] cms:[&_strong]:font-semibold cms:[&_strong]:text-foreground ${className}`.trim()}
+        <p id={id} className={`cms:text-[0.8125rem] cms:leading-[1.4] cms:text-muted-foreground cms:[overflow-wrap:anywhere] cms:[&_a]:font-medium cms:[&_a]:text-foreground cms:[&_a]:underline cms:[&_a]:underline-offset-2 cms:[&_a:hover]:text-primary cms:[&_code]:rounded cms:[&_code]:bg-muted cms:[&_code]:px-1 cms:[&_code]:font-mono cms:[&_code]:text-[0.8125rem] cms:[&_strong]:font-semibold cms:[&_strong]:text-foreground ${className}`.trim()}
             dangerouslySetInnerHTML={{ __html: inlineMarkdown(text) }} />
     );
 }
@@ -66,7 +66,7 @@ export function SharedHint({ id, className = '' }: { id?: string; className?: st
     const language = React.useContext(MainLanguage);
 
     return (
-        <p id={id} className={`cms:text-sm cms:text-muted-foreground ${className}`.trim()}>
+        <p id={id} className={`cms:text-[0.8125rem] cms:leading-[1.4] cms:text-muted-foreground ${className}`.trim()}>
             {language ? t('Not translatable: edit it in :language.', { language }) : t('Not translatable: edit it in the main language.')}
         </p>
     );
