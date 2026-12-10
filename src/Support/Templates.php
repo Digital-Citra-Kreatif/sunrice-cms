@@ -8,6 +8,7 @@ use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
+use Sunrice\Admin\Ai\CodeBackups;
 use Sunrice\Admin\Users\PermissionRank;
 use Sunrice\Cms\Models\Collection;
 use Sunrice\Cms\Models\Taxonomy;
@@ -99,14 +100,25 @@ final class Templates
         return null;
     }
 
-    /** Keeps a copy of a template before it changes: storage/app/sunrice-cms/template-backups/{time}/{path}. */
-    public static function backup(string $file, string $relative): string
+    /**
+     * Backs up a template before an agent changes it (CodeBackups: storage/app/ai-backups/{time}-{tool}-{id}/{path from the project root}),
+     * returning the folder. Throws CodeBackupFailed: then don't change it.
+     */
+    public static function backup(string $tool, string $file, string $action): string
     {
-        $target = storage_path('app/sunrice-cms/template-backups/'.date('Y-m-d_His').'/'.ltrim($relative, '/'));
-        File::ensureDirectoryExists(dirname($target));
-        File::copy($file, $target);
+        return app(CodeBackups::class)->backup($tool, [[
+            'path' => CodeBackups::relative($file),
+            'action' => $action,
+            'before' => $action === 'created' ? null : File::get($file),
+        ]]);
+    }
 
-        return str_replace(base_path().'/', '', $target);
+    /** A path from the project root ("resources/views/cms/pages/a.blade.php") as one under the directory ("pages/a.blade.php"). */
+    public static function relative(string $fromRoot): string
+    {
+        $directory = CodeBackups::relative(self::directory()).'/';
+
+        return str_starts_with($fromRoot, $directory) ? substr($fromRoot, strlen($directory)) : $fromRoot;
     }
 
     /**

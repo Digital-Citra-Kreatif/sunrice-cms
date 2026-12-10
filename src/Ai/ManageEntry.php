@@ -10,11 +10,9 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Sunrice\Admin\Actions\Settings\SaveSettings;
 use Sunrice\Cms\Actions\Entries\DuplicateEntry;
-use Sunrice\Cms\Actions\Entries\ForceDeleteEntry;
-use Sunrice\Cms\Actions\Entries\TrashEntry;
 use Sunrice\Cms\Settings\SiteSettings;
 
-#[Description('"delete": delete an entry in the trash permanently, with its languages and revisions (cms_trash_entry moves it there). "duplicate": copy an entry, in every language, as a new draft. "set_homepage": show an entry with a page at the site\'s address (/), in Settings → Site. Ask the user first.')]
+#[Description('"duplicate": copy an entry, in every language, as a new draft. "set_homepage": show an entry with a page at the site\'s address (/), in Settings → Site. Ask the user first. Entries are never deleted permanently by AI agents: cms_trash_entry moves one to the trash, where it can be restored.')]
 final class ManageEntry extends CmsTool
 {
     protected string $name = 'cms_manage_entry';
@@ -26,6 +24,9 @@ final class ManageEntry extends CmsTool
             'id' => ['required', 'integer'],
             'action' => ['required', 'string', 'in:delete,duplicate,set_homepage'],
         ]);
+        if ($args['action'] === 'delete') {
+            return $this->neverDelete();
+        }
         $entry = $this->findEntry($request, withTrashed: true);
         if ($entry instanceof Response) {
             return $entry;
@@ -35,17 +36,6 @@ final class ManageEntry extends CmsTool
         }
 
         switch ($args['action']) {
-            case 'delete':
-                if (! $this->may('delete', $entry->collection, $entry)) {
-                    return $this->denied('delete this entry');
-                }
-                if (! $entry->trashed()) {
-                    return Response::error('Move the entry to the trash first (cms_trash_entry); only entries in the trash can be permanently deleted.');
-                }
-                $title = TrashEntry::label($entry);
-                app(ForceDeleteEntry::class)->handle($entry);
-
-                return $this->json(['deleted' => true, 'id' => $args['id'], 'title' => $title]);
             case 'duplicate':
                 if (! $this->may('create', $entry->collection)) {
                     return $this->denied('create entries in '.$entry->collection->title);
@@ -72,7 +62,7 @@ final class ManageEntry extends CmsTool
     {
         return [
             'id' => $schema->integer()->required(),
-            'action' => $schema->string()->enum(['delete', 'duplicate', 'set_homepage'])->required(),
+            'action' => $schema->string()->enum(['duplicate', 'set_homepage'])->required(),
         ];
     }
 }

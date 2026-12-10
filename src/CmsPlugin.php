@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Sunrice\Admin\Ai\CodeBackups;
 use Sunrice\Admin\Assets\PluginBundle;
 use Sunrice\Admin\BasePlugin;
 use Sunrice\Admin\Console\InstallOutput;
@@ -56,6 +57,7 @@ use Sunrice\Cms\Settings\LocaleSettings;
 use Sunrice\Cms\Settings\SiteSettings;
 use Sunrice\Cms\Support\Access;
 use Sunrice\Cms\Support\Locales;
+use Sunrice\Cms\Support\Templates;
 
 /**
  * The CMS, added to the panel in the app's panel provider:
@@ -329,18 +331,25 @@ final class CmsPlugin extends BasePlugin
         )->aiInstructions(<<<'MD'
             Content (the CMS): collections are kinds of content (pages, articles); each has a blueprint (its fields) and entries. An entry has a translation per language (title, slug, fields, SEO), edited as a draft and published to the site. Taxonomies hold terms, with a page per term and an index page of its terms, shared and in each collection they group (cms_list_terms says which are on); globals are site-wide values; menus are navigation; templates are Blade views.
             - Find entries with cms_list_entries (no arguments lists the collections); read one with cms_get_entry, which shows its fields.
-            - Write with cms_save_entry (only what you send changes): it saves the draft; the site changes only when it's published (cms_publish_entry, or "publish": true). Ask before publishing, unpublishing, trashing or deleting.
-            - Lifecycle: cms_trash_entry, then cms_manage_entry (permanently delete, duplicate, set as the homepage); cms_entry_revisions lists, shows and restores published versions.
+            - Write with cms_save_entry (only what you send changes): it saves the draft; the site changes only when it's published (cms_publish_entry, or "publish": true). Ask before publishing, unpublishing or trashing.
+            - Lifecycle: cms_trash_entry moves an entry to the trash and restores it (AI agents never delete permanently); cms_manage_entry duplicates or sets the homepage; cms_entry_revisions lists, shows and restores published versions.
             - Order: cms_reorder for entries (collections with Manual order), terms and menu items.
             - Other languages: cms_translate_entry adds one, then save it with "locale". Only translatable fields have a value per language; the rest are shared with the main language. The same for terms, globals, listing pages and index pages.
             - Media fields take ids from list_media (upload_media adds files; give images alt text); terms fields ids from cms_list_terms; entries fields entry ids.
             - Live as soon as saved (ask first): globals (cms_get_globals, cms_save_globals), listing pages and taxonomy index pages (cms_get_listing, cms_save_listing: "collection" for a collection's listing page, "taxonomy" for a taxonomy's index page, with "collection" for that collection's), menus (cms_get_menu, cms_save_menu).
             - Structure: cms_field_types, then cms_get_blueprint and cms_save_blueprint; collections, taxonomies, global sets, menus, redirects and forms themselves are resources (list_records, save_record).
-            - Forms: cms_list_submissions, cms_delete_submissions (ask first).
+            - Forms: cms_list_submissions. Deleting submissions is for a person in the admin (cms_delete_submissions refuses).
             - SEO: cms_seo_audit, then fix with cms_save_entry ("seo") and update_media (alt text).
             - Building or converting a site (content model, settings, templates, a static site turned into Sunrice, the checks before finishing): read read_docs "cms/building-a-site" first.
-            - Templates: read cms_get_template_guide first, then cms_read_template / cms_write_template, and check pages with cms_render_page.
+            - Templates: read cms_get_template_guide first, then cms_read_template / cms_write_template, and check pages with cms_render_page. Every change (and delete) backs up the old version in storage/app/ai-backups: tell the user the folder; code_backups restores it.
             MD);
+        // code_backups may put templates back: for those who may write them, Blade checked first.
+        app(CodeBackups::class)->restorable(
+            fn (): string => Templates::directory(),
+            fn (Authorizable $user): bool => Templates::writable($user),
+            fn (string $blade): ?string => Templates::syntaxError($blade),
+            fn (string $relative, string $action) => Ai\WriteTemplate::changed($action, Templates::relative($relative)),
+        );
         // The CMS's developer docs (docs/) for Help → Docs and read_docs, and its user guide (guide/), shipped with the package.
         $panel->docs('CMS', dirname(__DIR__).'/docs');
         $panel->guide('Website', dirname(__DIR__).'/guide');

@@ -8,12 +8,10 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
-use Sunrice\Cms\Actions\Forms\DeleteSubmission;
 use Sunrice\Cms\Models\Form;
-use Sunrice\Cms\Models\Submission;
 use Sunrice\Cms\Support\Access;
 
-#[Description('Delete form submissions permanently, with the files sent with them (spam, or someone asking for their data to be removed): the form\'s handle and the submission ids (cms_list_submissions). Ask the user first.')]
+#[Description('Refused: AI agents never delete permanently, and deleting form submissions (with the files sent with them) can\'t be undone. Tell the user a person can delete them in the admin (Forms → the form → Submissions), e.g. spam or someone asking for their data to be removed.')]
 final class DeleteSubmissions extends CmsTool
 {
     protected string $name = 'cms_delete_submissions';
@@ -33,14 +31,8 @@ final class DeleteSubmissions extends CmsTool
         if (! Access::submissions($this->user(), 'delete', $form)) {
             return $this->denied('delete submissions of '.$form->title);
         }
-        $submissions = $form->submissions()->whereKey($args['ids'])->get();
-        foreach ($submissions as $submission) {
-            $submission->setRelation('form', $form);
-            app(DeleteSubmission::class)->handle($submission);
-        }
-        $deleted = $submissions->map(fn (Submission $s): int => $s->id)->all();
 
-        return $this->json(['deleted' => $deleted, 'not_found' => array_values(array_diff($args['ids'], $deleted))]);
+        return $this->neverDelete('Submissions have no trash: a person can delete them in the admin (Forms → '.$form->title.' → Submissions).');
     }
 
     public function schema(JsonSchema $schema): array
