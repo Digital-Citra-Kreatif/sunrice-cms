@@ -12,6 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Sunrice\Admin\Security\SecurityLog;
 use Sunrice\Admin\Support\Csv;
+use Sunrice\Admin\Support\FileStream;
 use Sunrice\Cms\Actions\Forms\DeleteSubmission;
 use Sunrice\Cms\Actions\Forms\SubmitForm;
 use Sunrice\Cms\Admin\BlueprintLinks;
@@ -81,7 +82,8 @@ final class SubmissionController
         abort_unless(is_array($file) && is_string($file['path'] ?? null) && Storage::disk(SubmitForm::disk())->exists($file['path']), 404);
         $name = is_string($file['name'] ?? null) ? $file['name'] : basename($file['path']);
 
-        return Storage::disk(SubmitForm::disk())->download($file['path'], $name, ['X-Content-Type-Options' => 'nosniff', 'Content-Type' => 'application/octet-stream']);
+        // Not Storage::download(): it uses fpassthru(), which restricted hosting disables.
+        return FileStream::download(Storage::disk(SubmitForm::disk()), $file['path'], $name, ['X-Content-Type-Options' => 'nosniff', 'Content-Type' => 'application/octet-stream']);
     }
 
     public function destroy(Submission $submission, DeleteSubmission $delete): RedirectResponse
