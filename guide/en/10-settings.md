@@ -94,9 +94,11 @@ The website keeps what it shows often so pages load fast. A change to the conten
 - **Preload after content changes**: a minute after the last change. On a big site that's edited often, leave it off.
 - **Preload on a schedule**: **Never**, **Every hour** or **Every day**.
 
+**Skip during preload**: check collections or page types to skip in every language on future preload runs, including when you click **Preload cache**. For specific URLs or groups of URLs, enter custom paths like `/contact` or `/catalog/*`. Visitors can still fill the cache for these pages. **Pages never kept** are always skipped.
+
 **Site data**: **Keep the site's data for (minutes)**: which page is at an address, menus and the sitemap. Empty: as your developer set it.
 
-Saving applies at once: everything kept before is read afresh.
+Saving cache settings refreshes the cache. If you change only **Skip during preload**, cached pages stay available to visitors.
 
 The **Cache** card under the form shows whether whole pages are kept, where things are kept, and when the caches were last cleared and by whom. Its buttons ask first:
 

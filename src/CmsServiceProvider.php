@@ -186,7 +186,7 @@ final class CmsServiceProvider extends ServiceProvider
                 app(Support\SiteCache::class)->changed('languages');
             }
         });
-        // Settings → Cache: read again, and nothing kept before is read again (ContentWatch).
+        // Settings → Cache: read again. ContentWatch invalidates pages if their cache settings changed.
         Event::listen(SettingsSaved::class, function (SettingsSaved $event): void {
             if ($event->section === Settings\CacheSettings::key()) {
                 app()->forgetInstance(Settings\CacheSettings::class);

@@ -37,6 +37,16 @@ final class Sitemap
     /** Search engines read at most this many addresses from one sitemap file. */
     public const LIMIT = 50000;
 
+    public const HOME = 'home';
+
+    public const ENTRY = 'entry';
+
+    public const LISTING = 'listing';
+
+    public const TERM = 'term';
+
+    public const TAXONOMY_INDEX = 'taxonomy-index';
+
     private const OPEN = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'];
 
     /** Google reads at most this many images per page. */
@@ -300,24 +310,25 @@ final class Sitemap
 
     /**
      * The sitemap's pages, one language each (all, or `$locale`), as full
-     * addresses on APP_URL with their collection's handle (null for term
-     * pages): what the page cache preloads (PreloadCache). Entry pages,
+     * addresses on APP_URL with their type and collection handle, if any:
+     * what the page cache preloads (PreloadCache). Entry pages,
      * term pages, listing pages (their first page) and taxonomy index
      * pages, but those that ask not to be indexed.
      *
-     * @return Generator<int, array{url: string, collection: string|null}>
+     * @return Generator<int, array{url: string, collection: string|null, type: string}>
      */
     public function pages(?string $locale = null): Generator
     {
+        $site = app(Site::class);
         $routed = Collection::query()->whereNotNull('route')->get();
         $handles = $routed->pluck('handle', 'id');
         $translations = self::lean(self::listedEntries(), self::ENTRY_COLUMNS, self::withRouteFields($routed), noindex: true)
             ->with(['entry' => fn (BelongsTo $q) => $q->select(self::ENTRY_PARENT_COLUMNS), 'entry.collection'])->whereIn('collection_id', $routed->modelKeys())
             ->when($locale !== null, fn ($q) => $q->where('locale', $locale));
         foreach (self::chunks($translations) as $translation) {
-            if (! self::noindex($translation) && ($url = app(Site::class)->url($translation)) !== null) {
+            if (! self::noindex($translation) && ($url = $site->url($translation)) !== null) {
                 $handle = $handles->get($translation->collection_id);
-                yield ['url' => AppUrl::url($url), 'collection' => is_string($handle) ? $handle : null];
+                yield ['url' => AppUrl::url($url), 'collection' => is_string($handle) ? $handle : null, 'type' => $site->isHomepage($translation) ? self::HOME : self::ENTRY];
             }
         }
         $taxonomies = Taxonomy::query()->whereNotNull('route')->pluck('id');
@@ -327,18 +338,18 @@ final class Sitemap
         $seen = [];
         foreach (self::chunks($terms) as $term) {
             if (! self::noindex($term) && ($url = $term->url()) !== null && ! self::listed($seen, $url)) {
-                yield ['url' => AppUrl::url($url), 'collection' => null];
+                yield ['url' => AppUrl::url($url), 'collection' => null, 'type' => self::TERM];
             }
         }
         foreach ($this->collectionTerms($locale) as [$collection, $term]) {
             if (! self::noindex($term) && ($url = $term->in($collection)->url()) !== null && ! self::listed($seen, $url)) {
-                yield ['url' => AppUrl::url($url), 'collection' => $collection->handle];
+                yield ['url' => AppUrl::url($url), 'collection' => $collection->handle, 'type' => self::TERM];
             }
         }
         foreach (Collection::query()->with('listings')->whereNotNull('listing_route')->orderBy('id')->get() as $collection) {
             foreach (Locales::all() as $code) {
                 if (($locale === null || $locale === $code) && ! self::listingNoindex($collection, $code) && ($url = $collection->listingUrl($code)) !== null && ! self::listed($seen, $url)) {
-                    yield ['url' => AppUrl::url($url), 'collection' => $collection->handle];
+                    yield ['url' => AppUrl::url($url), 'collection' => $collection->handle, 'type' => self::LISTING];
                 }
             }
         }
@@ -346,7 +357,7 @@ final class Sitemap
             foreach (Locales::all() as $code) {
                 if (($locale === null || $locale === $code) && ! self::indexNoindex($taxonomy, $collection, $code) && ($url = $taxonomy->indexUrl($code, $collection)) !== null
                     && ($collection === null || self::indexListsTerms($taxonomy, $collection, $code)) && ! self::listed($seen, $url)) {
-                    yield ['url' => AppUrl::url($url), 'collection' => $collection?->handle];
+                    yield ['url' => AppUrl::url($url), 'collection' => $collection?->handle, 'type' => self::TAXONOMY_INDEX];
                 }
             }
         }

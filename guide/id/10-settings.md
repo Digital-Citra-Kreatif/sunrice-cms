@@ -94,9 +94,11 @@ Situs web menyimpan apa yang sering ditampilkannya agar halaman cepat dimuat. Pe
 - **Muat ulang cache setelah konten berubah**: semenit setelah perubahan terakhir. Di situs besar yang sering disunting, biarkan mati.
 - **Muat cache terjadwal**: **Tidak pernah**, **Setiap jam**, atau **Setiap hari**.
 
+**Lewati saat pemuatan awal**. Centang koleksi atau jenis halaman yang ingin dilewati dalam semua bahasa pada pemuatan berikutnya, termasuk saat Anda mengeklik **Muat cache**. Untuk alamat tertentu atau sekumpulan alamat, masukkan alamat seperti `/contact` atau `/catalog/*`. Halaman itu tetap bisa masuk cache saat dibuka pengunjung. Halaman yang tidak pernah disimpan selalu dilewati.
+
 **Data situs**: **Simpan data situs selama (menit)**: halaman mana yang ada di sebuah alamat, menu, dan sitemap. Kosong: sesuai pengaturan developer.
 
-Menyimpan langsung berlaku: semua yang disimpan sebelumnya dibaca ulang.
+Menyimpan pengaturan cache menyegarkan cache. Jika hanya **Lewati saat pemuatan awal** yang diubah, halaman dalam cache tetap tersedia bagi pengunjung.
 
 Kartu **Cache** di bawah formulir menunjukkan apakah halaman utuh disimpan, di mana semuanya disimpan, serta kapan dan oleh siapa cache terakhir dibersihkan. Tombol-tombolnya bertanya dulu:
 

@@ -82,7 +82,7 @@ final class PreloadCache
         $batches = 0;
         foreach (app(Sitemap::class)->pages($locale) as $page) {
             $path = parse_url($page['url'], PHP_URL_PATH);
-            if ($settings->excludesCollection($page['collection']) || $settings->excludesPath(is_string($path) ? $path : '/')) {
+            if ($settings->skipsPreload(is_string($path) ? $path : '/', $page['collection'], $page['type'])) {
                 continue;
             }
             $pages[] = $page['url'];

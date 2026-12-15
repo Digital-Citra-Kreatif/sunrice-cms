@@ -21,6 +21,7 @@ use Sunrice\Cms\Actions\Cache\PreloadCache;
 use Sunrice\Cms\Models\Collection;
 use Sunrice\Cms\Site\PageCache;
 use Sunrice\Cms\Site\PageCacheQuery;
+use Sunrice\Cms\Site\Sitemap;
 use Sunrice\Cms\Support\Locales;
 use Sunrice\Cms\Support\SiteCache;
 
@@ -91,7 +92,16 @@ final class CacheSettings extends Settings
     /** Preload on a schedule: NEVER, HOURLY or DAILY (needs Laravel's scheduler). */
     public string $preloadSchedule = self::NEVER;
 
-    /** @var array{0: string, 1: string, 2: string}|null the exclusion and ignore patterns as regular expressions, for the text they're from */
+    /** @var list<string> handles of collections skipped during preload */
+    public array $preloadExcludedCollections = [];
+
+    /** @var list<string> kinds of sitemap pages skipped during preload */
+    public array $preloadExcludedTypes = [];
+
+    /** Addresses skipped during preload, one pattern per line. */
+    public string $preloadExcludedPaths = '';
+
+    /** @var array{exclude: string, preload: string, ignore: string, from: string}|null the compiled patterns and their source */
     private ?array $patterns = null;
 
     public static function key(): string
@@ -153,6 +163,20 @@ final class CacheSettings extends Settings
                     self::HOURLY => 'Every hour',
                     self::DAILY => 'Every day',
                 ])->developerHelp('Preloading runs in queued jobs: it needs a queue worker (php artisan queue:work), and a schedule needs Laravel\'s scheduler in cron. From the command line: `php artisan sunrice:cache-preload`'),
+            ]),
+            Section::make('Skip during preload')->description('Choose what future preload runs skip in every language. These pages can still be cached when visitors open them. Pages never kept are always skipped.')->schema([
+                CheckboxList::make('preloadExcludedCollections')->label('Collections')->verbatim()->disabled($off)->options(fn (): array => self::preloadCollectionOptions())
+                    ->help('Skip entries, the listing and any taxonomy pages within the selected collections.'),
+                CheckboxList::make('preloadExcludedTypes')->label('Page types')->disabled($off)->options([
+                    Sitemap::HOME => 'Homepage',
+                    Sitemap::ENTRY => 'Entry pages other than the homepage',
+                    Sitemap::LISTING => 'Collection listing pages',
+                    Sitemap::TERM => 'Individual category, tag and term pages',
+                    Sitemap::TAXONOMY_INDEX => 'Indexes of categories, tags and other terms',
+                ]),
+                ListInput::make('preloadExcludedPaths')->label('Custom preload paths')->addLabel('Add address')->max(100)->maxLength(5000)->placeholder('/catalog/*')->disabled($off)
+                    ->rules([self::listRule(self::pathProblem(...))])
+                    ->help('Enter a path such as /contact or use * to match multiple paths, as in /catalog/*. Paths also match with the language prefix removed.'),
             ]),
             Section::make('Site data')->description('Which page is at an address, menus, the sitemap, global sets and forms, kept until the content changes.')->schema([
                 NumberInput::make('siteMinutes')->label('Keep the site\'s data for (minutes)')->integer()->min(1)->max(10080)->disabled(! SiteCache::enabled())
@@ -261,7 +285,25 @@ final class CacheSettings extends Settings
      */
     public function excludesPath(string $path): bool
     {
-        $regex = $this->patterns()[0];
+        return self::matchesPath($path, $this->patterns()['exclude']);
+    }
+
+    /**
+     * Whether the page is skipped when planning a preload, including pages never kept.
+     *
+     * @internal
+     */
+    public function skipsPreload(string $path, ?string $collection, string $type): bool
+    {
+        return $this->excludesCollection($collection)
+            || ($collection !== null && in_array($collection, $this->preloadExcludedCollections, true))
+            || in_array($type, $this->preloadExcludedTypes, true)
+            || $this->excludesPath($path)
+            || self::matchesPath($path, $this->patterns()['preload']);
+    }
+
+    private static function matchesPath(string $path, string $regex): bool
+    {
         if ($regex === '') {
             return false;
         }
@@ -279,20 +321,31 @@ final class CacheSettings extends Settings
     /** Whether a query parameter is always ignored. */
     public function ignores(string $name): bool
     {
-        $regex = $this->patterns()[1];
+        $regex = $this->patterns()['ignore'];
 
         return $regex !== '' && preg_match($regex, $name) === 1;
     }
 
-    /** @return array{0: string, 1: string, 2: string} the exclusion and ignore regular expressions, and what they're from */
+    /** @return array{exclude: string, preload: string, ignore: string, from: string} */
     private function patterns(): array
     {
-        $from = $this->exclude."\0".$this->ignore;
-        if ($this->patterns === null || $this->patterns[2] !== $from) {
-            $this->patterns = [self::regex(array_map(fn (string $p): string => str_starts_with($p, '*') ? rtrim($p, '/') : '/'.trim($p, '/'), $this->excludedPaths()), 'i'), self::regex($this->ignoredParameters(), ''), $from];
+        $from = $this->exclude."\0".$this->preloadExcludedPaths."\0".$this->ignore;
+        if ($this->patterns === null || $this->patterns['from'] !== $from) {
+            $this->patterns = [
+                'exclude' => self::pathRegex($this->excludedPaths()),
+                'preload' => self::pathRegex(ListInput::items($this->preloadExcludedPaths)),
+                'ignore' => self::regex($this->ignoredParameters(), ''),
+                'from' => $from,
+            ];
         }
 
         return $this->patterns;
+    }
+
+    /** @param list<string> $paths */
+    private static function pathRegex(array $paths): string
+    {
+        return self::regex(array_map(fn (string $path): string => str_starts_with($path, '*') ? rtrim($path, '/') : '/'.trim($path, '/'), $paths), 'i');
     }
 
     /** @param list<string> $patterns "*" for any characters; '' for none */
@@ -342,11 +395,30 @@ final class CacheSettings extends Settings
     }
 
     /** @return array<string, string> collections with pages, by handle */
-    private static function collectionOptions(): array
+    private static function collectionOptions(bool $includeTaxonomyPages = false): array
     {
+        $collections = Collection::query()->whereNotNull('route')->orWhereNotNull('listing_route');
+        if ($includeTaxonomyPages) {
+            $collections->orWhereHas('taxonomies', fn ($query) => $query
+                ->where('sunrice_collection_taxonomy.term_pages', true)
+                ->orWhere('sunrice_collection_taxonomy.index_page', true));
+        }
+
         $options = [];
-        foreach (Collection::query()->where(fn ($q) => $q->whereNotNull('route')->orWhereNotNull('listing_route'))->orderBy('title')->get(['handle', 'title']) as $collection) {
+        foreach ($collections->orderBy('title')->get(['handle', 'title']) as $collection) {
             $options[$collection->handle] = $collection->title;
+        }
+
+        return $options;
+    }
+
+    /** @return array<string, string> public collections and any saved selections that can now only be removed */
+    private static function preloadCollectionOptions(): array
+    {
+        $options = self::collectionOptions(includeTaxonomyPages: true);
+        // A saved handle may have been renamed or lost its public routes. Keep it visible so it can be unchecked.
+        foreach ((new self)->preloadExcludedCollections as $handle) {
+            $options[$handle] ??= self::said(':handle (no public pages)', ['handle' => $handle]);
         }
 
         return $options;
