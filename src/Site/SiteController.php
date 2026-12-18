@@ -279,12 +279,11 @@ final class SiteController
         $entries = new LazyEntries(function () use ($collection, $listing): LengthAwarePaginator {
             // The page's ids first, then its rows (IdPage): a deep page doesn't sort every translation whole.
             // Not what plugins hide from this visitor (Cms::hideEntriesUsing()).
-            $entries = EntryPaginator::from(IdPage::paginate(app(EntryVisibility::class)->apply(EntryTranslation::query()->live()->with(self::listed($listing->locale)))
-                ->where('collection_id', $collection->id)->shownIn($listing->locale)
+            $entries = EntryPaginator::from(IdPage::paginate($listing->entries()->with(self::listed($listing->locale))
                 ->when($collection->ordered,
                     fn ($q) => $q->orderBy(Entry::query()->select('sort_order')->whereColumn('sunrice_entries.id', 'sunrice_entry_translations.entry_id'))->orderBy('id'),
                     fn ($q) => $collection->dated ? $q->orderByDesc('published_at')->orderByDesc('id') : $q->orderBy('title')->orderBy('id')),
-                max(1, min(100, $collection->per_page))))->withQueryString();
+                Listing::perPage($collection)))->withQueryString();
             // Hydrated together: the first values() loads what all of them point at.
             (new HydrationContext($listing->locale))->share($entries->getCollection());
 

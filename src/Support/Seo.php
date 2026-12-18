@@ -17,6 +17,7 @@ use Sunrice\Cms\Models\Taxonomy;
 use Sunrice\Cms\Models\TaxonomyListing;
 use Sunrice\Cms\Models\TermTranslation;
 use Sunrice\Cms\Settings\SiteSettings;
+use Sunrice\Cms\Site\Listing;
 use Sunrice\Cms\Site\Page;
 use Sunrice\Cms\Site\SeoHooks;
 use Sunrice\Cms\Site\Site;
@@ -150,7 +151,8 @@ final class Seo
 
     /**
      * The URLs of a listing page's languages by locale (with "x-default"),
-     * for hreflang links; none with only one language.
+     * for hreflang links. Only languages with the requested page are
+     * included, and there are no alternates when just one has it.
      *
      * @return array<string, string>
      */
@@ -161,6 +163,11 @@ final class Seo
             if (($url = $collection->listingUrl($other)) !== null) {
                 $alternates[$other] = self::paged($url, $page);
             }
+        }
+
+        if ($page > 1 && count($alternates) > 1) {
+            $locales = Listing::localesWithPage($collection, array_keys($alternates), $page);
+            $alternates = array_intersect_key($alternates, array_flip($locales));
         }
 
         return self::withDefault($alternates);
