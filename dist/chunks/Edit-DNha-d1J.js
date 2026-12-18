@@ -1,5 +1,5 @@
-import { a as i, t as e, j as s } from "./admin-De86yUnL.js";
-import { P as u } from "./PageValuesForm-DxQFgq1W.js";
+import { a as i, t as e, j as s } from "./admin-BAYUvj9d.js";
+import { P as u } from "./PageValuesForm-DLv84AoA.js";
 import { S as m } from "./settings-2-B2-hLaF4.js";
 import { L as p } from "./layout-template-Btp-VVsS.js";
 function b({ collection: t, settings: l = null, blueprint: a = null, ...n }) {

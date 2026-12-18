@@ -433,22 +433,22 @@ function EntryEditor({ collection, fields, contentDirection, sharedContentDirect
                             <fieldset disabled={!writable} className="cms:grid cms:gap-4 cms:md:grid-cols-[2fr_1fr]">
                                 <div className="cms:flex cms:flex-col cms:gap-2">
                                     <Label htmlFor="title">{t('Title')}{marker('title')}</Label>
-                                    <Input id="title" dir="auto" value={form.data.title} aria-invalid={errors.title !== undefined}
+                                    <Input id="title" dir="auto" value={form.data.title} aria-invalid={errors.title !== undefined} aria-describedby={errors.title ? 'entry-title-error' : undefined}
                                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                                             const title = e.target.value;
                                             // A slug made from the title (a duplicate's "-copy") follows it until first published.
                                             form.setData((data) => ({ ...data, title, slug: followingSlug(data.slug, data.title, title, entry !== null && entry.publishedAt === null && entry.status === 'draft') }));
                                             clearErrorsAt('title');
                                         }} />
-                                    <FieldError message={errors.title} />
+                                    <FieldError id="entry-title-error" message={errors.title} />
                                 </div>
                                 <div className="cms:flex cms:flex-col cms:gap-2">
                                     <Label htmlFor="slug">{t('Slug')}{marker('slug')}</Label>
-                                    <Input id="slug" className="cms:font-mono" value={form.data.slug} placeholder={t('Made from the title')} aria-invalid={errors.slug !== undefined}
+                                    <Input id="slug" className="cms:font-mono" value={form.data.slug} placeholder={t('Made from the title')} aria-invalid={errors.slug !== undefined} aria-describedby={errors.slug ? 'entry-slug-error' : undefined}
                                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => { form.setData('slug', e.target.value); clearErrorsAt('slug'); }} />
                                     {/* Publishing redirects from the old address while the entry is published (live or scheduled). */}
                                     <SlugNote note={slugNote(entry?.publishedSlug, form.data.slug, entry !== null && entry.status !== 'draft')} redirectsUrl={redirectsUrl} />
-                                    <FieldError message={errors.slug} />
+                                    <FieldError id="entry-slug-error" message={errors.slug} />
                                 </div>
                             </fieldset>
                         </CardContent>

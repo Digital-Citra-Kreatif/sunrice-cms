@@ -152,17 +152,17 @@ function TermEdit({ taxonomy, term, parentId = null, terms = [], translated, fie
                     <fieldset disabled={!writable} className="cms:grid cms:min-w-0 cms:gap-4 cms:sm:grid-cols-2">
                         <div className="cms:flex cms:flex-col cms:gap-2">
                             <Label htmlFor="term-title">{t('Title')}</Label>
-                            <Input id="term-title" dir="auto" value={form.data.title} required autoFocus={term === null} placeholder={term?.mainTitle ?? ''} maxLength={255} aria-invalid={errors.title !== undefined}
+                            <Input id="term-title" dir="auto" value={form.data.title} required autoFocus={term === null} placeholder={term?.mainTitle ?? ''} maxLength={255} aria-invalid={errors.title !== undefined} aria-describedby={errors.title ? 'term-title-error' : undefined}
                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => { form.setData('title', e.target.value); clearErrorsAt('title'); }} />
-                            <FieldError message={errors.title} />
+                            <FieldError id="term-title-error" message={errors.title} />
                         </div>
                         <div className="cms:flex cms:flex-col cms:gap-2">
                             <Label htmlFor="term-slug">{t('Slug')}</Label>
-                            <Input id="term-slug" className="cms:font-mono" value={form.data.slug} placeholder={t('Made from the title')} maxLength={200} aria-invalid={errors.slug !== undefined}
+                            <Input id="term-slug" className="cms:font-mono" value={form.data.slug} placeholder={t('Made from the title')} maxLength={200} aria-invalid={errors.slug !== undefined} aria-describedby={errors.slug ? 'term-slug-error' : undefined}
                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => { form.setData('slug', e.target.value); clearErrorsAt('slug'); }} />
                             {/* A term's page moves as soon as it's saved: nothing redirects from the old address. */}
                             <SlugNote note={slugNote(term?.hasPage ? term.slug : null, form.data.slug, false)} redirectsUrl={redirectsUrl} />
-                            <FieldError message={errors.slug} />
+                            <FieldError id="term-slug-error" message={errors.slug} />
                         </div>
                         {taxonomy.hierarchical && (
                             <div className="cms:flex cms:flex-col cms:gap-2 cms:sm:col-span-2">
