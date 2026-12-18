@@ -9,7 +9,7 @@
     with a text field "text".
 --}}
 @php($page = cms_page())
-@php($home = url(app()->getLocale() === \Sunrice\Cms\Support\Locales::default() ? '/' : '/'.app()->getLocale()))
+@php($home = url(\Sunrice\Cms\Support\Locales::prefix(\Sunrice\Cms\Support\Locales::current()) ?: '/'))
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ cms_dir() }}">
 <head>

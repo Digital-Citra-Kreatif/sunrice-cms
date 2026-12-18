@@ -7,5 +7,5 @@
         <p>{{ __('The page you asked for isn\'t here. It may have moved, or the address may be mistyped.') }}</p>
     </header>
     <x-sunrice-cms::search-box id="search-404" value="" :label="__('Search the site')" :placeholder="__('Search the site')" :button="__('Search')" />
-    <p><a href="{{ url(app()->getLocale() === \Sunrice\Cms\Support\Locales::default() ? '/' : '/'.app()->getLocale()) }}">{{ __('Go to the home page') }}</a></p>
+    <p><a href="{{ url(\Sunrice\Cms\Support\Locales::prefix(\Sunrice\Cms\Support\Locales::current()) ?: '/') }}">{{ __('Go to the home page') }}</a></p>
 @endsection
