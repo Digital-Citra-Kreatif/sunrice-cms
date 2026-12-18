@@ -106,10 +106,8 @@ final class SiteCsp
         if (($origin = ContentSecurityPolicy::origin(is_string($assets) ? $assets : null)) !== null && $origin !== $self) {
             $policy->add('script-src', $origin)->add('style-src', $origin)->add('img-src', $origin)->add('font-src', $origin)->add('media-src', $origin);
         }
-        // The media disk (S3, a CDN): its images, videos and audio.
-        if (($media = ContentSecurityPolicy::mediaOrigin()) !== null && $media !== $self) {
-            $policy->add('img-src', $media)->add('media-src', $media);
-        }
+        $media = array_diff(ContentSecurityPolicy::mediaOrigins(), [$self]);
+        $policy->add('img-src', $media)->add('media-src', $media);
         // The captcha's widget, when it's set up.
         $policy->addMany(app(Captcha::class)->cspSources());
         // The app's Vite dev server (public/hot) while developing templates.
