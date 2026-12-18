@@ -19,18 +19,21 @@ final class PutBackDraft
     public function __construct(private readonly ActivityLog $activity, private readonly SaveEntryTerms $terms) {}
 
     /** @param array{title: string, slug: string, data: array<mixed>, terms?: list<int>} $draft */
-    public function handle(EntryTranslation $translation, array $draft): EntryTranslation
+    public function handle(EntryTranslation $translation, array $draft, ?int $version = null): EntryTranslation
     {
-        $taken = EntryInput::taken($draft['slug'], $translation->collection_id, $translation->locale, $translation->id);
-        $translation->fill([
-            'draft_title' => $draft['title'],
-            'draft_slug' => $taken ? $translation->draft_slug : $draft['slug'],
-            'draft_data' => $translation->ownData($draft['data']),
-            'version' => $translation->version + 1,
-        ])->save();
-        if (isset($draft['terms'])) {
-            $this->terms->setDraft($translation->entry, $draft['terms']);
-        }
+        EntryInput::write(function () use ($translation, $draft, $version): void {
+            RevisionDraft::lock($translation, $version ?? $translation->version);
+            $taken = EntryInput::taken($draft['slug'], $translation->collection_id, $translation->locale, $translation->id);
+            $translation->fill([
+                'draft_title' => $draft['title'],
+                'draft_slug' => $taken ? $translation->draft_slug : $draft['slug'],
+                'draft_data' => $translation->ownData($draft['data']),
+                'version' => $translation->version + 1,
+            ])->save();
+            if (isset($draft['terms'])) {
+                $this->terms->setDraft($translation->entry, $draft['terms']);
+            }
+        });
         $this->activity->record('updated', 'entry', $translation->entry, $draft['title'], ['locale' => $translation->locale, 'note' => 'undid a revision restore']);
 
         return $translation;

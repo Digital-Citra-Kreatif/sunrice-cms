@@ -28,20 +28,23 @@ final class RestoreRevision
 {
     public function __construct(private readonly ActivityLog $activity, private readonly SaveEntryTerms $terms) {}
 
-    public function handle(Revision $revision, bool $withTerms = true): void
+    public function handle(Revision $revision, bool $withTerms = true, ?int $version = null): void
     {
         $translation = $revision->translation;
-        $taken = EntryInput::taken($revision->slug, $translation->collection_id, $translation->locale, $translation->id);
-        $translation->fill([
-            'draft_title' => $revision->title,
-            'draft_slug' => $taken ? $translation->draft_slug : $revision->slug,
-            'draft_data' => $translation->ownData($revision->data),
-            'version' => $translation->version + 1,
-        ])->save();
-        $terms = $withTerms ? ($revision->terms !== null ? array_values(array_filter($revision->terms, is_int(...))) : self::fromFields($translation, $revision->data)) : null;
-        if ($terms !== null) {
-            $this->terms->setDraft($translation->entry, $terms);
-        }
+        EntryInput::write(function () use ($revision, $translation, $withTerms, $version): void {
+            RevisionDraft::lock($translation, $version ?? $translation->version);
+            $taken = EntryInput::taken($revision->slug, $translation->collection_id, $translation->locale, $translation->id);
+            $translation->fill([
+                'draft_title' => $revision->title,
+                'draft_slug' => $taken ? $translation->draft_slug : $revision->slug,
+                'draft_data' => $translation->ownData($revision->data),
+                'version' => $translation->version + 1,
+            ])->save();
+            $terms = $withTerms ? ($revision->terms !== null ? array_values(array_filter($revision->terms, is_int(...))) : self::fromFields($translation, $revision->data)) : null;
+            if ($terms !== null) {
+                $this->terms->setDraft($translation->entry, $terms);
+            }
+        });
         $this->activity->record('reverted', 'entry', $translation->entry, $revision->title, ['locale' => $translation->locale, 'revision' => $revision->id]);
     }
 

@@ -9,6 +9,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Sunrice\Admin\Preferences\Preferences;
 use Sunrice\Admin\Security\SecurityLog;
 use Sunrice\Admin\Support\Csv;
@@ -168,13 +169,19 @@ final class EntryManageController
     public function undoRestore(Request $request, Entry $entry, string $locale, PutBackDraft $putBack): RedirectResponse
     {
         $translation = EntryController::translationOf($entry, $locale);
-        $draft = $request->session()->pull(self::undoKey($translation));
-        if (! is_array($draft) || ! is_string($draft['title'] ?? null) || ! is_string($draft['slug'] ?? null) || ! is_array($draft['data'] ?? null)) {
+        $key = self::undoKey($translation);
+        $draft = $request->session()->get($key);
+        if (! is_array($draft) || ! is_string($draft['title'] ?? null) || ! is_string($draft['slug'] ?? null) || ! is_array($draft['data'] ?? null) || ! is_int($draft['version'] ?? null)) {
             return back()->with('error', 'There is no restore to undo.');
+        }
+        $version = $request->validate(['version' => ['nullable', 'integer', 'min:1']])['version'] ?? $draft['version'];
+        if (! is_numeric($version) || (int) $version !== $draft['version']) {
+            throw ValidationException::withMessages(['version' => __('Someone else saved this entry after you opened it. Reload to see their changes.')]);
         }
         // The entry's terms are every language's: only for those who may edit the whole entry (as saving).
         $terms = is_array($draft['terms'] ?? null) && Access::entries($request->user(), 'update', $entry->collection, $entry) ? array_values(array_filter($draft['terms'], is_int(...))) : null;
-        $putBack->handle($translation, ['title' => $draft['title'], 'slug' => $draft['slug'], 'data' => $draft['data'], ...($terms !== null ? ['terms' => $terms] : [])]);
+        $putBack->handle($translation, ['title' => $draft['title'], 'slug' => $draft['slug'], 'data' => $draft['data'], ...($terms !== null ? ['terms' => $terms] : [])], $draft['version']);
+        $request->session()->forget($key);
 
         return back()->with('success', 'Your previous draft is back.');
     }

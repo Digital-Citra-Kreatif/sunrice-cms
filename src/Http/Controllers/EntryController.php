@@ -503,7 +503,7 @@ final class EntryController
             // Where other content points at it, to show and to warn before it goes.
             'usedBy' => References::usedBy(Reference::ENTRY, $entry->id),
             // A revision restore this session can be undone.
-            'undoRestore' => $request->session()->has(EntryManageController::undoKey($translation)) ? $translation->id : null,
+            'undoRestore' => data_get($request->session()->get(EntryManageController::undoKey($translation)), 'version') === $translation->version ? $translation->id : null,
             // "Translate from …": another language, with machine translation set up.
             'machineTranslate' => ! $translation->isMain() && app(TranslatorFactory::class)->configured() ? $translation->id : null,
             // Another language without it set up: say it exists, and what it needs.
@@ -793,12 +793,14 @@ final class EntryController
         abort_if($translation->entry->collection->trashed(), 404);
         // The entry's terms are every language's: not for translators (as saving).
         $withTerms = Access::entries($request->user(), 'update', $entry->collection, $entry);
-        // The draft it replaces, so the restore can be undone (this session).
-        $request->session()->put(EntryManageController::undoKey($translation), [
+        $version = $request->validate(['version' => ['nullable', 'integer', 'min:1']])['version'] ?? null;
+        // Keep the draft this successful restore replaced, with the version it created.
+        $draft = [
             'title' => $translation->draft_title, 'slug' => $translation->draft_slug, 'data' => $translation->draft_data,
             ...($withTerms ? ['terms' => $translation->entry->draftTermIds()] : []),
-        ]);
-        $restore->handle($revision, $withTerms);
+        ];
+        $restore->handle($revision, $withTerms, is_numeric($version) ? (int) $version : null);
+        $request->session()->put(EntryManageController::undoKey($translation), $draft + ['version' => $translation->version]);
 
         return back()->with('success', 'The revision is in the draft now. Publish it to put it on the site.');
     }
