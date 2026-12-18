@@ -18,7 +18,12 @@
         $listing !== null => \Sunrice\Cms\Support\Seo::forListing($listing, \Sunrice\Cms\Support\Locales::current()),
         default => \Sunrice\Cms\Support\Seo::forPage(\Sunrice\Cms\Site\Page::current(), $title),
     }, $title, $description, $defaultTitle, (bool) $noindex);
+    $baseTitle = $seo['title'];
     $seo = \Sunrice\Cms\Support\Seo::extend($seo, \Sunrice\Cms\Site\Page::current());
+    // Preserve a hook's explicit title, and use the site name when the page has no title.
+    $shareTitle = $seo['title'] === $baseTitle && $seo['page_title'] !== '' && ! config('sunrice-cms.seo.brand_share_titles')
+        ? $seo['page_title']
+        : $seo['title'];
 @endphp
 <title>{{ $seo['title'] }}</title>
 @foreach (app(\Sunrice\Cms\Settings\SiteSettings::class)->iconLinks() as $icon)
@@ -44,7 +49,7 @@
 <meta property="og:locale:alternate" content="{{ \Sunrice\Cms\Support\Seo::ogLocale($locale) }}">
 @endif
 @endforeach
-<meta property="og:title" content="{{ $seo['title'] }}">
+<meta property="og:title" content="{{ $shareTitle }}">
 @if ($seo['description'])
 <meta property="og:description" content="{{ $seo['description'] }}">
 @endif
@@ -76,7 +81,7 @@
 @if ($seo['twitter'])
 <meta name="twitter:site" content="{{ $seo['twitter'] }}">
 @endif
-<meta name="twitter:title" content="{{ $seo['title'] }}">
+<meta name="twitter:title" content="{{ $shareTitle }}">
 @if ($seo['description'])
 <meta name="twitter:description" content="{{ $seo['description'] }}">
 @endif

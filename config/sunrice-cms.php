@@ -155,6 +155,8 @@ return [
         'noindex' => env('SUNRICE_NOINDEX', false),
         // Also use the listing's canonical override beyond its first page.
         'canonical_override_all_pages' => false,
+        // Keep the site name in social card titles as well as browser titles.
+        'brand_share_titles' => false,
     ],
 
     'forms' => [

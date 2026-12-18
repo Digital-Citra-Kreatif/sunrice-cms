@@ -395,6 +395,8 @@ On the CMS's pages it reads the page shown (entry, term or listing page; or name
 
 A collection listing's saved canonical override applies to page one by default. Set `sunrice-cms.seo.canonical_override_all_pages` to `true` if a site needs its saved listing override on every page of that listing.
 
+Open Graph and X use the page title without the appended site name. To keep the site name in share titles when title branding is enabled, set `sunrice-cms.seo.brand_share_titles` to `true`. A title supplied by a `Cms::seoUsing()` hook still applies to the browser title and share cards.
+
 *Hide the whole site from search engines* (or `SUNRICE_NOINDEX=true`, config `sunrice-cms.seo.noindex`, for a staging copy) marks every page noindex, also in an `X-Robots-Tag` header, and empties the sitemap. So it isn't left on by mistake at launch, the dashboard warns site managers while the setting is on, and about `SUNRICE_NOINDEX` in production (`cms.seo.noindex`, see [the dashboard](collections.md#the-dashboard)); the SEO settings page says so beside the switch.
 
 Past the first page of a listing, term or search page, the canonical and `hreflang` URLs (and `Cms::localeUrls()`) carry the page number (`/blog?page=2`), so each page is its own, not a copy of the first.
