@@ -13,7 +13,8 @@ use Sunrice\Cms\Fields\HydrationContext;
  * (its figure's for a captioned image: `<figure class="sunrice-img
  * sunrice-img-w-50"><img …><figcaption>`), `width` and `height` when it
  * has none (no layout shift), and `loading="lazy"` and `decoding="async"`.
- * Only attributes are added, before the tag's end, and `src` is the
+ * Optional WebP sources wrap the original-format img in a picture.
+ * Attributes otherwise keep their stored values, and `src` is the
  * file's own URL now (its disk's URL and version as they are, not as they
  * were when the image was inserted: a site moved to another domain, a
  * disk moved to a CDN or a file replaced keeps its images); everything
@@ -99,11 +100,16 @@ final class RichTextImages
         }
         $added = [];
         $srcset = $media->srcset();
+        $webp = $media->webpSrcset();
+        $hasFallbackChoices = str_contains($srcset, ',');
+        $responsiveSizes = $hasFallbackChoices || $webp !== ''
+            ? ($attributes['sizes'] ?? $sizes ?? self::sizes(trim($presets.' '.($attributes['class'] ?? '')), $width))
+            : '';
         // Only with a choice to make: the original alone is what src gives.
-        if (str_contains($srcset, ',')) {
+        if ($hasFallbackChoices) {
             $added['srcset'] = $srcset;
             if (! isset($attributes['sizes'])) {
-                $added['sizes'] = $sizes ?? self::sizes(trim($presets.' '.($attributes['class'] ?? '')), $width);
+                $added['sizes'] = $responsiveSizes;
             }
         }
         [$storedWidth, $storedHeight] = [$attributes['width'] ?? null, $attributes['height'] ?? null];
@@ -129,7 +135,13 @@ final class RichTextImages
         }
         $closing = str_ends_with($tag, '/>') ? ' />' : '>';
 
-        return rtrim(substr($tag, 0, -strlen(trim($closing)))).$html.$closing;
+        $image = rtrim(substr($tag, 0, -strlen(trim($closing)))).$html.$closing;
+        if ($webp === '') {
+            return $image;
+        }
+
+        return '<picture><source type="image/webp"'.HtmlTag::attribute('srcset', $webp)
+            .HtmlTag::attribute('sizes', $responsiveSizes).'>'.$image.'</picture>';
     }
 
     /**
