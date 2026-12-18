@@ -20,6 +20,9 @@ return [
     // addresses (/about), the others under their code (/id/tentang).
     'locale_prefixes' => [],
 
+    // Allow new slugs with Chinese, Japanese or Korean characters.
+    'native_cjk_slugs' => false,
+
     // Languages written right to left, by their primary subtag ("ar" also
     // counts for "ar_EG" and "ar-SA"): their pages get dir="rtl" (see
     // Locales::dir(), cms_dir()). Add a code to this list, or take one out.

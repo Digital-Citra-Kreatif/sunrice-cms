@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunrice\Cms\Site;
 
 use Illuminate\Http\RedirectResponse;
+use Sunrice\Cms\Support\Slugs;
 
 /**
  * A redirect to an address on the site, sent host-relative (`Location:
@@ -28,6 +29,6 @@ final class SiteRedirect
             $url = '/'.substr($url, strlen($root));
         }
 
-        return new RedirectResponse($url, $status);
+        return new RedirectResponse(str_starts_with($url, '/') ? Slugs::encodePath($url) : $url, $status);
     }
 }

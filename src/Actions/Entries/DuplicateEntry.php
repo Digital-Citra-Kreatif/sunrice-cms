@@ -10,6 +10,7 @@ use Sunrice\Admin\Activity\ActivityLog;
 use Sunrice\Cms\Events\EntryCreated;
 use Sunrice\Cms\Models\Entry;
 use Sunrice\Cms\Models\EntryTranslation;
+use Sunrice\Cms\Support\Slugs;
 
 /**
  * Copies an entry, every language's draft, as a new draft entry: titles
@@ -59,7 +60,10 @@ final class DuplicateEntry
 
     private static function slug(EntryTranslation $translation): string
     {
-        $base = Str::limit($translation->draft_slug, 185, '').'-copy';
+        $source = ! Slugs::nativeEnabled() && Slugs::hasCjk($translation->draft_slug)
+            ? Slugs::fromTitle($translation->draft_title, 'entry')
+            : $translation->draft_slug;
+        $base = Str::limit($source, 185, '').'-copy';
         $slug = $base;
         for ($i = 2; EntryInput::taken($slug, $translation->collection_id, $translation->locale, null); $i++) {
             $slug = "{$base}-{$i}";

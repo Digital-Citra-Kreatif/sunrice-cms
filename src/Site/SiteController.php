@@ -24,6 +24,7 @@ use Sunrice\Cms\Settings\SiteSettings;
 use Sunrice\Cms\Support\Access;
 use Sunrice\Cms\Support\AdminUrls;
 use Sunrice\Cms\Support\Locales;
+use Sunrice\Cms\Support\Slugs;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
@@ -73,7 +74,7 @@ final class SiteController
             return $this->renderTerm($served->term, $locale);
         }
         $translation = $served?->entry;
-        $path = '/'.trim($request->path(), '/');
+        $path = '/'.trim(Slugs::decodePath($request->path()), '/');
         if ($translation !== null && $translation->locale !== $locale) {
             // The homepage in a language it isn't translated into is at /{locale}.
             if ($site->isHomepage($translation) && $path !== (Locales::prefix($locale) ?: '/')) {

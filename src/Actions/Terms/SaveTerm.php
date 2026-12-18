@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Sunrice\Cms\Actions\Terms;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator as ValidatorInstance;
 use Sunrice\Admin\Activity\ActivityLog;
@@ -18,6 +16,7 @@ use Sunrice\Cms\Models\Term;
 use Sunrice\Cms\Models\TermTranslation;
 use Sunrice\Cms\Site\RouteConflicts;
 use Sunrice\Cms\Support\Locales;
+use Sunrice\Cms\Support\Slugs;
 use Sunrice\Cms\Support\Versioned;
 
 /**
@@ -69,17 +68,22 @@ final class SaveTerm
         $term ??= new Term(['taxonomy_id' => $taxonomy->id]);
         $locale = $input['locale'] ?? Locales::default();
         $existing = $term->exists && is_string($locale) ? $term->translations()->where('locale', $locale)->first() : null;
+        $slug = $input['slug'] ?? null;
+        $native = Slugs::nativeEnabled() || (is_string($slug) && $slug === $existing?->slug && Slugs::hasCjk($slug));
+        if ($native && is_string($slug) && $slug !== $existing?->slug) {
+            $input['slug'] = Slugs::normalize($slug);
+        }
 
         $validator = Validator::make($input, [
             'title' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:200', 'regex:'.EntryInput::SLUG],
+            'slug' => ['nullable', 'string', 'max:200', 'regex:'.($native ? Slugs::NATIVE : EntryInput::SLUG)],
             'locale' => ['sometimes', 'string', function (string $attribute, mixed $value, \Closure $fail): void {
                 if (! is_string($value) || ! Locales::has($value)) {
                     $fail(__('Choose one of the site\'s languages.'));
                 }
             }],
             'parent_id' => ['nullable', 'integer'],
-        ], ['slug.regex' => __('Use lowercase letters, digits and dashes (about-us).')]);
+        ], ['slug.regex' => $native ? __('Use lowercase letters, digits, dashes or Chinese, Japanese and Korean characters.') : __('Use lowercase letters, digits and dashes (about-us).')]);
         $validator->after(function (ValidatorInstance $validator) use ($input, $taxonomy, $term, $locale, $existing): void {
             $slug = $input['slug'] ?? null;
             if (is_string($slug) && $slug !== '' && is_string($locale) && self::taken($taxonomy, $locale, $slug, $existing?->id)) {
@@ -108,7 +112,7 @@ final class SaveTerm
 
         $creating = ! $term->exists;
         $expected = Versioned::expected($input['version'] ?? null);
-        DB::transaction(function () use ($term, $taxonomy, $validated, $locale, $title, $slug, $existing, $expected, $input): void {
+        EntryInput::write(function () use ($term, $taxonomy, $validated, $locale, $title, $slug, $existing, $expected, $input): void {
             if ($existing !== null) {
                 // Only if nobody saved in between: the version check and the write are one statement.
                 Versioned::update($existing, $expected, ['title' => $title, 'slug' => $slug]);
@@ -160,7 +164,7 @@ final class SaveTerm
      */
     private static function uniqueSlug(Taxonomy $taxonomy, string $locale, string $title, ?int $except, array $fixed): string
     {
-        $base = trim(Str::limit(Str::slug($title), 190, ''), '-') ?: 'term';
+        $base = Slugs::fromTitle($title, 'term');
         $slug = $base;
         for ($i = 2; isset($fixed[$slug]) || self::taken($taxonomy, $locale, $slug, $except); $i++) {
             $slug = "{$base}-{$i}";

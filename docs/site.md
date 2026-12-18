@@ -52,7 +52,13 @@ An entry that isn't live in a language other than the main one (no translation t
 
 A translation's own slug works once it's live, and the main language's slug then redirects (301) to it in that language (`/id/about` → `/id/tentang-kami`, `Site::translatedAddress()`); terms likewise. Turn this off in **Settings → Site → Show untranslated pages in the main language** (`SiteSettings::$fallback`, on by default; shown once the site has more than one language): untranslated pages are then 404s in other languages, lists and search show only what's translated, and menus and links go to the main language's page. Saving it clears the site's caches and kept pages. `sunrice-cms.site.fallback` (`SUNRICE_FALLBACK`), when set to `true` or `false`, forces it whatever the setting says, and the toggle shows disabled ("Set by SUNRICE_FALLBACK in the app's config."); `null`, the default, follows the setting (a `config/sunrice-cms.php` published on 0.1.0 has `env('SUNRICE_FALLBACK', true)`, which forces it on: make it `env('SUNRICE_FALLBACK')`). `Site::fallback()` says which applies (`Site::fallbackForced()`: the config's value, or null).
 
-### Related entries in the URL
+### Native Chinese, Japanese and Korean slugs
+
+Set `sunrice-cms.native_cjk_slugs` to `true` to use Chinese, Japanese and Korean characters in new entry and term slugs. Type the characters in the editor, or leave Slug empty to let the CMS use the title. The slug can mix these characters with lowercase ASCII letters, digits and single dashes. Title-generated slugs use up to 190 Unicode characters before any collision suffix. Slugs are normalized to NFC before validation and checked within their existing collection or taxonomy and language. Leave percent escapes out of the editor.
+
+Public links and sitemap locations percent-encode the native path segments. Collection patterns, locale prefixes and fixed addresses keep their existing rules. Changing a published entry slug keeps the usual redirects. Existing slugs keep their addresses, even if the option is later turned off.
+
+## Related entries in the URL
 
 A collection's URL may also hold the slug of an entry its entries link to: put the handle of a single-value **Entries** field of its blueprint in braces, `/projects/{project}/{slug}`, with the collection's handle too if you like: `/{project}/{handle}/{slug}` is stored as `/{project}/units/{slug}` and serves `/tower/units/unit-1`. The URL is checked when the collection is saved (each `{field}` must be an Entries field without *Several entries*; `{slug}` and `{handle}` are never fields).
 

@@ -14,6 +14,7 @@ use Sunrice\Cms\Models\TermTranslation;
 use Sunrice\Cms\Settings\SiteSettings;
 use Sunrice\Cms\Support\Locales;
 use Sunrice\Cms\Support\SiteCache;
+use Sunrice\Cms\Support\Slugs;
 
 /**
  * The public site: which entry a path shows, and entries' URLs. The main
@@ -65,7 +66,7 @@ final class Site
      */
     public function match(string $path): EntryTranslation|TermTranslation|null
     {
-        [$locale, $rest] = $this->splitLocale('/'.trim($path, '/'));
+        [$locale, $rest] = $this->splitLocale('/'.trim(Slugs::decodePath($path), '/'));
         if ($rest === '/') {
             return $this->homepage($locale) ?? ($this->fallsBack($locale) ? $this->homepage() : null);
         }
@@ -510,7 +511,7 @@ final class Site
             return null;
         }
 
-        return url(Locales::prefix($locale).$this->compiled($route)->path((string) $translation->slug));
+        return url(Slugs::encodePath(Locales::prefix($locale).$this->compiled($route)->path((string) $translation->slug)));
     }
 
     /**
@@ -650,7 +651,7 @@ final class Site
     {
         $path = $this->path($translation, $translation->slug);
 
-        return $path === null ? null : url($path);
+        return $path === null ? null : url(Slugs::encodePath($path));
     }
 
     /**
@@ -669,7 +670,7 @@ final class Site
         }
         $path = $this->routePath($translation, $locale, $translation->slug);
 
-        return $path === null ? null : url($path);
+        return $path === null ? null : url(Slugs::encodePath($path));
     }
 
     /** Whether a main-language translation stands in for its entry in a language it isn't live in. */
@@ -878,13 +879,24 @@ final class Site
         if ($exact !== null) {
             return $exact;
         }
+        $native = Slugs::decodePath($path);
+        if ($native !== $path && ($exact = Redirect::query()->where('from_path', $native)->first()) !== null) {
+            return $exact;
+        }
+
+        return $this->languageRedirect($path) ?? ($native === $path ? null : $this->languageRedirect($native))
+            ?? $this->wildcardRedirect($path) ?? ($native === $path ? null : $this->wildcardRedirect($native));
+    }
+
+    private function languageRedirect(string $path): ?Redirect
+    {
         [, $rest] = Locales::split($path);
         $candidates = array_values(array_unique(array_map(
             fn (string $locale): string => Redirect::normalizePath(Locales::prefix($locale).$rest),
             Locales::all(),
         )));
 
-        return Redirect::query()->where('every_language', true)->whereIn('from_path', $candidates)->orderBy('id')->first() ?? $this->wildcardRedirect($path);
+        return Redirect::query()->where('every_language', true)->whereIn('from_path', $candidates)->orderBy('id')->first();
     }
 
     /**

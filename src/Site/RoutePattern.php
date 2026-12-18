@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sunrice\Cms\Site;
 
+use Sunrice\Cms\Support\Slugs;
+
 /**
  * A collection's or taxonomy's route pattern ("/blog/{slug}"): checks it,
  * matches paths against it and builds URLs from it. A collection's may
@@ -19,9 +21,6 @@ final class RoutePattern
 
     /** The same, with {field} segments too (a field's handle), like /projects/{project}/{slug}. */
     private const WITH_PARAMETERS = '#^(/([a-z0-9\-_]+|\{[a-z][a-z0-9_]*\}))+$#';
-
-    /** A slug in a URL. */
-    private const SLUG = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
     /** What fills a parameter that links to nothing: "/projects/-/unit-1". */
     public const NONE = '-';
@@ -136,9 +135,9 @@ final class RoutePattern
     public function match(string $path): ?array
     {
         $regex = (string) preg_replace_callback('#\\\\\{([a-z][a-z0-9_]*)\\\\\}#', fn (array $m): string => $m[1] === 'slug'
-            ? '(?<slug>'.self::SLUG.')'
-            : '(?<p_'.$m[1].'>'.self::SLUG.'|'.preg_quote(self::NONE, '#').')', preg_quote($this->pattern, '#'));
-        if (preg_match('#^'.$regex.'$#', $path, $matches) !== 1) {
+            ? '(?<slug>'.Slugs::SEGMENT.')'
+            : '(?<p_'.$m[1].'>'.Slugs::SEGMENT.'|'.preg_quote(self::NONE, '#').')', preg_quote($this->pattern, '#'));
+        if (preg_match('#^'.$regex.'$#u', Slugs::decodePath($path), $matches) !== 1) {
             return null;
         }
         $parameters = [];

@@ -10,6 +10,7 @@ use Sunrice\Cms\Events\EntryTranslationCreated;
 use Sunrice\Cms\Models\Entry;
 use Sunrice\Cms\Models\EntryTranslation;
 use Sunrice\Cms\Support\Locales;
+use Sunrice\Cms\Support\Slugs;
 
 /**
  * Adds a language to an entry: a draft copied from the main translation,
@@ -42,9 +43,12 @@ final class CreateTranslation
 
         // The slug check and the write in one transaction: see EntryInput::write().
         $translation = EntryInput::write(function () use ($entry, $main, $locale): EntryTranslation {
-            $slug = $main->draft_slug;
+            $base = ! Slugs::nativeEnabled() && Slugs::hasCjk($main->draft_slug)
+                ? Slugs::fromTitle($main->draft_title, 'entry')
+                : $main->draft_slug;
+            $slug = $base;
             for ($i = 2; EntryInput::taken($slug, $main->collection_id, $locale, null); $i++) {
-                $slug = "{$main->draft_slug}-{$i}";
+                $slug = "{$base}-{$i}";
             }
 
             return $entry->translations()->create([

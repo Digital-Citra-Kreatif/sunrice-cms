@@ -7,6 +7,7 @@ namespace Sunrice\Cms\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Sunrice\Cms\Support\Locales;
+use Sunrice\Cms\Support\Slugs;
 
 /**
  * An old address that moved: the site sends visitors of from_path to
@@ -89,7 +90,9 @@ class Redirect extends Model
             }
         }
 
-        return null;
+        $native = Slugs::decodePath($path);
+
+        return $native === $path ? null : $this->captured($native);
     }
 
     public function isWildcard(): bool

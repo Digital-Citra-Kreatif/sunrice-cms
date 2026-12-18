@@ -16,6 +16,7 @@ use Sunrice\Cms\Models\Collection;
 use Sunrice\Cms\Models\EntryTranslation;
 use Sunrice\Cms\Site\RouteConflicts;
 use Sunrice\Cms\Support\Locales;
+use Sunrice\Cms\Support\Slugs;
 
 /**
  * Checks an entry's title, slug and fields and returns them as stored.
@@ -46,15 +47,19 @@ final class EntryInput
      */
     public static function validate(Schema $schema, mixed $title, mixed $slug, array $data, int $collectionId, string $locale, ?int $except, bool $main = true, ?string $kept = null, array $stored = [], ?Schema $storedSchema = null): array
     {
+        $native = Slugs::nativeEnabled() || (is_string($slug) && $slug === $kept && Slugs::hasCjk($slug));
+        if ($native && is_string($slug) && $slug !== $kept) {
+            $slug = Slugs::normalize($slug);
+        }
         // The slugs whose page would be at a listing or index page's address, matched first (RouteConflicts):
         // read only for a slug that changes or is made from the title.
         $fixed = is_string($slug) && $slug !== '' && $slug === $kept ? [] : self::fixedSlugs($collectionId, $locale);
-        $rules = ['title' => ['required', 'string', 'max:255'], 'slug' => ['nullable', 'string', 'max:200', 'regex:'.self::SLUG], 'data' => ['array']]
+        $rules = ['title' => ['required', 'string', 'max:255'], 'slug' => ['nullable', 'string', 'max:200', 'regex:'.($native ? Slugs::NATIVE : self::SLUG)], 'data' => ['array']]
             + Link::retaining(fn (): array => $main ? $schema->rules($data) : $schema->translationRules($data), $storedSchema ?? $schema, ...$stored);
         $validator = Validator::make(
             ['title' => $title, 'slug' => $slug, 'data' => $data],
             $rules,
-            ['slug.regex' => __('Use lowercase letters, digits and dashes (about-us).')],
+            ['slug.regex' => $native ? __('Use lowercase letters, digits, dashes or Chinese, Japanese and Korean characters.') : __('Use lowercase letters, digits and dashes (about-us).')],
             self::attributes($schema, array_keys($rules), data: $data),
         );
         $validator->after(function (ValidatorInstance $validator) use ($slug, $collectionId, $locale, $except, $fixed): void {
@@ -188,8 +193,7 @@ final class EntryInput
      */
     private static function uniqueSlug(string $title, int $collectionId, string $locale, ?int $except, array $fixed = []): string
     {
-        $base = Str::limit(Str::slug($title), 190, '') ?: 'entry';
-        $base = trim($base, '-') ?: 'entry';
+        $base = Slugs::fromTitle($title, 'entry');
         $slug = $base;
         for ($i = 2; isset($fixed[$slug]) || self::taken($slug, $collectionId, $locale, $except); $i++) {
             $slug = "{$base}-{$i}";
