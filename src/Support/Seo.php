@@ -195,6 +195,9 @@ final class Seo
         $page ??= self::shownPage(fn (Page $shown): bool => $shown->type === Page::LISTING && $shown->collection?->is($collection) === true && $shown->locale === $locale);
         $own = $collection->listings->firstWhere('locale', $locale)?->data[self::KEY] ?? null;
         $seo = is_array($own) ? $own : [];
+        if ($page > 1 && ! config('sunrice-cms.seo.canonical_override_all_pages')) {
+            unset($seo['canonical']);
+        }
 
         $url = $collection->listingUrl($locale);
 

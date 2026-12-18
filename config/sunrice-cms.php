@@ -153,6 +153,8 @@ return [
         // Ask search engines to stay away from the whole site, e.g. on a
         // staging copy (also in Settings → Site).
         'noindex' => env('SUNRICE_NOINDEX', false),
+        // Also use the listing's canonical override beyond its first page.
+        'canonical_override_all_pages' => false,
     ],
 
     'forms' => [
