@@ -44,10 +44,21 @@ export function EntriesPicker({ id, value, multiple, max, collections, invalid, 
     const [known, setKnown] = React.useState<Record<number, Item>>({});
     const [search, setSearch] = React.useState('');
     const [open, setOpen] = React.useState(false);
+    const [activeId, setActiveId] = React.useState<number | null>(null);
     const [results, setResults] = React.useState<Item[] | null>(null);
     const [unavailable, setUnavailable] = React.useState<string[]>([]);
     const [error, setError] = React.useState(false);
     const full = multiple && max !== null && ids.length >= max;
+    const listId = `${id}-options`;
+    const options = open ? (results ?? []).filter((item) => !ids.includes(item.id)) : [];
+    const active = options.findIndex((item) => item.id === activeId);
+    const focusNewChoice = React.useRef(false);
+    const focusChosen = React.useCallback((button: HTMLButtonElement | null) => {
+        if (button && focusNewChoice.current) {
+            focusNewChoice.current = false;
+            button.focus();
+        }
+    }, []);
 
     // Titles of the chosen entries we haven't seen yet.
     const unknown = ids.filter((entryId) => !known[entryId]).join(',');
@@ -61,22 +72,53 @@ export function EntriesPicker({ id, value, multiple, max, collections, invalid, 
 
     // While the search box has focus: the latest entries, or those matching what's typed.
     React.useEffect(() => {
-        if (!open) { setResults(null); return; }
+        setResults(null);
+        if (!open) return;
+        let current = true;
         const timer = window.setTimeout(() => {
             fetchItems({ search: search.trim(), collections })
-                .then((found) => { setResults(found.items); setUnavailable(found.unavailable); setError(false); })
-                .catch(() => setError(true));
+                .then((found) => {
+                    if (current) { setResults(found.items); setUnavailable(found.unavailable); setError(false); }
+                })
+                .catch(() => { if (current) setError(true); });
         }, search.trim() === '' ? 0 : 250);
-        return () => window.clearTimeout(timer);
+        return () => { current = false; window.clearTimeout(timer); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [search, open]);
 
     const pick = (item: Item) => {
+        if (!multiple || (max !== null && ids.length + 1 >= max)) {
+            focusNewChoice.current = true;
+            setOpen(false);
+        }
         setKnown((current) => ({ ...current, [item.id]: item }));
         onChange(multiple ? [...ids, item.id] : item.id);
+        setActiveId(null);
         setSearch('');
     };
     const set = (next: number[]) => onChange(multiple ? next : (next[0] ?? null));
+    const close = () => { setOpen(false); setActiveId(null); };
+    const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.nativeEvent.isComposing) return;
+        if (event.key === 'Escape' && open) {
+            event.preventDefault();
+            close();
+        } else if (event.key === 'Enter' && open) {
+            event.preventDefault();
+            const option = options[active];
+            if (option) pick(option);
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setOpen(true);
+            if (options.length === 0) return;
+
+            const next = event.key === 'ArrowDown' ? (active + 1) % options.length : (active <= 0 ? options.length - 1 : active - 1);
+            const option = options[next];
+            if (!option) return;
+            setActiveId(option.id);
+            document.getElementById(`${listId}-${option.id}`)?.scrollIntoView({ block: 'nearest' });
+        }
+    };
 
     return (
         <div className="cms:flex cms:flex-col cms:gap-2">
@@ -97,7 +139,7 @@ export function EntriesPicker({ id, value, multiple, max, collections, invalid, 
                                         </span>
                                     )}
                                 </div>
-                                <Button type="button" variant="ghost" size="icon" className="cms:size-7 cms:shrink-0" aria-label={t('Remove :title', { title: item?.title ?? entryId })}
+                                <Button ref={entryId === ids.at(-1) ? focusChosen : undefined} type="button" variant="ghost" size="icon" className="cms:size-7 cms:shrink-0" aria-label={t('Remove :title', { title: item?.title ?? entryId })}
                                     onClick={() => set(ids.filter((other) => other !== entryId))}><X /></Button>
                             </div>
                         );
@@ -105,33 +147,40 @@ export function EntriesPicker({ id, value, multiple, max, collections, invalid, 
                 </SortableList>
             )}
             {!full && (multiple || ids.length === 0) && (
-                <div className="cms:relative cms:max-w-md">
-                    <Search className="cms:absolute cms:top-1/2 cms:left-3 cms:size-4 cms:-translate-y-1/2 cms:text-muted-foreground" />
-                    <Input id={id} className="cms:pl-9" placeholder={t('Search entries by title')} aria-invalid={invalid} value={search} autoComplete="off"
-                        aria-expanded={results !== null} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
-                        onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Escape' && open) { e.preventDefault(); setOpen(false); } }}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setSearch(e.target.value); setOpen(true); }} />
-                    {results !== null && (
-                        <ul role="listbox" aria-label={t('Matching entries')} className="cms:absolute cms:z-10 cms:mt-1 cms:max-h-64 cms:w-full cms:overflow-auto cms:rounded-md cms:border cms:bg-card cms:p-1 cms:shadow-md">
-                            {results.filter((item) => !ids.includes(item.id)).length === 0 && (
-                                <li className="cms:p-2 cms:text-sm cms:text-muted-foreground">{search.trim() === '' ? t('No entries yet.') : t('No entries match.')}{emptyHint && <> {emptyHint}</>}</li>
+                <div className="cms:max-w-md">
+                    <div className="cms:relative">
+                        <Search aria-hidden className="cms:pointer-events-none cms:absolute cms:top-1/2 cms:start-3 cms:size-4 cms:-translate-y-1/2 cms:text-muted-foreground" />
+                        <Input id={id} className="cms:ps-9" placeholder={t('Search entries by title')} aria-invalid={invalid} value={search} autoComplete="off"
+                            role="combobox" aria-autocomplete="list" aria-expanded={options.length > 0}
+                            aria-controls={options.length > 0 ? listId : undefined}
+                            aria-activedescendant={active >= 0 ? `${listId}-${activeId}` : undefined}
+                            data-entry-picker-open={open || undefined}
+                            onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onBlur={close} onKeyDown={onKeyDown}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setSearch(e.target.value); setActiveId(null); setOpen(true); }} />
+                    </div>
+                    {open && results !== null && (
+                        <div className="cms:mt-1 cms:rounded-md cms:border cms:bg-card">
+                            {options.length === 0 && (
+                                <p className="cms:p-2 cms:text-sm cms:text-muted-foreground">{search.trim() === '' ? t('No entries yet.') : t('No entries match.')}{emptyHint && <> {emptyHint}</>}</p>
                             )}
                             {unavailable.length > 0 && (
-                                <li className="cms:p-2 cms:text-sm cms:text-muted-foreground">
+                                <p className="cms:p-2 cms:text-sm cms:text-muted-foreground">
                                     {t('Your role can\'t see entries of :collections: ask an editor to link them.', { collections: titles(unavailable) })}
-                                </li>
+                                </p>
                             )}
-                            {results.filter((item) => !ids.includes(item.id)).map((item) => (
-                                <li key={item.id} role="option" aria-selected={false}>
-                                    <button type="button" className="cms:flex cms:w-full cms:items-center cms:gap-2 cms:rounded cms:px-2 cms:py-1.5 cms:text-left cms:text-sm cms:hover:bg-accent"
-                                        // Keeps the focus in the search box, so the list stays open for the next pick.
-                                        onMouseDown={(e: React.MouseEvent) => e.preventDefault()} onClick={() => pick(item)}>
-                                        <span className="cms:flex-1 cms:truncate">{item.title}</span>
-                                        <span className="cms:text-xs cms:text-muted-foreground">{item.collection}</span>
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
+                            {options.length > 0 && (
+                                <ul id={listId} role="listbox" aria-label={t('Matching entries')} className="cms:max-h-48 cms:overflow-auto cms:p-1">
+                                    {options.map((item) => (
+                                        <li key={item.id} id={`${listId}-${item.id}`} role="option" aria-selected={activeId === item.id}
+                                            className={`cms:flex cms:cursor-pointer cms:items-center cms:gap-2 cms:rounded cms:px-2 cms:py-1.5 cms:text-sm cms:hover:bg-accent ${activeId === item.id ? 'cms:bg-accent cms:text-accent-foreground' : ''}`}
+                                            onMouseDown={(event) => event.preventDefault()} onClick={() => pick(item)}>
+                                            <span className="cms:flex-1 cms:truncate">{item.title}</span>
+                                            <span className="cms:text-xs cms:text-muted-foreground">{item.collection}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
                     )}
                 </div>
             )}

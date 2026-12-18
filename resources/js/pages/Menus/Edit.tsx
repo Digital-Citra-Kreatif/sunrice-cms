@@ -274,7 +274,10 @@ function AddDialog({ kind, editing = null, terms, termTaxonomies, listings, inde
 
     return (
         <Dialog open={kind !== null} onOpenChange={(open: boolean) => !open && onClose()}>
-            <DialogContent>
+            <DialogContent className="cms:max-h-[calc(100dvh-2rem)] cms:overflow-y-auto"
+                onEscapeKeyDown={(event: KeyboardEvent) => {
+                    if (event.target instanceof HTMLInputElement && event.target.hasAttribute('data-entry-picker-open')) event.preventDefault();
+                }}>
                 <DialogHeader>
                     <DialogTitle>{editing ? t('Change where it links') : kind ? titles()[kind] : ''}</DialogTitle>
                     <DialogDescription>{kind ? descriptions()[kind] : ''}</DialogDescription>
