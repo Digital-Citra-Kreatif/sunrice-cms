@@ -1265,3 +1265,21 @@ A visitor gets a session (a row in the `sessions` table with Laravel's `database
 Visitors who already have a session cookie keep their session across `GET` and `HEAD` requests without overwriting concurrent session writes (such as intended redirect URLs or flash data saved by another in-flight request): unchanged requests skip saving until a periodic lifetime touch is due, and requests with changes reload the latest session and merge only their own diff. Requests other than `GET` and `HEAD` (form and comment posts) get Laravel's normal session. A visitor who opens a page with a form gets their session then, so the form sends as before.
 
 This is `Sunrice\Cms\Site\StartSessionWhenNeeded`, Laravel's `StartSession` for the site's routes: they run in the `sunrice-cms.site` middleware group, made on the first request from `sunrice-cms.site.middleware` (`['web']`) with it in place of `StartSession`. The panel and your own routes keep Laravel's. To give every visitor a session as before (say, a template reads `session()->getId()` or JavaScript reads the `XSRF-TOKEN` cookie on pages without a form), set `sunrice-cms.site.lazy_sessions` to `false` (`SUNRICE_LAZY_SESSIONS=false`).
+
+## Audience-aware rich text
+
+A site plugin can bind a request-scoped `Sunrice\Cms\Site\ContentAudience` and share
+`sunriceAudienceRoles` as a list of role names on authenticated editor pages. The CMS then
+offers **Audience** for selected blocks and **Paywall divider** for the remaining rich text
+in a field. Content Restriction supplies the account rules and the guest prompt.
+
+Use `$values`, `$translation->values()` or `toData()` for visitors. The CMS checks the policy
+during hydration, before resolving media or links. `fields()` controls the entry data that
+reaches hydration and mapped SEO fields. `search()` lets a policy omit even teaser matches.
+The public text index and field-derived metadata omit audience blocks and text after the
+divider. With no policy, marked blocks and the suffix stay hidden. Trusted editor previews
+show all sections.
+
+Keep raw models, `completeData()`, the editor payload and draft data out of public responses.
+Set explicit SEO fields only to text intended for everyone. Serve confidential downloads
+through an authorized endpoint. A public file URL remains public even when its link is hidden.

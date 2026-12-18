@@ -10,6 +10,7 @@ use Sunrice\Cms\Fields\FieldType;
 use Sunrice\Cms\Fields\HydrationContext;
 use Sunrice\Cms\Fields\Reference;
 use Sunrice\Cms\Fields\Schema;
+use Sunrice\Cms\Support\ConditionalText;
 use Sunrice\Cms\Support\HtmlSanitizer;
 use Sunrice\Cms\Support\RichTextImages;
 use Sunrice\Cms\Support\RichTextLinks;
@@ -53,7 +54,7 @@ final class RichText extends FieldType
 
     public function hydrate(mixed $value, Field $field, HydrationContext $context): mixed
     {
-        return is_string($value) ? RichTextLinks::render(RichTextImages::render($value, $context), $context) : $value;
+        return is_string($value) ? RichTextLinks::render(RichTextImages::render(ConditionalText::render($value, preview: $context->preview), $context), $context) : $value;
     }
 
     public function references(mixed $value, Field $field): array

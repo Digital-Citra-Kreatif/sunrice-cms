@@ -329,7 +329,12 @@ final class Search
      */
     private function base(?array $collections, string $locale): Builder
     {
-        return app(EntryVisibility::class)->apply(EntryTranslation::query()->live()->shownIn($locale))
+        $query = app(EntryVisibility::class)->apply(EntryTranslation::query()->live()->shownIn($locale));
+        if (app()->bound(ContentAudience::class)) {
+            app(ContentAudience::class)->search($query);
+        }
+
+        return $query
             ->whereIn('collection_id', Collection::query()->whereNotNull('route')
                 ->when($collections !== null, fn (Builder $q) => $q->whereIn('handle', $collections ?? []))->select('id'));
     }

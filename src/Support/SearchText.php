@@ -56,6 +56,7 @@ final class SearchText
             if (is_array($value)) {
                 self::collect($value, $words);
             } elseif (is_string($value) && $value !== '' && ! preg_match('#^(https?://|/|mailto:|tel:)\S*$#i', $value)) {
+                $value = ConditionalText::render($value, index: true);
                 $words[] = html_entity_decode(strip_tags(str_replace(['<br', '</p>', '</li>', '</h'], [' <br', ' </p>', ' </li>', ' </h'], $value)), ENT_QUOTES | ENT_HTML5);
             }
         }

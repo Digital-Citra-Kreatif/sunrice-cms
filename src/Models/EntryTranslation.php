@@ -16,6 +16,7 @@ use Sunrice\Cms\Fields\HydrationContext;
 use Sunrice\Cms\Fields\Schema;
 use Sunrice\Cms\Models\Collection as ContentCollection;
 use Sunrice\Cms\Site\Site;
+use Sunrice\Cms\Support\ConditionalText;
 use Sunrice\Cms\Support\ContentData;
 use Sunrice\Cms\Support\Locales;
 use Sunrice\Cms\Support\SearchText;
@@ -283,7 +284,12 @@ class EntryTranslation extends Model
         // What its fields point at, loaded one query per kind (with the other entries sharing the context).
         $context->prepare($this);
 
-        return $this->entry->schema()->hydrate($this->completeData($context->preview), $context);
+        $data = $this->completeData($context->preview);
+        if (! $context->preview) {
+            $data = ConditionalText::fields($this, $data);
+        }
+
+        return $this->entry->schema()->hydrate($data, $context);
     }
 
     /**

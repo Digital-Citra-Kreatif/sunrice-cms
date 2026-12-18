@@ -197,7 +197,7 @@ function Control({ field, value, onChange, errors, id, content, fill = false, de
                 value={typeof value === 'string' ? value : ''} placeholder={stringConfig(field, 'placeholder')} onChange={(code: string) => onChange(code)} />;
         case 'rich_text':
             // The panel's editor; its code loads when the first one shows.
-            return <RichTextEditor key={String(richTextReadOnly)} disabled={richTextReadOnly} direction={direction} id={id} labelledBy={`${id}-label`} invalid={invalid} imageStyles={field.imageStyles} value={typeof value === 'string' ? value : ''} onChange={onChange} />;
+            return <RichTextEditor key={String(richTextReadOnly)} disabled={richTextReadOnly} direction={direction} id={id} labelledBy={`${id}-label`} invalid={invalid} imageStyles={field.imageStyles} value={typeof value === 'string' ? value : ''} onChange={onChange} audienceControls />;
         case 'number': {
             const echo = groupedNumber(value);
             return (

@@ -1,10 +1,10 @@
-import { j as n, t as x, m as be } from "./admin-jJY6ObLo.js";
+import { j as n, t as x, m as be } from "./admin-Bp_kbaj0.js";
 import { c as M, _, u as m } from "./ui-BzV6lfEf.js";
-import { E as se } from "./EntriesPicker-CbmG6Q8X.js";
-import { F as R } from "./FieldError-DtFA4N3f.js";
-import { c as A, T as je, o as ve, d as V, e as ke, g as we, i as te, n as Ne, f as _e, l as E, h as K, j as $e, L as Se, s as Ae, b as Ce, k as Te, m as Ie, p as Oe } from "./TermsPicker-DtRmSGGC.js";
+import { E as se } from "./EntriesPicker-rHboyd2M.js";
+import { F as R } from "./FieldError-CrwTQEvy.js";
+import { c as A, T as je, o as ve, d as V, e as ke, g as we, i as te, n as Ne, f as _e, l as E, h as K, j as $e, L as Se, s as Ae, b as Ce, k as Te, m as Ie, p as Oe } from "./TermsPicker-B8xlDfxT.js";
 import { P as ne } from "./plus-Cn7AaagX.js";
-import { T as re } from "./Confirm-DyTVE4NZ.js";
+import { T as re } from "./Confirm-CX12bAXw.js";
 import { C as Re } from "./chevron-right-1BqdTUoX.js";
 const ae = {
   name: "chevron-down",
@@ -429,7 +429,7 @@ function ds({ field: e, value: s, onChange: t, errors: a, id: r, content: l, fil
         }
       );
     case "rich_text":
-      return /* @__PURE__ */ n.jsx(m.RichTextEditor, { disabled: j, direction: y, id: r, labelledBy: `${r}-label`, invalid: o, imageStyles: e.imageStyles, value: typeof s == "string" ? s : "", onChange: t }, String(j));
+      return /* @__PURE__ */ n.jsx(m.RichTextEditor, { disabled: j, direction: y, id: r, labelledBy: `${r}-label`, invalid: o, imageStyles: e.imageStyles, value: typeof s == "string" ? s : "", onChange: t, audienceControls: !0 }, String(j));
     case "number": {
       const u = we(s);
       return /* @__PURE__ */ n.jsxs("div", { className: "cms:flex cms:flex-wrap cms:items-center cms:gap-3", children: [

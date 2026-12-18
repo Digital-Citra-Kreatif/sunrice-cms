@@ -20,6 +20,7 @@ use Sunrice\Cms\Models\EntryTranslation;
 use Sunrice\Cms\Models\Taxonomy;
 use Sunrice\Cms\Models\Term;
 use Sunrice\Cms\Models\TermTranslation;
+use Sunrice\Cms\Site\ContentAudience;
 use Sunrice\Cms\Site\EntryVisibility;
 use Sunrice\Cms\Site\Site;
 use Sunrice\Cms\Support\Ids;
@@ -453,6 +454,9 @@ final class EntryQuery
         if (! $this->preview) {
             // Not what plugins hide from this visitor (Cms::hideEntriesUsing()); previews show everything.
             app(EntryVisibility::class)->apply($query);
+            if ($this->searchOrder !== null && app()->bound(ContentAudience::class)) {
+                app(ContentAudience::class)->search($query);
+            }
         }
         if ($this->collections !== []) {
             // Their ids, not a subquery: MySQL joins a subquery's collections with the rows and sorts them whole.

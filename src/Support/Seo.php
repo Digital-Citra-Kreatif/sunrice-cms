@@ -90,7 +90,7 @@ final class Seo
     {
         $data = ($preview ? $translation->draft_data : $translation->data) ?? [];
         $collection = $translation->entry->collection;
-        $seo = self::withFields(is_array($data[self::KEY] ?? null) ? $data[self::KEY] : [], $collection, fn (): array => $translation->completeData($preview));
+        $seo = self::withFields(is_array($data[self::KEY] ?? null) ? $data[self::KEY] : [], $collection, fn (): array => $preview ? $translation->completeData(true) : ConditionalText::fields($translation, $translation->completeData()));
         $title = is_string($seo['title'] ?? null) ? $seo['title'] : (string) ($preview ? $translation->draft_title : $translation->title);
         $home = app(Site::class)->isHomepage($translation);
         $article = ! $home && $collection->dated;
@@ -447,7 +447,7 @@ final class Seo
     /** Text without tags or runs of spaces; null when nothing is left. */
     private static function plain(?string $text): ?string
     {
-        return self::text($text === null ? null : html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5));
+        return self::text($text === null ? null : html_entity_decode(strip_tags(ConditionalText::render($text, index: true)), ENT_QUOTES | ENT_HTML5));
     }
 
     /**
