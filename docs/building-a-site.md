@@ -415,7 +415,7 @@ A small studio's landing page, as an agent might first write it:
 }
 ```
 
-In a structure file an entry, term or media file is named by its key (`{"entry": "pages/contact"}`, `{"media": "hero.jpg"}`), never by id, and an entry's SEO card is its data's `seo` ([exporting and importing](structure.md#exporting-and-importing-structure)). The hero image is uploaded to the media library and chosen in the editor (or `upload_media`, then `cms_save_entry` with the media id).
+In a structure file an entry, term or media file is named by its key (`{"entry": "pages/contact"}`, `{"media": "media://public/media/2026/10/x7…-hero.jpg"}`), never by id, and an entry's SEO card is its data's `seo` ([exporting and importing](structure.md#exporting-and-importing-structure)). The hero image is uploaded to the media library and chosen in the editor (or `upload_media`, then `cms_save_entry` with the media id).
 
 **The layout**, `resources/views/cms/layout.blade.php`: the menu, the global set and the site's name replace what was typed; `<x-sunrice-cms::seo />` replaces the title and description; the inline `onclick` is gone.
 
