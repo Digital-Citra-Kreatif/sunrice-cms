@@ -47,7 +47,10 @@ export function EntriesPicker({ id, value, multiple, max, collections, invalid, 
     const [activeId, setActiveId] = React.useState<number | null>(null);
     const [results, setResults] = React.useState<Item[] | null>(null);
     const [unavailable, setUnavailable] = React.useState<string[]>([]);
-    const [error, setError] = React.useState(false);
+    const [labelError, setLabelError] = React.useState(false);
+    const [searchError, setSearchError] = React.useState(false);
+    const [attempt, setAttempt] = React.useState(0);
+    const searchInput = React.useRef<HTMLInputElement>(null);
     const full = multiple && max !== null && ids.length >= max;
     const listId = `${id}-options`;
     const options = open ? (results ?? []).filter((item) => !ids.includes(item.id)) : [];
@@ -65,8 +68,11 @@ export function EntriesPicker({ id, value, multiple, max, collections, invalid, 
     React.useEffect(() => {
         if (unknown === '') return;
         fetchItems({ ids: unknown.split(',').map(Number), collections })
-            .then(({ items }) => setKnown((current) => ({ ...current, ...Object.fromEntries(items.map((item) => [item.id, item])) })))
-            .catch(() => setError(true));
+            .then(({ items }) => {
+                setKnown((current) => ({ ...current, ...Object.fromEntries(items.map((item) => [item.id, item])) }));
+                setLabelError(false);
+            })
+            .catch(() => setLabelError(true));
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [unknown]);
 
@@ -74,17 +80,18 @@ export function EntriesPicker({ id, value, multiple, max, collections, invalid, 
     React.useEffect(() => {
         setResults(null);
         if (!open) return;
+        setSearchError(false);
         let current = true;
         const timer = window.setTimeout(() => {
             fetchItems({ search: search.trim(), collections })
                 .then((found) => {
-                    if (current) { setResults(found.items); setUnavailable(found.unavailable); setError(false); }
+                    if (current) { setResults(found.items); setUnavailable(found.unavailable); }
                 })
-                .catch(() => { if (current) setError(true); });
+                .catch(() => { if (current) setSearchError(true); });
         }, search.trim() === '' ? 0 : 250);
         return () => { current = false; window.clearTimeout(timer); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search, open]);
+    }, [search, open, attempt]);
 
     const pick = (item: Item) => {
         if (!multiple || (max !== null && ids.length + 1 >= max)) {
@@ -150,7 +157,7 @@ export function EntriesPicker({ id, value, multiple, max, collections, invalid, 
                 <div className="cms:max-w-md">
                     <div className="cms:relative">
                         <Search aria-hidden className="cms:pointer-events-none cms:absolute cms:top-1/2 cms:start-3 cms:size-4 cms:-translate-y-1/2 cms:text-muted-foreground" />
-                        <Input id={id} className="cms:ps-9" placeholder={t('Search entries by title')} aria-invalid={invalid} value={search} autoComplete="off"
+                        <Input ref={searchInput} id={id} className="cms:ps-9" placeholder={t('Search entries by title')} aria-invalid={invalid} value={search} autoComplete="off"
                             role="combobox" aria-autocomplete="list" aria-expanded={options.length > 0}
                             aria-controls={options.length > 0 ? listId : undefined}
                             aria-activedescendant={active >= 0 ? `${listId}-${activeId}` : undefined}
@@ -158,6 +165,9 @@ export function EntriesPicker({ id, value, multiple, max, collections, invalid, 
                             onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onBlur={close} onKeyDown={onKeyDown}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setSearch(e.target.value); setActiveId(null); setOpen(true); }} />
                     </div>
+                    <p role="status" className="cms:text-sm cms:text-muted-foreground">
+                        {open && results === null && !searchError && t('Loading entries…')}
+                    </p>
                     {open && results !== null && (
                         <div className="cms:mt-1 cms:rounded-md cms:border cms:bg-card">
                             {options.length === 0 && (
@@ -182,9 +192,18 @@ export function EntriesPicker({ id, value, multiple, max, collections, invalid, 
                             )}
                         </div>
                     )}
+                    {searchError && (
+                        <div className="cms:mt-1 cms:flex cms:flex-wrap cms:items-center cms:gap-2 cms:text-sm">
+                            <p role="alert" className="cms:text-destructive">{t('Entries could not be loaded.')}</p>
+                            <Button type="button" variant="outline" size="sm" onClick={() => {
+                                searchInput.current?.focus();
+                                setAttempt((current) => current + 1);
+                            }}>{t('Try again')}</Button>
+                        </div>
+                    )}
                 </div>
             )}
-            {error && <p className="cms:text-sm cms:text-destructive">{t('Entries could not be loaded. Try again.')}</p>}
+            {labelError && unknown !== '' && <p className="cms:text-sm cms:text-destructive">{t('Some selected entry titles could not be loaded.')}</p>}
         </div>
     );
 }
