@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { IndentDecrease, IndentIncrease, Link2, List, LoaderCircle, Pencil, Plus, Settings2, Tag, Tags, Trash2 } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
@@ -39,8 +39,8 @@ type Kind = MenuKind;
 type TermTaxonomy = { id: number; handle: string; title: string; pages: { collection: number | null; title: string }[] };
 
 export default function MenuEditPage(props: Props) {
-    // A fresh editor after each save, and after "Load theirs".
-    return <MenuEdit key={props.version} {...props} />;
+    // A conflict returns a newer version. Keep the local tree mounted on errors.
+    return <MenuEdit key={props.menu.handle} {...props} />;
 }
 
 function MenuEdit({ menu, items: initial, version, locales, limits, terms, termTaxonomies = [], listings, indexes = [], can, settings }: Props) {
@@ -53,18 +53,18 @@ function MenuEdit({ menu, items: initial, version, locales, limits, terms, termT
     const edited = editing === null ? null : (items[editing] ?? null);
     // The tree is recursive; Inertia's form types stop recursing only at `any`.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const form = useForm<{ items: any[]; version: number | null }>({ items: initial, version });
+    const form = useForm<{ items: any[]; version: number }>({ items: initial, version });
     const errors = form.errors as Record<string, string | undefined>;
     const [dirty, setDirty] = React.useState(false);
     const main = locales[0] ?? 'en';
     const change = (next: FlatItem[]) => { setItems(next); setDirty(true); };
     const update = (index: number, patch: Partial<FlatItem>) => change(items.map((item, i) => (i === index ? { ...item, ...patch } : item)));
 
-    /** Saves the links; without the version ("Save mine anyway") over whatever is there. */
+    // Normal retries keep the opened version. Confirming targets only the version we just saw.
     const send = (checked: boolean) => {
         if (form.processing) return;
-        form.transform(() => ({ items: toTree(items).map(strip), version: checked ? version : null }));
-        form.put(url, { preserveScroll: true, onSuccess: () => setDirty(false) });
+        form.transform(() => ({ items: toTree(items).map(strip), version: checked ? form.data.version : version }));
+        form.put(url, { preserveState: 'errors', preserveScroll: true, onSuccess: () => setDirty(false) });
     };
     const persist = () => send(true);
     const save = (e: React.FormEvent) => {
@@ -151,7 +151,7 @@ function MenuEdit({ menu, items: initial, version, locales, limits, terms, termT
             >
                 <UnsavedNote dirty={dirty} />
             </PageHeader>
-            <VersionConflict message={errors.version} processing={form.processing} onSaveMine={() => send(false)} />
+            <VersionConflict message={errors.version} processing={form.processing} onLoadTheirs={() => router.get(url, {}, { preserveScroll: true })} onSaveMine={() => send(false)} />
             <FieldError message={errors.items} />
             {Object.keys(errors).some((key) => key.startsWith('items.')) && (
                 <p role="alert" className="cms:text-sm cms:text-destructive">{t('Some links need fixing: :error', { error: Object.values(errors).filter(Boolean)[0] })}</p>

@@ -5,9 +5,9 @@ import { useConfirm } from '@/components/Confirm.tsx';
 
 /**
  * The notice after "someone else saved": load their version, or save
- * mine over it (the form is sent again without a version to check).
+ * mine over it using the editor’s conflict policy.
  */
-export function VersionConflict({ message, processing, onSaveMine }: { message: string | undefined; processing: boolean; onSaveMine: () => void }) {
+export function VersionConflict({ message, processing, onSaveMine, onLoadTheirs }: { message: string | undefined; processing: boolean; onSaveMine: () => void; onLoadTheirs?: () => void }) {
     const [confirm, confirmDialog] = useConfirm();
     if (!message) return null;
 
@@ -18,7 +18,7 @@ export function VersionConflict({ message, processing, onSaveMine }: { message: 
             {confirmDialog}
             <span>{message}</span>
             <span className="cms:flex cms:gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => router.reload()}>{t('Load theirs')}</Button>
+                <Button type="button" variant="outline" size="sm" onClick={onLoadTheirs ?? (() => router.reload())}>{t('Load theirs')}</Button>
                 <Button type="button" variant="destructive" size="sm" disabled={processing}
                     onClick={() => confirm(t('Save your version over theirs? Their changes are replaced.'), onSaveMine, saveAnyway)}>
                     {saveAnyway}

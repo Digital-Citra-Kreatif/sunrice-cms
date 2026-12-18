@@ -1,18 +1,18 @@
-import { j as e, a as U, t as s, r as G, l as P } from "./admin-BtyOCf_G.js";
-import { c as R, u as n, _ } from "./ui-BzV6lfEf.js";
-import { E as ie } from "./EntriesPicker-BoEJAmE5.js";
-import { F as re } from "./FieldError-BhDvnd8F.js";
-import { q as ce, T as oe, r as me, t as ue } from "./TermsPicker-DhITb15i.js";
-import { V as de } from "./VersionConflict-NqRdh2Qc.js";
+import { j as e, a as U, t as s, r as R, l as P } from "./admin-jJY6ObLo.js";
+import { c as W, u as n, _ } from "./ui-BzV6lfEf.js";
+import { E as re } from "./EntriesPicker-CbmG6Q8X.js";
+import { F as ie } from "./FieldError-DtFA4N3f.js";
+import { q as ce, T as oe, r as me, t as ue } from "./TermsPicker-DtRmSGGC.js";
+import { V as de } from "./VersionConflict-DVqpMgc3.js";
 import { c as K, r as he } from "./tree-BdgFD7PS.js";
-import { U as ge } from "./UnsavedNote-C3bbs2VC.js";
+import { U as ge } from "./UnsavedNote-j2hknnru.js";
 import { P as pe } from "./plus-Cn7AaagX.js";
 import { L as xe, T as fe } from "./tags-RK9FkZvx.js";
 import { L as ye } from "./link-2-HefnCw8K.js";
 import { L as je } from "./loader-circle-CjVcQmAV.js";
 import { S as be } from "./settings-2-B2-hLaF4.js";
 import { P as ve } from "./pencil-BROVvpkc.js";
-import { T as Se } from "./Confirm-piH7Q17t.js";
+import { T as Se } from "./Confirm-DyTVE4NZ.js";
 const J = {
   name: "list-indent-decrease",
   size: 24,
@@ -25,7 +25,7 @@ const J = {
   aliases: ["outdent", "indent-decrease"]
 };
 J.node;
-const _e = R(J);
+const _e = W(J);
 const X = {
   name: "list-indent-increase",
   size: 24,
@@ -38,7 +38,7 @@ const X = {
   aliases: ["indent", "indent-increase"]
 };
 X.node;
-const ke = R(X);
+const ke = W(X);
 const Y = {
   name: "tag",
   size: 24,
@@ -54,40 +54,40 @@ const Y = {
   ]
 };
 Y.node;
-const Ne = R(Y);
+const Ne = W(Y);
 let Z = 0;
 function ee(t, a = 0) {
-  return t.flatMap(({ children: i, ...r }) => [{ ...r, key: `m${++Z}`, depth: a }, ...ee(i ?? [], a + 1)]);
+  return t.flatMap(({ children: r, ...i }) => [{ ...i, key: `m${++Z}`, depth: a }, ...ee(r ?? [], a + 1)]);
 }
 function Ce(t) {
-  const a = [], i = [{ depth: -1, children: a }];
-  for (const { key: r, depth: u, ...p } of t) {
-    for (; i.length > 1 && i[i.length - 1].depth >= u; ) i.pop();
+  const a = [], r = [{ depth: -1, children: a }];
+  for (const { key: i, depth: u, ...p } of t) {
+    for (; r.length > 1 && r[r.length - 1].depth >= u; ) r.pop();
     const b = { ...p, children: [] };
-    i[i.length - 1].children.push(b), i.push({ depth: u, children: b.children });
+    r[r.length - 1].children.push(b), r.push({ depth: u, children: b.children });
   }
   return a;
 }
 function O(t, a) {
-  const i = t[a]?.depth ?? 0;
-  let r = a + 1;
-  for (; r < t.length && t[r].depth > i; ) r++;
-  return r;
+  const r = t[a]?.depth ?? 0;
+  let i = a + 1;
+  for (; i < t.length && t[i].depth > r; ) i++;
+  return i;
 }
-function te(t, a, i) {
-  const r = O(t, a);
-  return t.map((u, p) => p >= a && p < r ? { ...u, depth: u.depth + i } : u);
+function te(t, a, r) {
+  const i = O(t, a);
+  return t.map((u, p) => p >= a && p < i ? { ...u, depth: u.depth + r } : u);
 }
-function we(t, a, i) {
-  const r = t[a], u = t[a - 1];
-  return !r || !u || r.depth > u.depth || Math.max(...t.slice(a, O(t, a)).map((b) => b.depth)) + 1 > i - 1 ? t : te(t, a, 1);
+function we(t, a, r) {
+  const i = t[a], u = t[a - 1];
+  return !i || !u || i.depth > u.depth || Math.max(...t.slice(a, O(t, a)).map((b) => b.depth)) + 1 > r - 1 ? t : te(t, a, 1);
 }
 function Le(t, a) {
-  const i = t[a];
-  if (!i || i.depth === 0) return t;
-  let r = a - 1;
-  for (; r > 0 && t[r].depth >= i.depth; ) r--;
-  const u = O(t, a), p = O(t, r), b = te(t, a, -1).slice(a, u);
+  const r = t[a];
+  if (!r || r.depth === 0) return t;
+  let i = a - 1;
+  for (; i > 0 && t[i].depth >= r.depth; ) i--;
+  const u = O(t, a), p = O(t, i), b = te(t, a, -1).slice(a, u);
   return [...t.slice(0, a), ...t.slice(u, p), ...b, ...t.slice(p)];
 }
 function Ie(t, a) {
@@ -102,19 +102,19 @@ function Te(t) {
 function le(t) {
   return t.url !== null ? "url" : t.term_id !== null ? "term" : (t.taxonomy_id ?? null) !== null ? "index" : t.entry_id === null && t.collection_id !== null ? "listing" : "entry";
 }
-function Fe(t, a, i) {
-  return t.map((r, u) => u === a ? { ...r, entry_id: null, term_id: null, taxonomy_id: null, collection_id: null, url: null, query: null, target: null, ...i } : r);
+function Fe(t, a, r) {
+  return t.map((i, u) => u === a ? { ...i, entry_id: null, term_id: null, taxonomy_id: null, collection_id: null, url: null, query: null, target: null, ...r } : i);
 }
 function Ye(t) {
-  return /* @__PURE__ */ e.jsx(Be, { ...t }, t.version);
+  return /* @__PURE__ */ e.jsx(Be, { ...t }, t.menu.handle);
 }
-function Be({ menu: t, items: a, version: i, locales: r, limits: u, terms: p, termTaxonomies: b = [], listings: I, indexes: Q = [], can: x, settings: $ }) {
+function Be({ menu: t, items: a, version: r, locales: i, limits: u, terms: p, termTaxonomies: b = [], listings: I, indexes: Q = [], can: x, settings: $ }) {
   const h = U(`cms/menus/${t.handle}/links`);
   n.useBreadcrumbs([{ label: s("Menus"), href: U("cms/menus") }, { label: t.title }]);
-  const [o, T] = _.useState(() => ee(a)), [D, f] = _.useState(null), [B, E] = _.useState(null), M = B === null ? null : o[B] ?? null, N = G.useForm({ items: a, version: i }), F = N.errors, [z, A] = _.useState(!1), v = r[0] ?? "en", C = (d) => {
+  const [o, T] = _.useState(() => ee(a)), [D, f] = _.useState(null), [B, E] = _.useState(null), M = B === null ? null : o[B] ?? null, k = R.useForm({ items: a, version: r }), F = k.errors, [z, A] = _.useState(!1), v = i[0] ?? "en", C = (d) => {
     T(d), A(!0);
-  }, y = (d, m) => C(o.map((k, S) => S === d ? { ...k, ...m } : k)), L = (d) => {
-    N.processing || (N.transform(() => ({ items: Ce(o).map(se), version: d ? i : null })), N.put(h, { preserveScroll: !0, onSuccess: () => A(!1) }));
+  }, y = (d, m) => C(o.map((N, S) => S === d ? { ...N, ...m } : N)), L = (d) => {
+    k.processing || (k.transform(() => ({ items: Ce(o).map(se), version: d ? k.data.version : r })), k.put(h, { preserveState: "errors", preserveScroll: !0, onSuccess: () => A(!1) }));
   }, q = () => L(!0), w = (d) => {
     d.preventDefault(), q();
   };
@@ -128,11 +128,11 @@ function Be({ menu: t, items: a, version: i, locales: r, limits: u, terms: p, te
       disabled: !x.update,
       onReorder: (m) => C(he(o, d, m)),
       className: d < 0 ? "cms:gap-1" : "cms:mt-1 cms:gap-1 cms:ps-6",
-      children: (m, { handle: k, isOverlay: S }) => {
+      children: (m, { handle: N, isOverlay: S }) => {
         const c = o[m];
         return /* @__PURE__ */ e.jsxs("div", { className: `cms:rounded-lg cms:border cms:bg-card ${S ? "" : "cms:border-border/70"}`, children: [
           /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:items-start cms:gap-2 cms:p-2", children: [
-            x.update && /* @__PURE__ */ e.jsx("div", { className: "cms:flex cms:h-10 cms:shrink-0 cms:items-center", children: /* @__PURE__ */ e.jsx(n.SortableHandle, { ...k, label: s("Move :title", { title: c.labels[v] || c.target?.title || c.url || s("link") }) }) }),
+            x.update && /* @__PURE__ */ e.jsx("div", { className: "cms:flex cms:h-10 cms:shrink-0 cms:items-center", children: /* @__PURE__ */ e.jsx(n.SortableHandle, { ...N, label: s("Move :title", { title: c.labels[v] || c.target?.title || c.url || s("link") }) }) }),
             /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:min-w-0 cms:flex-1 cms:flex-col cms:gap-2", children: [
               /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-wrap cms:items-center cms:gap-2", children: [
                 /* @__PURE__ */ e.jsx(
@@ -174,7 +174,7 @@ function Be({ menu: t, items: a, version: i, locales: r, limits: u, terms: p, te
                   onChange: (g) => y(m, { query: g.target.value })
                 }
               ),
-              r.length > 1 && /* @__PURE__ */ e.jsx("div", { className: "cms:flex cms:flex-wrap cms:gap-2", children: r.slice(1).map((g) => /* @__PURE__ */ e.jsx(
+              i.length > 1 && /* @__PURE__ */ e.jsx("div", { className: "cms:flex cms:flex-wrap cms:gap-2", children: i.slice(1).map((g) => /* @__PURE__ */ e.jsx(
                 n.Input,
                 {
                   "aria-label": s("Label (:language)", { language: P(g) }),
@@ -194,7 +194,7 @@ function Be({ menu: t, items: a, version: i, locales: r, limits: u, terms: p, te
     }
   );
   return /* @__PURE__ */ e.jsxs("form", { onSubmit: w, className: "cms:flex cms:max-w-5xl cms:flex-col cms:gap-6", children: [
-    /* @__PURE__ */ e.jsx(G.Head, { title: t.title }),
+    /* @__PURE__ */ e.jsx(R.Head, { title: t.title }),
     /* @__PURE__ */ e.jsx(
       n.PageHeader,
       {
@@ -227,8 +227,8 @@ function Be({ menu: t, items: a, version: i, locales: r, limits: u, terms: p, te
             " ",
             s("Link")
           ] }),
-          /* @__PURE__ */ e.jsxs(n.Button, { type: "submit", disabled: N.processing, children: [
-            N.processing && /* @__PURE__ */ e.jsx(je, { className: "cms:animate-spin" }),
+          /* @__PURE__ */ e.jsxs(n.Button, { type: "submit", disabled: k.processing, children: [
+            k.processing && /* @__PURE__ */ e.jsx(je, { className: "cms:animate-spin" }),
             " ",
             s("Save")
           ] })
@@ -236,8 +236,8 @@ function Be({ menu: t, items: a, version: i, locales: r, limits: u, terms: p, te
         children: /* @__PURE__ */ e.jsx(ge, { dirty: z })
       }
     ),
-    /* @__PURE__ */ e.jsx(de, { message: F.version, processing: N.processing, onSaveMine: () => L(!1) }),
-    /* @__PURE__ */ e.jsx(re, { message: F.items }),
+    /* @__PURE__ */ e.jsx(de, { message: F.version, processing: k.processing, onLoadTheirs: () => R.router.get(h, {}, { preserveScroll: !0 }), onSaveMine: () => L(!1) }),
+    /* @__PURE__ */ e.jsx(ie, { message: F.items }),
     Object.keys(F).some((d) => d.startsWith("items.")) && /* @__PURE__ */ e.jsx("p", { role: "alert", className: "cms:text-sm cms:text-destructive", children: s("Some links need fixing: :error", { error: Object.values(F).filter(Boolean)[0] }) }),
     /* @__PURE__ */ e.jsx(n.Card, { className: "cms:p-2", children: o.length === 0 ? /* @__PURE__ */ e.jsx("p", { className: "cms:p-4 cms:text-center cms:text-muted-foreground", children: s("No links yet. Add an entry or a link.") }) : H(-1) }),
     /* @__PURE__ */ e.jsx(
@@ -255,8 +255,8 @@ function Be({ menu: t, items: a, version: i, locales: r, limits: u, terms: p, te
         main: v,
         onAdd: (d) => {
           if (B !== null && !D) {
-            const { entry_id: m, term_id: k, taxonomy_id: S, collection_id: c, url: g, query: l, target: j } = d;
-            C(Fe(o, B, { entry_id: m, term_id: k, taxonomy_id: S, collection_id: c, url: g, query: l, target: j }));
+            const { entry_id: m, term_id: N, taxonomy_id: S, collection_id: c, url: g, query: l, target: j } = d;
+            C(Fe(o, B, { entry_id: m, term_id: N, taxonomy_id: S, collection_id: c, url: g, query: l, target: j }));
           } else
             C([...o, d]);
           f(null), E(null);
@@ -265,8 +265,8 @@ function Be({ menu: t, items: a, version: i, locales: r, limits: u, terms: p, te
     )
   ] });
 }
-function se({ target: t, children: a, ...i }) {
-  return { ...i, children: a.map(se) };
+function se({ target: t, children: a, ...r }) {
+  return { ...r, children: a.map(se) };
 }
 const De = () => s("A menu links to entries that already exist: create the page first (Content → Entries), then add it here, or add a web address instead."), Ee = () => ({ entry: s("Link to an entry"), term: s("Link to a term's page"), listing: s("Link to a listing page"), index: s("Link to a taxonomy's index page"), url: s("Link to an address") }), Me = () => ({
   entry: s("It follows the entry: its title (unless you give a label) and its address in each language. It shows only while the entry is on the site."),
@@ -275,20 +275,20 @@ const De = () => s("A menu links to entries that already exist: create the page 
   index: s("The page listing a taxonomy's terms, in each language. The taxonomy's title is the label unless you give one."),
   url: s("A web address, a path on this site (/contact), mailto: or tel:.")
 });
-function qe({ kind: t, editing: a = null, terms: i, termTaxonomies: r, listings: u, indexes: p, onClose: b, onAdd: I, main: Q }) {
-  const [x, $] = _.useState(null), [h, o] = _.useState(""), [T, D] = _.useState(""), [f, B] = _.useState(""), [E, M] = _.useState(""), [N, F] = _.useState(""), [z, A] = _.useState("");
+function qe({ kind: t, editing: a = null, terms: r, termTaxonomies: i, listings: u, indexes: p, onClose: b, onAdd: I, main: Q }) {
+  const [x, $] = _.useState(null), [h, o] = _.useState(""), [T, D] = _.useState(""), [f, B] = _.useState(""), [E, M] = _.useState(""), [k, F] = _.useState(""), [z, A] = _.useState("");
   _.useEffect(() => {
     const l = a ? le(a) : null;
-    $(a?.entry_id ?? null), o(l === "term" ? String(a?.term_id ?? "") : l === "index" ? String(a?.taxonomy_id ?? "") : l === "listing" ? String(a?.collection_id ?? "") : ""), F(l === "term" || l === "index" ? String(a?.collection_id ?? "") : ""), A(String((l === "term" ? a?.target?.taxonomy : void 0) ?? r[0]?.id ?? "")), D(a?.url ?? ""), B(""), M(a?.query ?? "");
-  }, [t, a, r]);
+    $(a?.entry_id ?? null), o(l === "term" ? String(a?.term_id ?? "") : l === "index" ? String(a?.taxonomy_id ?? "") : l === "listing" ? String(a?.collection_id ?? "") : ""), F(l === "term" || l === "index" ? String(a?.collection_id ?? "") : ""), A(String((l === "term" ? a?.target?.taxonomy : void 0) ?? i[0]?.id ?? "")), D(a?.url ?? ""), B(""), M(a?.query ?? "");
+  }, [t, a, i]);
   const v = (l) => {
     o(l), F("");
-  }, C = t === "url" && !a, y = i === null ? r.find((l) => String(l.id) === z) : void 0, L = t !== "term" || h === "" ? void 0 : i !== null ? i.find((l) => String(l.id) === h) : y ? { id: Number(h), title: a?.term_id === Number(h) ? a.target?.title ?? "" : "", taxonomy: y.title, pages: y.pages } : void 0, q = L?.pages.find((l) => String(l.collection ?? "") === N) ?? L?.pages[0], w = t === "index" ? p.find((l) => String(l.id) === h) : void 0, H = w?.pages.find((l) => String(l.collection ?? "") === N) ?? w?.pages[0], d = L ?? w, m = L ? q : H, k = T.trim() === "" || ce(T.trim()), S = f.trim() ? { [Q]: f.trim() } : {}, c = async () => {
+  }, C = t === "url" && !a, y = r === null ? i.find((l) => String(l.id) === z) : void 0, L = t !== "term" || h === "" ? void 0 : r !== null ? r.find((l) => String(l.id) === h) : y ? { id: Number(h), title: a?.term_id === Number(h) ? a.target?.title ?? "" : "", taxonomy: y.title, pages: y.pages } : void 0, q = L?.pages.find((l) => String(l.collection ?? "") === k) ?? L?.pages[0], w = t === "index" ? p.find((l) => String(l.id) === h) : void 0, H = w?.pages.find((l) => String(l.collection ?? "") === k) ?? w?.pages[0], d = L ?? w, m = L ? q : H, N = T.trim() === "" || ce(T.trim()), S = f.trim() ? { [Q]: f.trim() } : {}, c = async () => {
     if (t === "entry" && x !== null) {
       const l = await fetch(`${U("cms/entries/picker")}?${me({ ids: [x], collections: [] })}`, { headers: { Accept: "application/json" }, credentials: "same-origin" }), j = l.ok ? (await l.json()).items[0] : void 0;
       I(V({ entry_id: x, target: j ? { title: j.title, kind: j.collection, live: j.status === "published" } : null, labels: S }));
     } else if (t === "term" && h !== "") {
-      const l = L, j = q?.collection ?? null, ne = j === null ? s("Shared page") : q?.title ?? "", ae = l && y ? await fetch(`${U("cms/terms/picker")}?${ue({ taxonomy: y.handle, ids: [l.id] })}`, { headers: { Accept: "application/json" }, credentials: "same-origin" }).then(async (W) => W.ok ? (await W.json()).items[0]?.label ?? l.title : l.title).catch(() => l.title) : l?.title;
+      const l = L, j = q?.collection ?? null, ne = j === null ? s("Shared page") : q?.title ?? "", ae = l && y ? await fetch(`${U("cms/terms/picker")}?${ue({ taxonomy: y.handle, ids: [l.id] })}`, { headers: { Accept: "application/json" }, credentials: "same-origin" }).then(async (G) => G.ok ? (await G.json()).items[0]?.label ?? l.title : l.title).catch(() => l.title) : l?.title;
       I(V({ term_id: Number(h), collection_id: j, target: l ? { title: ae ?? "", kind: `${l.taxonomy} · ${ne}`, live: !0, ...y ? { taxonomy: y.id } : {} } : null, labels: S }));
     } else if (t === "index" && h !== "" && w) {
       const l = H?.collection ?? null, j = l === null ? s(":taxonomy · Index page", { taxonomy: w.title }) : s(":taxonomy · :collection index", { taxonomy: w.title, collection: H?.title ?? "" });
@@ -296,8 +296,8 @@ function qe({ kind: t, editing: a = null, terms: i, termTaxonomies: r, listings:
     } else if (t === "listing" && h !== "") {
       const l = u.find((j) => String(j.id) === h);
       I(V({ collection_id: Number(h), target: l ? { title: l.title, kind: s("Listing page"), live: !0 } : null, labels: S, query: E.trim().replace(/^\?/, "") || null }));
-    } else t === "url" && T.trim() !== "" && k && (f.trim() !== "" || !C) && I(V({ url: T.trim(), labels: S }));
-  }, g = t === "entry" ? x !== null : t === "url" ? T.trim() !== "" && k && (f.trim() !== "" || !C) : h !== "";
+    } else t === "url" && T.trim() !== "" && N && (f.trim() !== "" || !C) && I(V({ url: T.trim(), labels: S }));
+  }, g = t === "entry" ? x !== null : t === "url" ? T.trim() !== "" && N && (f.trim() !== "" || !C) : h !== "";
   return /* @__PURE__ */ e.jsx(n.Dialog, { open: t !== null, onOpenChange: (l) => !l && b(), children: /* @__PURE__ */ e.jsxs(
     n.DialogContent,
     {
@@ -312,7 +312,7 @@ function qe({ kind: t, editing: a = null, terms: i, termTaxonomies: r, listings:
         ] }),
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-3", children: [
           t === "entry" && /* @__PURE__ */ e.jsx(
-            ie,
+            re,
             {
               id: "menu-entry",
               value: x,
@@ -324,14 +324,14 @@ function qe({ kind: t, editing: a = null, terms: i, termTaxonomies: r, listings:
               onChange: (l) => $(typeof l == "number" ? l : null)
             }
           ),
-          t === "term" && i === null && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-            r.length > 1 && /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
+          t === "term" && r === null && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
+            i.length > 1 && /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
               /* @__PURE__ */ e.jsx(n.Label, { htmlFor: "menu-term-taxonomy", children: s("Taxonomy") }),
               /* @__PURE__ */ e.jsxs(n.Select, { value: z, onValueChange: (l) => {
                 A(l), v("");
               }, children: [
                 /* @__PURE__ */ e.jsx(n.SelectTrigger, { id: "menu-term-taxonomy", children: /* @__PURE__ */ e.jsx(n.SelectValue, { placeholder: s("Choose…") }) }),
-                /* @__PURE__ */ e.jsx(n.SelectContent, { children: r.map((l) => /* @__PURE__ */ e.jsx(n.SelectItem, { value: String(l.id), children: l.title }, l.id)) })
+                /* @__PURE__ */ e.jsx(n.SelectContent, { children: i.map((l) => /* @__PURE__ */ e.jsx(n.SelectItem, { value: String(l.id), children: l.title }, l.id)) })
               ] })
             ] }),
             /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
@@ -351,11 +351,11 @@ function qe({ kind: t, editing: a = null, terms: i, termTaxonomies: r, listings:
               )
             ] })
           ] }),
-          (t === "term" && i !== null || t === "listing" || t === "index") && /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
+          (t === "term" && r !== null || t === "listing" || t === "index") && /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
             /* @__PURE__ */ e.jsx(n.Label, { htmlFor: "menu-target", children: t === "term" ? s("Term") : t === "index" ? s("Taxonomy") : s("Collection") }),
             /* @__PURE__ */ e.jsxs(n.Select, { value: h, onValueChange: v, children: [
               /* @__PURE__ */ e.jsx(n.SelectTrigger, { id: "menu-target", children: /* @__PURE__ */ e.jsx(n.SelectValue, { placeholder: s("Choose…") }) }),
-              /* @__PURE__ */ e.jsx(n.SelectContent, { children: t === "term" ? (i ?? []).map((l) => /* @__PURE__ */ e.jsxs(n.SelectItem, { value: String(l.id), children: [
+              /* @__PURE__ */ e.jsx(n.SelectContent, { children: t === "term" ? (r ?? []).map((l) => /* @__PURE__ */ e.jsxs(n.SelectItem, { value: String(l.id), children: [
                 l.taxonomy,
                 ": ",
                 l.title
@@ -392,11 +392,11 @@ function qe({ kind: t, editing: a = null, terms: i, termTaxonomies: r, listings:
                 id: "menu-url",
                 value: T,
                 placeholder: s("https://… or /contact"),
-                "aria-invalid": !k,
+                "aria-invalid": !N,
                 onChange: (l) => D(l.target.value)
               }
             ),
-            !k && /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-destructive", children: s("This address could run code; use https://, a path, mailto: or tel:.") })
+            !N && /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-destructive", children: s("This address could run code; use https://, a path, mailto: or tel:.") })
           ] }),
           !a && /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
             /* @__PURE__ */ e.jsx(n.Label, { htmlFor: "menu-label", children: t === "url" ? s("Label") : s("Label (optional)") }),

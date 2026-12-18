@@ -20,6 +20,7 @@ use Sunrice\Cms\Models\Taxonomy;
 use Sunrice\Cms\Models\Term;
 use Sunrice\Cms\Support\Access;
 use Sunrice\Cms\Support\Locales;
+use Sunrice\Cms\Support\Versioned;
 
 /**
  * A menu's links (/admin/cms/menus/{handle}/links); the menus themselves
@@ -71,12 +72,13 @@ final class MenuController
     {
         // The whole tree, always: an empty list clears the menu, a missing
         // one is a mistake (not "clear"), so it's refused.
-        /** @var array{items: array<mixed>} $data */
-        $data = $request->validate(['items' => ['present', 'array']]);
-        // The version the editor opened; none ("Save mine anyway") saves over whatever is there.
-        $version = $request->input('version');
+        /** @var array{items: array<mixed>, version: mixed} $data */
+        $data = $request->validate([
+            'items' => ['present', 'array'],
+            'version' => ['required'],
+        ]);
         $user = $request->user();
-        $save->handle($menu, $data['items'], is_int($version) || is_string($version) ? $version : null, $user instanceof Authorizable ? $user : null);
+        $save->handle($menu, $data['items'], Versioned::expected($data['version']), $user instanceof Authorizable ? $user : null);
 
         return back()->with('success', 'Menu saved.');
     }
