@@ -378,6 +378,7 @@ final class EntryController
         return Inertia::render('Cms/Entries/Edit', [
             'collection' => self::collection($collection),
             'fields' => $schema->toAdmin(),
+            'contentDirection' => Locales::dir(Locales::default()),
             'entry' => null,
             'values' => ['title' => '', 'slug' => '', 'data' => $schema->defaults(), 'seo' => null, 'terms' => (object) $taxonomies['terms']],
             'taxonomies' => $taxonomies['list'],
@@ -423,6 +424,8 @@ final class EntryController
             'collection' => self::collection($collection),
             'fields' => $translation->isMain() ? $schema->toAdmin() : $schema->toAdminShared(),
             'locales' => EntryList::locales($entry),
+            'contentDirection' => Locales::dir($translation->locale),
+            'sharedContentDirection' => Locales::dir($main?->locale),
             // Shared fields are edited in the main language; the others show its values.
             'shared' => $shared,
             'sharedValues' => $main === null ? [] : array_intersect_key($main->draft_data, array_flip($shared)),

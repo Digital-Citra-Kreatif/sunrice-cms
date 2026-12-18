@@ -19,7 +19,7 @@ import { TermLabels, TermsPicker } from '@/components/TermsPicker.tsx';
 import { seoFields } from '@/lib/seo.ts';
 import { FieldError } from '@/components/FieldError.tsx';
 import { type PluginCard, PluginCards } from '@/components/PluginCards.tsx';
-import { Fields } from '@/components/FieldInput.tsx';
+import { Fields, RichTextDirection } from '@/components/FieldInput.tsx';
 import { errorKeysAt, errorsAt, hasErrors } from '@/lib/builder.ts';
 import { termsToSend, type TermsByTaxonomy } from '@/lib/entry-terms.ts';
 import {
@@ -37,6 +37,8 @@ interface EntryLabels {
 
 interface Props {
     collection: { handle: string; title: string; dated: boolean; hierarchical?: boolean; ordered?: boolean; comments?: boolean; pages?: boolean };
+    contentDirection?: 'ltr' | 'rtl';
+    sharedContentDirection?: 'ltr' | 'rtl';
     /** Every language's: the parent entry and the entry's own Blade view. */
     settings?: { parentId: number | null; template: string | null; commentsClosed?: boolean; blueprint?: string | null };
     /** Whether it's the site's homepage, whether the user may make it so (cms.homepage, in a collection whose entries can be), and the current homepage's title. */
@@ -162,7 +164,7 @@ function EntryEditorSession(props: Props) {
     return <EntryEditor key={snapshot.formKey} {...props} resetForm={resetForm} />;
 }
 
-function EntryEditor({ collection, fields, locales = [], shared = [], sharedValues = {}, entry, values, revisions, comments, termLabels, usedBy = [], termsVersion = null, undoRestore = null, machineTranslate = null, machineTranslateMissing = false, settings, taxonomies = [], blueprints = [], blueprintUrl = null, homepage, redirectsUrl = null, templates = null, templateChoices, links = [], cards = [], can, resetForm }: Props & { resetForm: () => void }) {
+function EntryEditor({ collection, fields, contentDirection, sharedContentDirection, locales = [], shared = [], sharedValues = {}, entry, values, revisions, comments, termLabels, usedBy = [], termsVersion = null, undoRestore = null, machineTranslate = null, machineTranslateMissing = false, settings, taxonomies = [], blueprints = [], blueprintUrl = null, homepage, redirectsUrl = null, templates = null, templateChoices, links = [], cards = [], can, resetForm }: Props & { resetForm: () => void }) {
     const list = adminUrl(`cms/collections/${collection.handle}/entries`);
     const url = entry ? adminUrl(`cms/entries/${entry.id}`) : list;
     const { cmsEditor } = usePage<{ cmsEditor?: { entry?: EntryLabels } }>().props;
@@ -453,10 +455,12 @@ function EntryEditor({ collection, fields, locales = [], shared = [], sharedValu
                     </Card>
 
                     <TermLabels.Provider value={labels}>
-                        <FieldSections disabled={!writable} fields={fields} values={form.data.data} errors={errors} storageKey={`cms:entry:${collection.handle}`}
-                            shared={shared} sharedValues={sharedValues} changed={changed}
-                            mainLanguage={locales.find((l) => l.main)?.name ?? (mainLocale ? localeName(mainLocale) : null)}
-                            onChange={(handle, value) => { form.setData('data', { ...form.data.data, [handle]: value }); clearErrorsAt(`data.${handle}`); }} />
+                        <RichTextDirection.Provider value={{ content: contentDirection, shared: sharedContentDirection }}>
+                            <FieldSections disabled={!writable} fields={fields} values={form.data.data} errors={errors} storageKey={`cms:entry:${collection.handle}`}
+                                shared={shared} sharedValues={sharedValues} changed={changed}
+                                mainLanguage={locales.find((l) => l.main)?.name ?? (mainLocale ? localeName(mainLocale) : null)}
+                                onChange={(handle, value) => { form.setData('data', { ...form.data.data, [handle]: value }); clearErrorsAt(`data.${handle}`); }} />
+                        </RichTextDirection.Provider>
                     </TermLabels.Provider>
 
                     <CollapsibleCard title={changed.some((key) => key.startsWith('seo.')) ? <>{t('SEO')}<ChangedMarker /></> : t('SEO')} description={t('How this entry appears in search results and shared links.')} titleClassName="cms:text-base" storageKey="cms:entry:seo" hasErrors={hasErrors(errors, 'seo')}>

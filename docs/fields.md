@@ -65,6 +65,8 @@ Images come from the media library (the toolbar's image button) and keep their `
 <figure class="sunrice-img sunrice-img-w-50 sunrice-img-left"><img src="/storage/media/saw.jpg" alt="A saw" class="rounded" data-media-id="7"><figcaption>An old saw</figcaption></figure>
 ```
 
+Rich text in an entry uses the entry language's reading direction, as it does on the built-in public page. The editor shows shared rich text in the main language's direction when viewing a different translation.
+
 The caption is plain text in the editor. When rich text is saved, a figure keeps only the image classes (the panel's `RichTextImageClasses`) and its caption only text and inline formatting; no other element keeps a `class`.
 
 ### Rich text links

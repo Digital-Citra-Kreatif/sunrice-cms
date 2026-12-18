@@ -65,6 +65,22 @@ interface Props {
 
 /** Native fieldset disabling does not affect the rich text contenteditable. */
 export const RichTextReadOnly = React.createContext(false);
+type TextDirection = 'ltr' | 'rtl';
+export const RichTextDirection = React.createContext<{ content?: TextDirection; shared?: TextDirection }>({});
+
+/** Rich text inside a shared field or group uses the main language. */
+export function RichTextFieldScope({ shared = false, disabled = false, children }: { shared?: boolean; disabled?: boolean; children: React.ReactNode }) {
+    const readOnly = React.useContext(RichTextReadOnly) || shared || disabled;
+    const directions = React.useContext(RichTextDirection);
+
+    return (
+        <RichTextReadOnly.Provider value={readOnly}>
+            <RichTextDirection.Provider value={shared ? { ...directions, content: directions.shared ?? directions.content } : directions}>
+                {children}
+            </RichTextDirection.Provider>
+        </RichTextReadOnly.Provider>
+    );
+}
 
 /** Types whose inputs are a list or a set of inputs: labelled as a group. */
 const GROUPS = ['repeater', 'group', 'flexible', 'link', 'media', 'rich_text', 'entries'];
@@ -87,7 +103,6 @@ export function labelOf(field: FieldDefinition): string {
  */
 export function FieldInput({ field, value, onChange, errors, id, content = false, fill = false, marker = null, shared = field.shared === true }: Props) {
     const label = labelOf(field);
-    const richTextReadOnly = React.useContext(RichTextReadOnly) || shared;
     const group = GROUPS.includes(field.type) || (['select', 'terms'].includes(field.type) && field.config?.multiple === true);
     // The message under a group of inputs (ticked choices, a group's fields) is tied to the group.
     const invalid = errors[''] !== undefined;
@@ -121,9 +136,9 @@ export function FieldInput({ field, value, onChange, errors, id, content = false
                 </div>
             )}
             {container && (helper || sharedHint) && <div className={`${FOOT_TEXT} cms:-mt-1`}>{helper}{sharedHint}</div>}
-            <RichTextReadOnly.Provider value={richTextReadOnly}>
+            <RichTextFieldScope shared={shared}>
                 <Control field={field} value={value} onChange={onChange} errors={errors} id={id} content={content} fill={fill} describedBy={describedBy} />
-            </RichTextReadOnly.Provider>
+            </RichTextFieldScope>
             {/* Under the input, close to it: its helper text (then where to edit it, then the error) at the left, the counter at the right. */}
             {((!container && (helper || sharedHint)) || invalid || counter) && (
                 <div className="cms:-mt-1 cms:flex cms:min-w-0 cms:items-start cms:gap-3">
@@ -164,6 +179,7 @@ function Control({ field, value, onChange, errors, id, content, fill = false, de
 }) {
     const invalid = errors[''] !== undefined;
     const richTextReadOnly = React.useContext(RichTextReadOnly);
+    const { content: direction } = React.useContext(RichTextDirection);
     const { prefix, suffix } = affixesOf(field);
     const affixed = prefix !== null || suffix !== null;
     switch (field.type) {
@@ -181,7 +197,7 @@ function Control({ field, value, onChange, errors, id, content, fill = false, de
                 value={typeof value === 'string' ? value : ''} placeholder={stringConfig(field, 'placeholder')} onChange={(code: string) => onChange(code)} />;
         case 'rich_text':
             // The panel's editor; its code loads when the first one shows.
-            return <RichTextEditor key={String(richTextReadOnly)} disabled={richTextReadOnly} id={id} labelledBy={`${id}-label`} invalid={invalid} imageStyles={field.imageStyles} value={typeof value === 'string' ? value : ''} onChange={onChange} />;
+            return <RichTextEditor key={String(richTextReadOnly)} disabled={richTextReadOnly} direction={direction} id={id} labelledBy={`${id}-label`} invalid={invalid} imageStyles={field.imageStyles} value={typeof value === 'string' ? value : ''} onChange={onChange} />;
         case 'number': {
             const echo = groupedNumber(value);
             return (

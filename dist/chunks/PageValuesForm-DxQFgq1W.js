@@ -1,10 +1,10 @@
-import { j as e, r as o, l as y, t as i } from "./admin-CrBR1Mgr.js";
+import { j as e, r as o, l as y, t as i } from "./admin-De86yUnL.js";
 import { u as t } from "./ui-BzV6lfEf.js";
-import { B as U, R as K, D as W, F as D, E as L, b as P, G as q, z as Q, h as X, A as Y } from "./FieldInput-BkplJLZ1.js";
-import { l as Z, S as ee } from "./languages-CYbz0ibg.js";
-import { V as se } from "./VersionConflict-Cw5wNhnX.js";
-import { s as ae, T as te, w as re } from "./seo-BluIQtHm.js";
-import { U as le } from "./UnsavedNote-D7pIXu_F.js";
+import { B as U, D as K, E as W, F as D, G as L, b as P, H as q, z as Q, h as X, A as Y } from "./FieldInput-DUbGA8ES.js";
+import { l as Z, S as ee } from "./languages-D4ot82G9.js";
+import { V as se } from "./VersionConflict-D91dJjbd.js";
+import { s as ae, T as te, w as re } from "./seo-CaOveQ3n.js";
+import { U as le } from "./UnsavedNote-O8irnfuZ.js";
 import { E as ne } from "./external-link-Mqd1ZxLN.js";
 import { L as ie } from "./loader-circle-CjVcQmAV.js";
 function fe(r) {
@@ -20,14 +20,14 @@ function ce({
   viewUrl: j,
   empty: B,
   emptyAction: d = null,
-  seoDescription: R,
+  seoDescription: A,
   storageKey: p,
-  menu: A,
+  menu: H,
   children: O,
   fields: f,
   locale: v,
   locales: C,
-  translated: H = [],
+  translated: R = [],
   shared: M,
   values: x,
   seo: _,
@@ -56,7 +56,7 @@ function ce({
   t.useUnsavedChanges(a.isDirty, n ? F : void 0);
   const w = /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
     O,
-    /* @__PURE__ */ e.jsx(t.LanguageTabs, { value: v, languages: Z(C, H, y), onValueChange: (s) => o.router.get(k, { ...m, locale: s }) }),
+    /* @__PURE__ */ e.jsx(t.LanguageTabs, { value: v, languages: Z(C, R, y), onValueChange: (s) => o.router.get(k, { ...m, locale: s }) }),
     /* @__PURE__ */ e.jsxs("fieldset", { disabled: !n, className: "cms:flex cms:flex-col cms:gap-6", children: [
       /* @__PURE__ */ e.jsx(se, { message: l.version, processing: a.processing, onSaveMine: J }),
       f.length === 0 ? (
@@ -80,7 +80,7 @@ function ce({
         }
       ) }, s.handle)) }) }) }) }) })
     ] }),
-    /* @__PURE__ */ e.jsx(t.CollapsibleCard, { title: i("SEO"), description: R, titleClassName: "cms:text-base", storageKey: p, hasErrors: X(l, "seo"), children: /* @__PURE__ */ e.jsx("fieldset", { disabled: !n, className: "cms:min-w-0", children: /* @__PURE__ */ e.jsx(Q, { bare: !0, id: "seo", fields: ae(), value: a.data.seo, errors: P(l, "seo"), onChange: (s) => {
+    /* @__PURE__ */ e.jsx(t.CollapsibleCard, { title: i("SEO"), description: A, titleClassName: "cms:text-base", storageKey: p, hasErrors: X(l, "seo"), children: /* @__PURE__ */ e.jsx("fieldset", { disabled: !n, className: "cms:min-w-0", children: /* @__PURE__ */ e.jsx(Q, { bare: !0, id: "seo", fields: ae(), value: a.data.seo, errors: P(l, "seo"), onChange: (s) => {
       a.setData("seo", s), $("seo");
     } }) }) })
   ] });
@@ -93,7 +93,7 @@ function ce({
       {
         title: r,
         back: V,
-        menu: A,
+        menu: H,
         actions: /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
           j && /* @__PURE__ */ e.jsx(t.Button, { type: "button", variant: "ghost", asChild: !0, children: /* @__PURE__ */ e.jsxs("a", { href: j, target: "_blank", rel: "noopener noreferrer", children: [
             /* @__PURE__ */ e.jsx(ne, {}),
