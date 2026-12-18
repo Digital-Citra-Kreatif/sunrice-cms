@@ -43,10 +43,17 @@ function PluginCardView({ card, disabled, storageKey }: { card: PluginCard; disa
 
     return (
         <CollapsibleCard title={card.title} description={card.description ?? undefined} titleClassName="cms:text-base" storageKey={storageKey}
-            hasErrors={Object.keys(errors).length > 0} contentClassName="cms:flex cms:flex-col cms:gap-4 cms:text-sm">
+            hasErrors={!saving && Object.keys(errors).length > 0} contentClassName="cms:flex cms:flex-col cms:gap-4 cms:text-sm">
             <fieldset disabled={disabled || saving} className="cms:min-w-0">
                 <FormSections bare sections={card.sections} data={data} errors={errors} storageKey={storageKey}
-                    onChange={(name: string, value: SettingsValue) => { setData({ ...data, [name]: value }); setErrors({ ...errors, [name]: undefined }); }} />
+                    onChange={(name: string, value: SettingsValue) => {
+                        setData({ ...data, [name]: value });
+                        setErrors((current) => {
+                            const remaining = { ...current };
+                            delete remaining[name];
+                            return remaining;
+                        });
+                    }} />
             </fieldset>
             <Button type="button" size="sm" className="cms:w-fit" disabled={disabled || saving || !changed} onClick={save}>{t('Save')}</Button>
         </CollapsibleCard>
