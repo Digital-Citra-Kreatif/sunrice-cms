@@ -683,6 +683,31 @@ final class Site
         return $own === null || ! $own->isLive();
     }
 
+    /**
+     * Addresses this entry actually serves as a fallback, keyed by language.
+     * A listing, term or live translation can claim a translated route.
+     *
+     * @internal
+     *
+     * @return array<string, string>
+     */
+    public function fallbackPaths(EntryTranslation $translation): array
+    {
+        if (! $translation->isMain() || ! $translation->isLive() || ! self::fallback() || $this->isHomepage($translation)) {
+            return [];
+        }
+
+        $paths = [];
+        foreach (Locales::all() as $locale) {
+            if ($locale !== $translation->locale && ($path = $this->routePath($translation, $locale, $translation->slug)) !== null) {
+                $paths[$locale] = $path;
+            }
+        }
+        $served = $this->servedAll(array_values($paths));
+
+        return array_filter($paths, fn (string $path): bool => ($served[$path]->entry ?? null)?->is($translation) === true);
+    }
+
     /** The path of an entry translation with a slug (/id/blog/halo), or null without a route. */
     public function path(EntryTranslation $translation, ?string $slug): ?string
     {

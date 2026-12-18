@@ -83,6 +83,7 @@ final class PublishEntry
                 [$translation->draft_data, $translation->data, $main?->draft_data],
                 $translation->entry->schema(),
             );
+            $oldFallbackPaths = $oldSlug !== $values['slug'] ? $site->fallbackPaths($translation) : [];
             $values['data'] = $translation->ownData($values['data']);
             $translation->fill([
                 'status' => EntryTranslation::PUBLISHED,
@@ -129,6 +130,11 @@ final class PublishEntry
             $newPath = $site->path($translation, $translation->slug);
             if ($oldPath !== null && $newPath !== null) {
                 $site->moved($oldPath, $newPath);
+            }
+            if ($oldFallbackPaths !== []) {
+                foreach (array_intersect_key($site->fallbackPaths($translation), $oldFallbackPaths) as $locale => $path) {
+                    $site->moved($oldFallbackPaths[$locale], $path);
+                }
             }
             // Pages whose URL holds this slug (/projects/{project}/{slug}) moved with it.
             if ($oldSlug !== null && $oldSlug !== $translation->slug) {
