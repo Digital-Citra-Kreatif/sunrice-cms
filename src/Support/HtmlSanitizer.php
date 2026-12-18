@@ -57,6 +57,7 @@ final class HtmlSanitizer
             // Classes only on images and a captioned image's figure, held to the editor's (RichTextImageClasses).
             ->allowElement('img', ['src', 'alt', 'title', 'width', 'height', 'data-media-id', 'class'])
             ->allowElement('figure', ['class'])
+            ->allowElement('ol', ['start'])
             ->allowElement('th', ['colspan', 'rowspan'])
             ->allowElement('td', ['colspan', 'rowspan'])
             ->allowLinkSchemes(SafeUrl::SCHEMES)
@@ -66,7 +67,7 @@ final class HtmlSanitizer
             ->withAttributeSanitizer(new RichTextImageClasses)
             ->withAttributeSanitizer(new RichTextLinkAttributes)
             ->withMaxInputLength(self::MAX_LENGTH);
-        foreach (['p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'sub', 'sup', 'mark', 'code', 'pre', 'blockquote', 'ul', 'ol', 'li', 'figcaption', 'table', 'thead', 'tbody', 'tr'] as $element) {
+        foreach (['p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'sub', 'sup', 'mark', 'code', 'pre', 'blockquote', 'ul', 'li', 'figcaption', 'table', 'thead', 'tbody', 'tr'] as $element) {
             $config = $config->allowElement($element);
         }
 
