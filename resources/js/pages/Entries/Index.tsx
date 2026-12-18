@@ -369,7 +369,10 @@ function EntryList({
                                         className="cms:font-medium cms:underline-offset-4 cms:hover:underline">{row.title}</Link>
                                     {((!query.columns.includes('slug') && row.path) || row.parent) && (
                                         <div className="cms:text-xs cms:text-muted-foreground">
-                                            {[!query.columns.includes('slug') ? row.path : null, row.parent ? t('under :parent', { parent: row.parent }) : null].filter(Boolean).join(' · ')}
+                                            {!query.columns.includes('slug') && row.path && (
+                                                <><bdi dir="ltr">{row.path}</bdi>{row.parent && ' · '}</>
+                                            )}
+                                            {row.parent && t('under :parent', { parent: row.parent })}
                                         </div>
                                     )}
                                 </TableCell>
@@ -424,9 +427,9 @@ function EntryList({
                         <div className="cms:flex cms:items-center cms:gap-2">
                             <span>{t('Page :page of :last', { page: entries.currentPage, last: entries.lastPage })}</span>
                             <Button variant="outline" size="icon" className="cms:size-8" aria-label={t('Previous page')} disabled={!entries.prev_page_url}
-                                onClick={() => entries.prev_page_url && router.get(entries.prev_page_url, {}, { preserveScroll: true })}><ChevronLeft /></Button>
+                                onClick={() => entries.prev_page_url && router.get(entries.prev_page_url, {}, { preserveScroll: true })}><ChevronLeft className="cms:rtl:-scale-x-100" /></Button>
                             <Button variant="outline" size="icon" className="cms:size-8" aria-label={t('Next page')} disabled={!entries.next_page_url}
-                                onClick={() => entries.next_page_url && router.get(entries.next_page_url, {}, { preserveScroll: true })}><ChevronRight /></Button>
+                                onClick={() => entries.next_page_url && router.get(entries.next_page_url, {}, { preserveScroll: true })}><ChevronRight className="cms:rtl:-scale-x-100" /></Button>
                         </div>
                     )}
                 </div>
@@ -468,7 +471,7 @@ function SortableHead({ label, sortKey, sort, onSort }: { label: string; sortKey
 function CellValue({ row, column }: { row: Row; column: Column }) {
     switch (column.key) {
         case 'slug':
-            return <span className="cms:font-mono">{row.slug}</span>;
+            return <bdi dir="ltr" className="cms:font-mono">{row.slug}</bdi>;
         case 'status':
             return (
                 <div className="cms:flex cms:flex-wrap cms:items-center cms:gap-1">

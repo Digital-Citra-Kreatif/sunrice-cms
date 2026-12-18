@@ -1,6 +1,6 @@
-import { t, j as e, r as n, a as h, l as U } from "./admin-B_xfPctM.js";
+import { t, j as e, r as n, a as h, l as U } from "./admin-BXZJaTso.js";
 import { c as H, u as r, _ as g } from "./ui-BzV6lfEf.js";
-import { u as V, T as S } from "./Confirm-8cSwwrvH.js";
+import { u as V, T as S } from "./Confirm-C9zpEpxn.js";
 import { c as $, r as A } from "./tree-BdgFD7PS.js";
 import { S as F } from "./settings-2-B2-hLaF4.js";
 import { L as G } from "./layout-template-Btp-VVsS.js";
@@ -57,7 +57,7 @@ function oe({ taxonomy: c, taxonomies: m, terms: o, locales: p, locale: d, trash
       x > 0 && /* @__PURE__ */ e.jsx("span", { className: "cms:text-muted-foreground", "aria-hidden": !0, children: "└" }),
       i ? /* @__PURE__ */ e.jsx("span", { className: "cms:truncate cms:font-medium", children: s.title ?? s.fallback }) : (
         // The term's editor, in the language shown (untranslated: give it a title there to add it).
-        /* @__PURE__ */ e.jsx(n.Link, { href: C(s), className: "cms:truncate cms:text-left cms:font-medium cms:underline-offset-4 cms:hover:underline", children: s.title ?? /* @__PURE__ */ e.jsx("span", { className: "cms:font-normal cms:text-muted-foreground cms:italic", children: t(":title · not translated", { title: s.fallback }) }) })
+        /* @__PURE__ */ e.jsx(n.Link, { href: C(s), className: "cms:truncate cms:text-start cms:font-medium cms:underline-offset-4 cms:hover:underline", children: s.title ?? /* @__PURE__ */ e.jsx("span", { className: "cms:font-normal cms:text-muted-foreground cms:italic", children: t(":title · not translated", { title: s.fallback }) }) })
       ),
       s.url && /* @__PURE__ */ e.jsx("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", className: "cms:text-muted-foreground cms:hover:text-foreground", "aria-label": t("View page"), title: t("View page"), children: /* @__PURE__ */ e.jsx(J, { className: "cms:size-3.5" }) })
     ] }),
@@ -139,11 +139,11 @@ function oe({ taxonomy: c, taxonomies: m, terms: o, locales: p, locale: d, trash
     i && /* @__PURE__ */ e.jsx(r.TrashBanner, { items: t("terms"), onBack: () => n.router.get(u, { locale: d }), backLabel: t("Back to terms") }),
     /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-wrap cms:items-center cms:gap-3", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "cms:relative cms:w-full cms:max-w-xs", children: [
-        /* @__PURE__ */ e.jsx(q, { className: "cms:pointer-events-none cms:absolute cms:top-1/2 cms:left-3 cms:size-4 cms:-translate-y-1/2 cms:text-muted-foreground" }),
+        /* @__PURE__ */ e.jsx(q, { className: "cms:pointer-events-none cms:absolute cms:top-1/2 cms:start-3 cms:size-4 cms:-translate-y-1/2 cms:text-muted-foreground" }),
         /* @__PURE__ */ e.jsx(
           r.Input,
           {
-            className: "cms:pl-9",
+            className: "cms:ps-9",
             placeholder: t("Search terms…"),
             "aria-label": t("Search terms"),
             value: b,

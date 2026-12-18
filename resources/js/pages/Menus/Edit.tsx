@@ -77,7 +77,7 @@ function MenuEdit({ menu, items: initial, version, locales, limits, terms, termT
     const level = (parent: number): React.ReactNode => (
         <SortableList items={childIndexes(items, parent)} getId={(index) => items[index]!.key}
             getLabel={(index) => items[index]!.labels[main] || items[index]!.target?.title || items[index]!.url || 'link'} disabled={!can.update}
-            onReorder={(order) => change(reorderLevel(items, parent, order))} className={parent < 0 ? 'cms:gap-1' : 'cms:mt-1 cms:gap-1 cms:pl-6'}>
+            onReorder={(order) => change(reorderLevel(items, parent, order))} className={parent < 0 ? 'cms:gap-1' : 'cms:mt-1 cms:gap-1 cms:ps-6'}>
             {(index, { handle, isOverlay }) => {
                 const item = items[index]!;
                 return (

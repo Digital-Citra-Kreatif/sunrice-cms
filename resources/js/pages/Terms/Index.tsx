@@ -107,7 +107,7 @@ export default function TermsIndex({ taxonomy, taxonomies, terms, locales, local
                 {depth > 0 && <span className="cms:text-muted-foreground" aria-hidden>└</span>}
                 {trashed ? <span className="cms:truncate cms:font-medium">{term.title ?? term.fallback}</span> : (
                     // The term's editor, in the language shown (untranslated: give it a title there to add it).
-                    <Link href={pageUrl(term)} className="cms:truncate cms:text-left cms:font-medium cms:underline-offset-4 cms:hover:underline">
+                    <Link href={pageUrl(term)} className="cms:truncate cms:text-start cms:font-medium cms:underline-offset-4 cms:hover:underline">
                         {term.title ?? <span className="cms:font-normal cms:text-muted-foreground cms:italic">{t(':title · not translated', { title: term.fallback })}</span>}
                     </Link>
                 )}
@@ -186,8 +186,8 @@ export default function TermsIndex({ taxonomy, taxonomies, terms, locales, local
 
             <div className="cms:flex cms:flex-wrap cms:items-center cms:gap-3">
                 <div className="cms:relative cms:w-full cms:max-w-xs">
-                    <Search className="cms:pointer-events-none cms:absolute cms:top-1/2 cms:left-3 cms:size-4 cms:-translate-y-1/2 cms:text-muted-foreground" />
-                    <Input className="cms:pl-9" placeholder={t('Search terms…')} aria-label={t('Search terms')} value={search}
+                    <Search className="cms:pointer-events-none cms:absolute cms:top-1/2 cms:start-3 cms:size-4 cms:-translate-y-1/2 cms:text-muted-foreground" />
+                    <Input className="cms:ps-9" placeholder={t('Search terms…')} aria-label={t('Search terms')} value={search}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)} />
                 </div>
                 {locales.length > 1 && (
