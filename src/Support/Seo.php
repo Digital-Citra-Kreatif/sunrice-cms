@@ -362,7 +362,7 @@ final class Seo
         $siteDescription = $site->descriptionIn($locale);
         $ownDescription = is_string($seo['description'] ?? null);
         $description = $ownDescription ? $seo['description'] : (trim($siteDescription) !== '' ? Str::squish($siteDescription) : null);
-        $own = is_string($seo['canonical'] ?? null) && SafeUrl::isSafe($seo['canonical']) ? $seo['canonical'] : null;
+        $own = self::canonicalOverride($seo['canonical'] ?? null);
         $image = $imageId !== null ? self::image($imageId, ($seo['image_from_field'] ?? false) === true, $locale) : null;
         if ($image === null && $site->image !== null && $site->image !== $imageId) {
             $image = self::image($site->image, false, $locale);
@@ -396,6 +396,12 @@ final class Seo
             'modified_time' => null,
             'meta' => [],
         ];
+    }
+
+    /** @internal The canonical URL stored on the page's SEO card. */
+    public static function canonicalOverride(mixed $value): ?string
+    {
+        return is_string($value) && SafeUrl::isSafe($value) ? $value : null;
     }
 
     /**

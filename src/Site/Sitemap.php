@@ -71,6 +71,8 @@ final class Sitemap
     /** The column lean() reads a row's "Hide from search engines" (SEO card) into: 1 or 0. */
     private const NOINDEX = 'sitemap_noindex';
 
+    private const CANONICAL = 'sitemap_canonical';
+
     /** How many files there are, once built or read. */
     private ?int $count = null;
 
@@ -178,7 +180,8 @@ final class Sitemap
             $images = $hooks->images(array_keys($ids));
         } : null;
         foreach (self::chunks($translations, $before) as $translation) {
-            if (self::noindex($translation) || ($url = app(Site::class)->url($translation)) === null) {
+            if (self::noindex($translation) || ($url = app(Site::class)->url($translation)) === null
+                || ! self::isCanonical($url, $translation->getAttribute(self::CANONICAL))) {
                 continue;
             }
             $xml = '<url><loc>'.e(AppUrl::url($url)).'</loc>';
@@ -201,7 +204,8 @@ final class Sitemap
         // Addresses listed so far of pages a plugin may claim (Cms::taxonomyUrlUsing()): each once.
         $seen = [];
         foreach (self::chunks($terms) as $term) {
-            if (self::noindex($term) || ($url = $term->url()) === null || self::listed($seen, $url)) {
+            if (self::noindex($term) || ($url = $term->url()) === null
+                || ! self::isCanonical($url, $term->getAttribute(self::CANONICAL)) || self::listed($seen, $url)) {
                 continue;
             }
             $xml = '<url><loc>'.e(AppUrl::url($url)).'</loc>';
@@ -210,7 +214,8 @@ final class Sitemap
         // Term pages in collections, for terms with entries there.
         $links = [];
         foreach ($this->collectionTerms() as [$collection, $term]) {
-            if (self::noindex($term) || ($url = $term->in($collection)->url()) === null || self::listed($seen, $url)) {
+            if (self::noindex($term) || ($url = $term->in($collection)->url()) === null
+                || ! self::isCanonical($url, $term->getAttribute(self::CANONICAL)) || self::listed($seen, $url)) {
                 continue;
             }
             $xml = '<url><loc>'.e(AppUrl::url($url)).'</loc>';
@@ -220,7 +225,9 @@ final class Sitemap
         foreach (Collection::query()->with('listings')->whereNotNull('listing_route')->orderBy('id')->get() as $collection) {
             $links = self::links(Seo::listingAlternates($collection));
             foreach (Locales::all() as $locale) {
-                if (! self::listingNoindex($collection, $locale) && ($url = $collection->listingUrl($locale)) !== null && ! self::listed($seen, $url)) {
+                $seo = self::listingSeo($collection, $locale);
+                if (($seo['noindex'] ?? false) !== true && ($url = $collection->listingUrl($locale)) !== null
+                    && self::isCanonical($url, $seo['canonical'] ?? null) && ! self::listed($seen, $url)) {
                     yield '<url><loc>'.e(AppUrl::url($url)).'</loc>'.$links.'</url>';
                 }
             }
@@ -229,7 +236,9 @@ final class Sitemap
         foreach ($this->indexPages() as [$taxonomy, $collection]) {
             $links = self::links(Seo::indexAlternates($taxonomy, $collection));
             foreach (Locales::all() as $locale) {
-                if (! self::indexNoindex($taxonomy, $collection, $locale) && ($url = $taxonomy->indexUrl($locale, $collection)) !== null
+                $seo = self::indexSeo($taxonomy, $collection, $locale);
+                if (($seo['noindex'] ?? false) !== true && ($url = $taxonomy->indexUrl($locale, $collection)) !== null
+                    && self::isCanonical($url, $seo['canonical'] ?? null)
                     && ($collection === null || self::indexListsTerms($taxonomy, $collection, $locale)) && ! self::listed($seen, $url)) {
                     yield '<url><loc>'.e(AppUrl::url($url)).'</loc>'.$links.'</url>';
                 }
@@ -287,20 +296,45 @@ final class Sitemap
         return $pages;
     }
 
-    /** Whether an index page asks not to be indexed in a language (its SEO card). */
-    /** Whether a collection's listing page asks not to be indexed in a language: its own SEO card there, as the page's head reads it (Seo::forListing()). */
-    private static function listingNoindex(Collection $collection, string $locale): bool
+    /** @return array<mixed> The collection listing's SEO card in this language. */
+    private static function listingSeo(Collection $collection, string $locale): array
     {
         $seo = $collection->listings->firstWhere('locale', $locale)?->data[Seo::KEY] ?? null;
 
-        return is_array($seo) && ($seo['noindex'] ?? false) === true;
+        return is_array($seo) ? $seo : [];
     }
 
-    private static function indexNoindex(Taxonomy $taxonomy, ?Collection $collection, string $locale): bool
+    /** @return array<mixed> The taxonomy index's SEO card in this language and collection. */
+    private static function indexSeo(Taxonomy $taxonomy, ?Collection $collection, string $locale): array
     {
         $seo = $taxonomy->listings->first(fn (TaxonomyListing $listing): bool => $listing->locale === $locale && $listing->collection_id === $collection?->id)?->data[Seo::KEY] ?? null;
 
-        return is_array($seo) && ($seo['noindex'] ?? false) === true;
+        return is_array($seo) ? $seo : [];
+    }
+
+    private static function isCanonical(string $url, mixed $override): bool
+    {
+        $canonical = Seo::canonicalOverride($override);
+
+        return $canonical === null || self::address(AppUrl::url($url)) === self::address(url($canonical));
+    }
+
+    /** @return array{string, string, int, string, string} */
+    private static function address(string $url): array
+    {
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $path = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+        // Compare literal Unicode with its escaped bytes without decoding separators.
+        $path = (string) preg_replace_callback('/%[0-9a-f]{2}|[^\x00-\x7f]+/i',
+            fn (array $part): string => str_starts_with($part[0], '%') ? strtoupper($part[0]) : rawurlencode($part[0]), $path);
+
+        return [
+            $scheme,
+            strtolower((string) parse_url($url, PHP_URL_HOST)),
+            (int) (parse_url($url, PHP_URL_PORT) ?? ($scheme === 'https' ? 443 : 80)),
+            $path,
+            (string) parse_url($url, PHP_URL_QUERY),
+        ];
     }
 
     /**
@@ -343,14 +377,16 @@ final class Sitemap
         }
         foreach (Collection::query()->with('listings')->whereNotNull('listing_route')->orderBy('id')->get() as $collection) {
             foreach (Locales::all() as $code) {
-                if (($locale === null || $locale === $code) && ! self::listingNoindex($collection, $code) && ($url = $collection->listingUrl($code)) !== null && ! self::listed($seen, $url)) {
+                if (($locale === null || $locale === $code) && (self::listingSeo($collection, $code)['noindex'] ?? false) !== true
+                    && ($url = $collection->listingUrl($code)) !== null && ! self::listed($seen, $url)) {
                     yield ['url' => AppUrl::url($url), 'collection' => $collection->handle, 'type' => self::LISTING];
                 }
             }
         }
         foreach ($this->indexPages() as [$taxonomy, $collection]) {
             foreach (Locales::all() as $code) {
-                if (($locale === null || $locale === $code) && ! self::indexNoindex($taxonomy, $collection, $code) && ($url = $taxonomy->indexUrl($code, $collection)) !== null
+                if (($locale === null || $locale === $code) && (self::indexSeo($taxonomy, $collection, $code)['noindex'] ?? false) !== true
+                    && ($url = $taxonomy->indexUrl($code, $collection)) !== null
                     && ($collection === null || self::indexListsTerms($taxonomy, $collection, $code)) && ! self::listed($seen, $url)) {
                     yield ['url' => AppUrl::url($url), 'collection' => $collection?->handle, 'type' => self::TAXONOMY_INDEX];
                 }
@@ -419,6 +455,7 @@ final class Sitemap
                 default => "cast(json_extract({$data}, '$.\"".Seo::KEY."\".\"noindex\"') as char) = 'true'",
             };
             $query->addSelect(new Sql("case when {$true} then 1 else 0 end as ".self::NOINDEX));
+            $query->addSelect($table.'.data->'.Seo::KEY.'->canonical as '.self::CANONICAL);
         }
 
         return $query;
