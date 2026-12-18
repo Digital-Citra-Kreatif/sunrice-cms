@@ -142,7 +142,7 @@ final class StructuredData
     {
         $seo = $tags ?? Seo::forPage($page);
         $url = is_string($seo['canonical'] ?? null) ? $seo['canonical'] : url()->current();
-        $node = ['@id' => $url.'#webpage', 'url' => $url, 'inLanguage' => self::language($page->locale), 'isPartOf' => ['@id' => $website]];
+        $node = ['@id' => $url.'#webpage', 'url' => $url, 'inLanguage' => self::language($page->contentLocale()), 'isPartOf' => ['@id' => $website]];
         if (($seo['description'] ?? null) !== null) {
             $node['description'] = $seo['description'];
         }
