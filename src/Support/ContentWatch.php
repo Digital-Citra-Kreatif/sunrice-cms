@@ -6,6 +6,7 @@ namespace Sunrice\Cms\Support;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
+use Sunrice\Admin\Events\MediaSizesPublished;
 use Sunrice\Admin\Events\SettingsSaved;
 use Sunrice\Admin\Media\Media;
 use Sunrice\Cms\Models;
@@ -92,6 +93,7 @@ final class ContentWatch
                 }
             });
         }
+        Event::listen(MediaSizesPublished::class, fn (MediaSizesPublished $event) => self::changed($event->media, [SiteCache::PAGES]));
         Event::listen(SettingsSaved::class, function (SettingsSaved $event): void {
             if ($event->section === SiteSettings::key() || ($event->section === CacheSettings::key()
                 && array_diff($event->changed, ['preloadExcludedCollections', 'preloadExcludedTypes', 'preloadExcludedPaths']) !== [])) {
