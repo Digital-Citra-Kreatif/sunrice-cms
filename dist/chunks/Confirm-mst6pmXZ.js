@@ -1,5 +1,5 @@
 import { c as u, _ as d, u as e } from "./ui-BzV6lfEf.js";
-import { j as n, t as i } from "./admin-D52A2fuj.js";
+import { j as n, t as i } from "./admin-CjW4Anvs.js";
 const s = {
   name: "trash",
   size: 24,

@@ -138,18 +138,30 @@ type FormData = {
 type SettingsValues = Pick<FormData, 'parent_id' | 'template' | 'comments_closed'>;
 
 
-/**
- * A fresh form for each version the server sends (after creating, saving,
- * publishing…): Inertia keeps the page component between visits, and the
- * form would keep the old values.
- */
 export default function EntryEditorPage(props: Props) {
     const { entry } = props;
 
-    return <EntryEditor key={entry ? `${entry.id}:${entry.locale}:${entry.version}:${entry.status}:${entry.trashed}:${entry.publishedAt}` : 'new'} {...props} />;
+    return <EntryEditorSession key={entry ? `${entry.id}:${entry.locale}` : `new:${props.collection.handle}`} {...props} />;
 }
 
-function EntryEditor({ collection, fields, locales = [], shared = [], sharedValues = {}, entry, values, revisions, comments, termLabels, usedBy = [], undoRestore = null, machineTranslate = null, machineTranslateMissing = false, settings, taxonomies = [], blueprints = [], blueprintUrl = null, homepage, redirectsUrl = null, templates = null, templateChoices, links = [], cards = [], can }: Props) {
+function EntryEditorSession(props: Props) {
+    const { entry } = props;
+    const errors = usePage().props.errors ?? {};
+    const serverKey = entry ? `${entry.version}:${entry.status}:${entry.trashed}:${entry.publishedAt}` : 'new';
+    const [snapshot, setSnapshot] = React.useState({ serverKey, formKey: serverKey, held: false });
+
+    // Inertia returns the latest saved draft even when it rejects this tab's edit.
+    // Keep the mounted form until this tab saves or explicitly loads the saved draft.
+    if (snapshot.serverKey !== serverKey) {
+        const held = snapshot.held || Object.keys(errors).length > 0;
+        setSnapshot({ serverKey, formKey: held ? snapshot.formKey : serverKey, held });
+    }
+    const resetForm = () => setSnapshot((current) => ({ serverKey: current.serverKey, formKey: current.serverKey, held: false }));
+
+    return <EntryEditor key={snapshot.formKey} {...props} resetForm={resetForm} />;
+}
+
+function EntryEditor({ collection, fields, locales = [], shared = [], sharedValues = {}, entry, values, revisions, comments, termLabels, usedBy = [], undoRestore = null, machineTranslate = null, machineTranslateMissing = false, settings, taxonomies = [], blueprints = [], blueprintUrl = null, homepage, redirectsUrl = null, templates = null, templateChoices, links = [], cards = [], can, resetForm }: Props & { resetForm: () => void }) {
     const list = adminUrl(`cms/collections/${collection.handle}/entries`);
     const url = entry ? adminUrl(`cms/entries/${entry.id}`) : list;
     const { cmsEditor } = usePage<{ cmsEditor?: { entry?: EntryLabels } }>().props;
@@ -167,8 +179,9 @@ function EntryEditor({ collection, fields, locales = [], shared = [], sharedValu
     const [sharing, setSharing] = React.useState(false);
     const [sendingBack, setSendingBack] = React.useState(false);
 
+    const [loadedTerms] = React.useState<TermsByTaxonomy>(() => Array.isArray(values.terms) || !values.terms ? {} : values.terms);
     const form = useForm<FormData>({
-        ...values, seo: values.seo ?? {}, terms: Array.isArray(values.terms) || !values.terms ? {} : values.terms, locale: entry?.locale ?? null, version: entry?.version ?? null, publish: false, published_at: null,
+        ...values, seo: values.seo ?? {}, terms: loadedTerms, locale: entry?.locale ?? null, version: entry?.version ?? null, publish: false, published_at: null,
         parent_id: settings?.parentId ?? null, template: settings?.template ?? '', comments_closed: settings?.commentsClosed === true,
     });
     const setSettings = (patch: Partial<SettingsValues>) => form.setData((data) => ({ ...data, ...patch }));
@@ -176,6 +189,7 @@ function EntryEditor({ collection, fields, locales = [], shared = [], sharedValu
     const mainLocale = locales.find((l) => l.main)?.code;
 
     const errors = form.errors as Record<string, string | undefined>;
+    const conflict = entry !== null && entry.version !== form.data.version;
     // From the sidebar's own requests (the date, the homepage).
     const pageErrors = (usePage().props.errors ?? {}) as Record<string, string | undefined>;
     // An edited value loses its error: the server's message was about what was there before.
@@ -196,11 +210,10 @@ function EntryEditor({ collection, fields, locales = [], shared = [], sharedValu
 
     // Page settings and terms are every language's: left out for those who may not change them (translators).
     // Terms: only the taxonomies changed here, with those loaded, so a save from another language's editor isn't undone.
-    const loadedTerms: TermsByTaxonomy = Array.isArray(values.terms) || !values.terms ? {} : values.terms;
-    const payload = (data: FormData, overwrite = false) => {
+    const payload = (data: FormData) => {
         const { terms, ...withoutTerms } = data;
         const changedTerms = can.terms === true && taxonomies.length > 0 ? termsToSend(loadedTerms, terms) : null;
-        const sent = changedTerms === null ? withoutTerms : { ...withoutTerms, terms: changedTerms.terms, ...(overwrite ? {} : { terms_base: changedTerms.terms_base }) };
+        const sent = changedTerms === null ? withoutTerms : { ...withoutTerms, ...changedTerms };
         if (settings || entry === null) return sent;
         const { parent_id: _parent, template: _template, comments_closed: _comments, ...rest } = sent;
         return rest;
@@ -209,15 +222,14 @@ function EntryEditor({ collection, fields, locales = [], shared = [], sharedValu
     const save = (publish = false, publishedAt: string | null = null) => {
         form.transform((data) => ({ ...payload(data), publish, published_at: publishedAt }));
         if (entry) {
-            form.put(url, { preserveScroll: true, onSuccess: () => setScheduling(false) });
+            form.put(url, { preserveScroll: true, onSuccess: () => { resetForm(); setScheduling(false); } });
         } else {
             form.post(url);
         }
     };
-    // After "someone else saved": save over their version anyway.
-    const saveMine = () => {
-        form.transform((data) => ({ ...payload(data, true), version: null, publish: false, published_at: null }));
-        form.put(url, { preserveScroll: true });
+    const saveMine = (reviewedVersion: number) => {
+        form.transform((data) => ({ ...payload(data), version: reviewedVersion, publish: false, published_at: null }));
+        form.put(url, { preserveScroll: true, onSuccess: resetForm });
     };
     const lock = useEditLock({
         type: 'cms.entry', id: entry?.id, locale: entry?.locale, enabled: entry !== null && editable, noun: t('entry'), leaveTo: list,
@@ -236,7 +248,7 @@ function EntryEditor({ collection, fields, locales = [], shared = [], sharedValu
         const send = () => router.post(`${url}/review`, locale, { preserveScroll: true });
         if (form.isDirty) {
             form.transform((data) => ({ ...payload(data), publish: false, published_at: null }));
-            form.put(url, { preserveScroll: true, onSuccess: send });
+            form.put(url, { preserveScroll: true, onSuccess: () => { resetForm(); send(); } });
         } else {
             send();
         }
@@ -390,16 +402,19 @@ function EntryEditor({ collection, fields, locales = [], shared = [], sharedValu
 
             <ViewingNotice by={lock.viewingBy} onTakeOver={lock.requestTakeOver} />
             <KeptEditsNotice kept={lock.kept} disabled={!writable} onLoad={(id: number) => void loadKept(id)} onDiscard={(id: number) => void lock.discardKept(id)} />
-            {errors.version && (
+            {(conflict || errors.version) && (
                 <div role="alert" className="cms:flex cms:flex-wrap cms:items-center cms:justify-between cms:gap-3 cms:rounded-lg cms:border cms:border-destructive cms:p-3 cms:text-sm cms:text-destructive">
-                    <span>{errors.version}</span>
-                    <span className="cms:flex cms:gap-2">
-                        <Button type="button" variant="outline" size="sm" onClick={() => router.reload()}>{t('Load theirs')}</Button>
-                        <Button type="button" variant="destructive" size="sm" disabled={form.processing}
-                            onClick={() => confirm(t('Save your version over theirs? Their changes are replaced (their earlier published versions stay in the revisions).'), saveMine)}>
-                            {t('Save mine anyway')}
+                    <span>{conflict ? t('Someone else saved this entry. Your unsaved edits are still here.') : errors.version}</span>
+                    {conflict && <span className="cms:flex cms:flex-wrap cms:gap-2">
+                        <Button type="button" variant="outline" size="sm" disabled={form.processing}
+                            onClick={() => confirm(t('Load the saved draft and discard your unsaved edits?'), resetForm, t('Load saved draft'))}>
+                            {t('Load saved draft')}
                         </Button>
-                    </span>
+                        {writable && <Button type="button" variant="destructive" size="sm" disabled={form.processing}
+                            onClick={() => confirm(t('Save your version over theirs? Their changes are replaced (their earlier published versions stay in the revisions).'), () => saveMine(entry.version), t('Save mine anyway'))}>
+                            {t('Save mine anyway')}
+                        </Button>}
+                    </span>}
                 </div>
             )}
             {(errors.entry || errors.published_at || pageErrors.published_at || pageErrors.homepage) && (
