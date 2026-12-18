@@ -16,11 +16,13 @@ use Sunrice\Cms\Models\EntryTranslation;
 use Sunrice\Cms\Models\Taxonomy;
 use Sunrice\Cms\Models\TaxonomyListing;
 use Sunrice\Cms\Models\TermTranslation;
+use Sunrice\Cms\Query\PageLocales;
 use Sunrice\Cms\Settings\SiteSettings;
 use Sunrice\Cms\Site\Listing;
 use Sunrice\Cms\Site\Page;
 use Sunrice\Cms\Site\SeoHooks;
 use Sunrice\Cms\Site\Site;
+use Sunrice\Cms\Site\TermListing;
 
 /**
  * An entry translation's SEO: a title and description for search results,
@@ -146,6 +148,12 @@ final class Seo
             }
         }
 
+        if ($page > 1 && count($alternates) > 1) {
+            $listing = new TermListing($term, $translation->scope);
+            $locales = PageLocales::withPage(array_keys($alternates), $page, TermListing::PER_PAGE, $listing->entries(...));
+            $alternates = array_intersect_key($alternates, array_flip($locales));
+        }
+
         return self::withDefault($alternates);
     }
 
@@ -166,7 +174,8 @@ final class Seo
         }
 
         if ($page > 1 && count($alternates) > 1) {
-            $locales = Listing::localesWithPage($collection, array_keys($alternates), $page);
+            $locales = PageLocales::withPage(array_keys($alternates), $page, Listing::perPage($collection),
+                fn (string $locale) => (new Listing($collection, $locale))->entries());
             $alternates = array_intersect_key($alternates, array_flip($locales));
         }
 

@@ -238,13 +238,9 @@ final class SiteController
         $taxonomy = $term->taxonomy;
         $collection = $translation->scope;
         // Run when the template first uses $entries: those of the term and, in a hierarchy, of the terms under it.
-        $entries = new LazyEntries(function () use ($term, $taxonomy, $locale, $collection): LengthAwarePaginator {
-            $terms = [$term->id, ...($taxonomy->hierarchical ? $term->descendantIds() : [])];
-            // Not what plugins hide from this visitor (Cms::hideEntriesUsing()).
-            $entries = EntryPaginator::from(app(EntryVisibility::class)->apply(EntryTranslation::query()->live()->with(self::listed($locale))->shownIn($locale))
-                ->when($collection !== null, fn ($q) => $q->where('collection_id', $collection?->id))
-                ->whereHas('entry.terms', fn ($q) => $q->whereIn('sunrice_terms.id', $terms))
-                ->orderByDesc('published_at')->orderByDesc('id')->paginate(10))->withQueryString();
+        $entries = new LazyEntries(function () use ($term, $locale, $collection): LengthAwarePaginator {
+            $entries = EntryPaginator::from((new TermListing($term, $collection))->entries($locale)->with(self::listed($locale))
+                ->orderByDesc('published_at')->orderByDesc('id')->paginate(TermListing::PER_PAGE))->withQueryString();
             // Hydrated together: the first values() loads what all of them point at.
             (new HydrationContext($locale))->share($entries->getCollection());
 
