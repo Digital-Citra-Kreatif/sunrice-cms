@@ -13,8 +13,9 @@ use Sunrice\Cms\Support\References;
 
 /**
  * Throws away a published translation's unpublished changes: the draft
- * becomes the live version again (its title, slug, fields and SEO), and
- * the entry's terms its live ones (every language's: SaveEntryTerms),
+ * shows its live title, slug, fields and SEO again. The translation's
+ * own stored values of shared fields stay out of sight. The entry's
+ * terms become its live ones (every language's: SaveEntryTerms),
  * unless `$withTerms` is false: for someone who may edit this language
  * only (a translator), who may not change the entry's terms. As
  * SaveDraft, with a version (the one the editor opened) it refuses to
@@ -47,7 +48,7 @@ final class DiscardChanges
             $saved = EntryTranslation::query()->whereKey($translation->id)->where('version', (int) $expected)->update([
                 'draft_title' => $translation->title,
                 'draft_slug' => $translation->slug,
-                'draft_data' => json_encode($translation->data ?? [], JSON_THROW_ON_ERROR),
+                'draft_data' => json_encode($translation->ownData($translation->data ?? []), JSON_THROW_ON_ERROR),
                 'version' => (int) $expected + 1,
                 'updated_at' => now(),
             ]);
