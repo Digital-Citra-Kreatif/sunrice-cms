@@ -151,9 +151,11 @@ final class Menus
         }
         $listing = $entry->collection->listingUrl($page->locale);
         $urls = $listing === null ? [] : [self::normalize($listing)];
-        foreach ($entry->ancestors() as $ancestor) {
+        $ancestors = $entry->newCollection($entry->ancestors())->loadMissing(['translations', 'collection']);
+        foreach ($ancestors as $ancestor) {
             $live = $ancestor->translation($page->locale);
             $live = $live !== null && $live->isLive() ? $live : $ancestor->mainTranslation();
+            $live?->setRelation('entry', $ancestor);
             $url = $live !== null && $live->isLive() ? app(Site::class)->urlIn($live, $page->locale) : null;
             if ($url !== null) {
                 $urls[] = self::normalize($url);
