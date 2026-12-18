@@ -66,7 +66,7 @@ final class Sitemap
     private const ENTRY_PARENT_COLUMNS = ['id', 'collection_id'];
 
     /** What it reads of a term translation. */
-    private const TERM_COLUMNS = ['id', 'term_id', 'taxonomy_id', 'locale', 'slug', 'updated_at'];
+    private const TERM_COLUMNS = ['id', 'term_id', 'taxonomy_id', 'locale', 'slug'];
 
     /** The column lean() reads a row's "Hide from search engines" (SEO card) into: 1 or 0. */
     private const NOINDEX = 'sitemap_noindex';
@@ -191,7 +191,8 @@ final class Sitemap
             }
             yield $xml.'</url>';
         }
-        // Term pages, but those that ask not to be indexed.
+        // Term pages, but those that ask not to be indexed. Their lists can change
+        // independently of the term translation, for example when an entry goes live.
         $taxonomies = Taxonomy::query()->whereNotNull('route')->pluck('id');
         $terms = self::lean(TermTranslation::query(), self::TERM_COLUMNS, noindex: true)->whereIn('taxonomy_id', $taxonomies)
             ->whereHas('term', fn ($q) => $q->withoutTrashed())
@@ -204,9 +205,6 @@ final class Sitemap
                 continue;
             }
             $xml = '<url><loc>'.e(AppUrl::url($url)).'</loc>';
-            if ($term->updated_at !== null) {
-                $xml .= '<lastmod>'.$term->updated_at->toAtomString().'</lastmod>';
-            }
             yield $xml.self::remember($links, $term->term_id, fn (): string => self::links(Seo::termAlternates($term))).'</url>';
         }
         // Term pages in collections, for terms with entries there.
@@ -216,9 +214,6 @@ final class Sitemap
                 continue;
             }
             $xml = '<url><loc>'.e(AppUrl::url($url)).'</loc>';
-            if ($term->updated_at !== null) {
-                $xml .= '<lastmod>'.$term->updated_at->toAtomString().'</lastmod>';
-            }
             yield $xml.self::remember($links, $collection->id.':'.$term->term_id, fn (): string => self::links(Seo::termAlternates($term))).'</url>';
         }
         // Listing pages, in every language, but those that ask not to be indexed.
