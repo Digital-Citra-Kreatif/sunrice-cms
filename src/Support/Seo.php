@@ -346,12 +346,15 @@ final class Seo
     private static function tags(array $seo, string $title, bool $preview, ?string $canonical, array $alternates, string $locale, string $type, bool $ownTitle = false): array
     {
         $site = app(SiteSettings::class);
-        $imageId = is_int($seo['image'] ?? null) ? $seo['image'] : $site->image;
+        $imageId = is_int($seo['image'] ?? null) ? $seo['image'] : null;
         $siteDescription = $site->descriptionIn($locale);
         $ownDescription = is_string($seo['description'] ?? null);
         $description = $ownDescription ? $seo['description'] : (trim($siteDescription) !== '' ? Str::squish($siteDescription) : null);
         $own = is_string($seo['canonical'] ?? null) && SafeUrl::isSafe($seo['canonical']) ? $seo['canonical'] : null;
         $image = $imageId !== null ? self::image($imageId, ($seo['image_from_field'] ?? false) === true, $locale) : null;
+        if ($image === null && $site->image !== null && $site->image !== $imageId) {
+            $image = self::image($site->image, false, $locale);
+        }
 
         return [
             'title' => $site->title($title),
