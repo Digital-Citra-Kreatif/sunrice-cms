@@ -3,7 +3,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ExternalLink, LoaderCircle } from 'lucide-react';
 import { t } from '@imajiner/admin-sdk';
 import { Button, Card, CardContent, CollapsibleCard, LanguageTabs, PageHeader, type PageHeaderMenuItem, useBreadcrumbs, useUnsavedChanges } from '@imajiner/admin-sdk/ui';
-import { FieldInput, Fields } from '@/components/FieldInput.tsx';
+import { FieldInput, Fields, RichTextReadOnly } from '@/components/FieldInput.tsx';
 import { SHARED_FIELD } from '@/components/FieldSections.tsx';
 import { MainLanguage } from '@/components/FieldPresentation.tsx';
 import { VersionConflict } from '@/components/VersionConflict.tsx';
@@ -121,6 +121,7 @@ function PageValuesEdit({ title, breadcrumbs, back, saveUrl, editUrl, params = {
                         <CardContent className="cms:flex cms:flex-col cms:gap-6">
                             {/* Side by side by their widths (lib/width.ts); shared fields say under them where to edit them. */}
                             <MainLanguage.Provider value={mainLocale ? localeName(mainLocale) : null}>
+                            <RichTextReadOnly.Provider value={!writable}>
                             <div className={fieldGrid()}>
                             {fields.filter((field) => isShown(field, { ...values, ...form.data.data })).map((field) => shared.includes(field.handle) ? (
                                 <fieldset key={field.handle} disabled className={`${SHARED_FIELD} ${widthClass(field)}`}>
@@ -133,6 +134,7 @@ function PageValuesEdit({ title, breadcrumbs, back, saveUrl, editUrl, params = {
                                 </div>
                             ))}
                             </div>
+                            </RichTextReadOnly.Provider>
                             </MainLanguage.Provider>
                         </CardContent>
                     </Card>

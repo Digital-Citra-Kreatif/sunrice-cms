@@ -1,5 +1,5 @@
 import { Card, CardContent, cardSummary, CollapsibleCard, CollapsibleCardGroup } from '@imajiner/admin-sdk/ui';
-import { FieldError, FieldInput, Fields, labelOf } from '@/components/FieldInput.tsx';
+import { FieldError, FieldInput, Fields, RichTextReadOnly, labelOf } from '@/components/FieldInput.tsx';
 import { ChangedMarker } from '@/components/EntryStatus.tsx';
 import { FieldHint, HelperText, MainLanguage, SharedHint } from '@/components/FieldPresentation.tsx';
 import { errorsAt, hasErrors } from '@/lib/builder.ts';
@@ -59,6 +59,7 @@ export function FieldSections({ fields, values, onChange, errors, storageKey, sh
     // Shared fields say under them where to edit them, in the main language (SharedHint).
     return (
         <MainLanguage.Provider value={mainLanguage}>
+        <RichTextReadOnly.Provider value={disabled}>
         <CollapsibleCardGroup className="cms:gap-6">
         <div className={fieldGrid('cms:gap-6')}>
             {sections.map((section) => {
@@ -99,9 +100,11 @@ export function FieldSections({ fields, values, onChange, errors, storageKey, sh
                             <HelperText text={section.instructions} className="cms:-mt-1 cms:mb-2" />
                             {/* Shared as a whole: said once here, not under each of its fields. */}
                             {isShared && <SharedHint className="cms:-mt-1 cms:mb-2" />}
+                            <RichTextReadOnly.Provider value={isShared || disabled}>
                             <Fields bare fields={section.fields ?? []} id={`data-${section.handle}`} content errors={isShared ? {} : fieldErrors}
                                 value={value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}}
                                 onChange={(next) => onChange(section.handle, next)} />
+                            </RichTextReadOnly.Provider>
                             <FieldError message={isShared ? undefined : fieldErrors['']} />
                         </fieldset>
                     </CollapsibleCard>
@@ -109,6 +112,7 @@ export function FieldSections({ fields, values, onChange, errors, storageKey, sh
             })}
         </div>
         </CollapsibleCardGroup>
+        </RichTextReadOnly.Provider>
         </MainLanguage.Provider>
     );
 }
