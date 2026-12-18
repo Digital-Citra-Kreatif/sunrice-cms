@@ -1,19 +1,19 @@
-import { a as k, t as s, r as F, j as e } from "./admin-NVqir8Y_.js";
+import { a as k, t as s, r as F, j as e } from "./admin-BXPgN9AC.js";
 import { u as a } from "./ui-BzV6lfEf.js";
-import { F as v } from "./FieldError-BSqEK-Zb.js";
+import { F as v } from "./FieldError-DMt01uTD.js";
 import { T as $ } from "./triangle-alert-CDOdGjCe.js";
-function I(f, u) {
-  const g = {};
+function D(f, g) {
+  const u = {};
   for (const [d, c] of Object.entries(f))
-    d.startsWith(`${u}.`) && c !== void 0 && (g[d.slice(u.length + 1)] = c);
-  return g;
+    d.startsWith(`${g}.`) && c !== void 0 && (u[d.slice(g.length + 1)] = c);
+  return u;
 }
 const O = () => [
   { role: "title", label: s("Meta title"), automatic: s("Automatic (the title)") },
   { role: "description", label: s("Meta description"), automatic: s("Automatic (nothing)") },
   { role: "image", label: s("Share image"), automatic: s("Automatic (nothing)") }
 ], S = "__auto";
-function K({ site: f, siteName: u, envNoindex: g = !1, structured: d, collections: c, taxonomies: j, settingsNav: E }) {
+function K({ site: f, siteName: g, envNoindex: u = !1, structured: d, collections: c, taxonomies: j, settingsNav: E }) {
   a.useBreadcrumbs([{ label: s("Settings"), href: k("settings") }, { label: s("SEO") }]);
   const C = [...c ?? [], ...j ?? []], i = F.useForm({
     site: { ...f },
@@ -23,19 +23,19 @@ function K({ site: f, siteName: u, envNoindex: g = !1, structured: d, collection
   a.useUnsavedChanges(i.isDirty, w);
   const x = (t, m) => i.setData("site", { ...i.data.site, [t]: m }), L = (t, m, b) => i.setData("mappings", i.data.mappings.map((h, N) => N === t ? { ...h, [m]: b } : h)), y = (t, m, b, h, N) => /* @__PURE__ */ e.jsxs(a.CollapsibleCard, { title: m, description: b, titleClassName: "cms:text-base", storageKey: `cms:seo:${t}`, contentClassName: "cms:flex cms:flex-col cms:divide-y cms:divide-border/60", children: [
     h.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: s("None yet.") }),
-    h.map((r, T) => {
-      const p = N + T;
+    h.map((r, I) => {
+      const p = N + I;
       return /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-3 cms:py-4 cms:first:pt-0 cms:last:pb-0", children: [
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:items-baseline cms:justify-between cms:gap-3", children: [
           /* @__PURE__ */ e.jsx("h3", { className: "cms:font-medium", children: r.title }),
           /* @__PURE__ */ e.jsx("span", { className: "cms:text-xs cms:text-muted-foreground", children: r.blueprint ? s("Blueprint: :name", { name: r.blueprint }) : s("No blueprint") })
         ] }),
-        /* @__PURE__ */ e.jsx("div", { className: "cms:grid cms:gap-3 cms:sm:grid-cols-3", children: O().map(({ role: l, label: A, automatic: D }) => /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:min-w-0 cms:flex-col cms:gap-1.5", children: [
-          /* @__PURE__ */ e.jsx(a.Label, { htmlFor: `seo-${p}-${l}`, className: "cms:text-xs", children: A }),
+        /* @__PURE__ */ e.jsx("div", { className: "cms:grid cms:gap-3 cms:sm:grid-cols-3", children: O().map(({ role: l, label: T, automatic: A }) => /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:min-w-0 cms:flex-col cms:gap-1.5", children: [
+          /* @__PURE__ */ e.jsx(a.Label, { htmlFor: `seo-${p}-${l}`, className: "cms:text-xs", children: T }),
           /* @__PURE__ */ e.jsxs(a.Select, { value: i.data.mappings[p]?.[l] || S, onValueChange: (n) => L(p, l, n === S ? "" : n), children: [
             /* @__PURE__ */ e.jsx(a.SelectTrigger, { id: `seo-${p}-${l}`, className: "cms:w-full", children: /* @__PURE__ */ e.jsx(a.SelectValue, {}) }),
             /* @__PURE__ */ e.jsxs(a.SelectContent, { children: [
-              /* @__PURE__ */ e.jsx(a.SelectItem, { value: S, children: D }),
+              /* @__PURE__ */ e.jsx(a.SelectItem, { value: S, children: A }),
               r.options[l].map((n) => /* @__PURE__ */ e.jsx(a.SelectItem, { value: n.value, children: n.label }, n.value))
             ] })
           ] }),
@@ -66,7 +66,7 @@ function K({ site: f, siteName: u, envNoindex: g = !1, structured: d, collection
             /* @__PURE__ */ e.jsx($, { "aria-hidden": "true", className: "cms:mt-px cms:size-3.5 cms:shrink-0" }),
             s("Search engines are asked not to index this site, so it won't appear in Google and other search results. If the site is live, turn this off.")
           ] }),
-          g && /* @__PURE__ */ e.jsxs("p", { role: "status", className: "cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-800 cms:dark:text-amber-300", children: [
+          u && /* @__PURE__ */ e.jsxs("p", { role: "status", className: "cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-800 cms:dark:text-amber-300", children: [
             /* @__PURE__ */ e.jsx($, { "aria-hidden": "true", className: "cms:mt-px cms:size-3.5 cms:shrink-0" }),
             s("SUNRICE_NOINDEX is on in the .env file, so the site is hidden from search engines whatever this says.")
           ] })
@@ -77,7 +77,7 @@ function K({ site: f, siteName: u, envNoindex: g = !1, structured: d, collection
           /* @__PURE__ */ e.jsx(a.Switch, { id: "seo-append", checked: i.data.site.appendName, onCheckedChange: (t) => x("appendName", t) }),
           /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-0.5", children: [
             /* @__PURE__ */ e.jsx(a.Label, { htmlFor: "seo-append", children: s("Add the site name to page titles") }),
-            /* @__PURE__ */ e.jsx("p", { className: "cms:text-xs cms:text-muted-foreground", children: s('The browser tab and search results show ":example". Share previews keep the bare title.', { example: `${s("About")} ${i.data.site.separator || "|"} ${u}` }) })
+            /* @__PURE__ */ e.jsx("p", { className: "cms:text-xs cms:text-muted-foreground", children: s('The browser tab and search results show ":example". Share previews keep the bare title.', { example: `${s("About")} ${i.data.site.separator || "|"} ${g}` }) })
           ] })
         ] }),
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-1.5", children: [
@@ -110,11 +110,12 @@ function K({ site: f, siteName: u, envNoindex: g = !1, structured: d, collection
         /* @__PURE__ */ e.jsx(v, { message: o["site.twitter"] })
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-1.5", children: [
-        /* @__PURE__ */ e.jsx(a.Label, { htmlFor: "seo-image", children: s("Default share image") }),
+        /* @__PURE__ */ e.jsx(a.Label, { id: "seo-image-label", htmlFor: "seo-image-trigger", children: s("Default share image") }),
         /* @__PURE__ */ e.jsx(
           a.MediaPickerInput,
           {
             id: "seo-image",
+            triggerLabelId: "seo-image-label",
             invalid: o["site.image"] !== void 0,
             disabled: !1,
             multiple: !1,
@@ -133,7 +134,7 @@ function K({ site: f, siteName: u, envNoindex: g = !1, structured: d, collection
       {
         sections: d.sections,
         data: i.data.structured,
-        errors: I(o, "structured"),
+        errors: D(o, "structured"),
         storageKey: "cms:seo:structured",
         onChange: (t, m) => i.setData("structured", { ...i.data.structured, [t]: m })
       }

@@ -139,8 +139,8 @@ export default function SeoEdit({ site, siteName, envNoindex = false, structured
                         <FieldError message={errors['site.twitter']} />
                     </div>
                     <div className="cms:flex cms:flex-col cms:gap-1.5">
-                        <Label htmlFor="seo-image">{t('Default share image')}</Label>
-                        <MediaPickerInput id="seo-image" invalid={errors['site.image'] !== undefined} disabled={false} multiple={false} max={null} types={['image']}
+                        <Label id="seo-image-label" htmlFor="seo-image-trigger">{t('Default share image')}</Label>
+                        <MediaPickerInput id="seo-image" triggerLabelId="seo-image-label" invalid={errors['site.image'] !== undefined} disabled={false} multiple={false} max={null} types={['image']}
                             value={form.data.site.image} onChange={(value: number | number[] | null) => setSite('image', typeof value === 'number' ? value : null)} />
                         <p className="cms:text-xs cms:text-muted-foreground">{t('Shown when a page is shared and has no image of its own.')}</p>
                         <FieldError message={errors['site.image']} />
