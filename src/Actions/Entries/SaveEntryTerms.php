@@ -111,14 +111,15 @@ final class SaveEntryTerms
      *
      * @param  list<int>  $ids
      * @param  list<int>|null  $taxonomies  the attached taxonomies' ids, when known
+     * @param  list<int>|null  $lockedLive  the live terms read with the draft under the same transaction's lock
      * @return bool whether they changed
      */
-    public function setDraft(Entry $entry, array $ids, ?array $taxonomies = null): bool
+    public function setDraft(Entry $entry, array $ids, ?array $taxonomies = null, ?array $lockedLive = null): bool
     {
         $taxonomies ??= Ids::of(self::attached($entry)->pluck('id'));
         $draft = self::normal(Ids::of(Term::query()->whereKey($ids)->whereIn('taxonomy_id', $taxonomies)->pluck('id')));
-        $live = self::normal(Ids::of($entry->terms()->whereIn('taxonomy_id', $taxonomies)->pluck('sunrice_terms.id')));
-        $before = self::normal($entry->draftTermIds());
+        $live = self::normal($lockedLive ?? Ids::of($entry->terms()->whereIn('taxonomy_id', $taxonomies)->pluck('sunrice_terms.id')));
+        $before = self::normal($lockedLive === null ? $entry->draftTermIds() : ($entry->draft_terms ?? $live));
         $next = $draft === $live ? null : $draft;
         if ($next !== $entry->draft_terms) {
             DB::table($entry->getTable())->where('id', $entry->id)->update(['draft_terms' => $next === null ? null : json_encode($next, JSON_THROW_ON_ERROR)]);

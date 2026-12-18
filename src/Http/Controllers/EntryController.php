@@ -28,6 +28,7 @@ use Sunrice\Cms\Actions\Entries\PublishEntry;
 use Sunrice\Cms\Actions\Entries\RequestReview;
 use Sunrice\Cms\Actions\Entries\RestoreEntry;
 use Sunrice\Cms\Actions\Entries\RestoreRevision;
+use Sunrice\Cms\Actions\Entries\RevisionDraft;
 use Sunrice\Cms\Actions\Entries\SaveDraft;
 use Sunrice\Cms\Actions\Entries\SaveEntrySettings;
 use Sunrice\Cms\Actions\Entries\SaveEntryTerms;
@@ -503,6 +504,7 @@ final class EntryController
             // Where other content points at it, to show and to warn before it goes.
             'usedBy' => References::usedBy(Reference::ENTRY, $entry->id),
             // A revision restore this session can be undone.
+            'termsVersion' => $entry->trashed() ? null : $taxonomies['termsVersion'],
             'undoRestore' => data_get($request->session()->get(EntryManageController::undoKey($translation)), 'version') === $translation->version ? $translation->id : null,
             // "Translate from …": another language, with machine translation set up.
             'machineTranslate' => ! $translation->isMain() && app(TranslatorFactory::class)->configured() ? $translation->id : null,
@@ -537,7 +539,7 @@ final class EntryController
      * every language, or create one), with the entry's terms of each as
      * the editor shows them (not published yet, else live).
      *
-     * @return array{list: list<array{handle: string, title: string, hierarchical: bool, single: bool}>, terms: array<string, list<int>>, editable: bool, shown: \Illuminate\Database\Eloquent\Collection<int, Taxonomy>}
+     * @return array{list: list<array{handle: string, title: string, hierarchical: bool, single: bool}>, terms: array<string, list<int>>, termsVersion: ?string, editable: bool, shown: \Illuminate\Database\Eloquent\Collection<int, Taxonomy>}
      */
     private static function taxonomies(Request $request, Collection $collection, ?Entry $entry): array
     {
@@ -546,7 +548,7 @@ final class EntryController
         $editable = $entry === null ? Access::entries($user, 'create', $collection) : Access::entries($user, 'update', $collection, $entry);
         $shown = Access::entryTaxonomies($user, $collection, $entry);
         if ($shown->isEmpty()) {
-            return ['list' => [], 'terms' => [], 'editable' => $editable, 'shown' => $shown];
+            return ['list' => [], 'terms' => [], 'termsVersion' => null, 'editable' => $editable, 'shown' => $shown];
         }
         $ids = $entry?->draftTermIds() ?? [];
         $taxonomyOf = SaveEntryTerms::taxonomiesOf($ids);
@@ -560,6 +562,7 @@ final class EntryController
                 'handle' => $taxonomy->handle, 'title' => $taxonomy->title, 'hierarchical' => $taxonomy->hierarchical, 'single' => AttachTaxonomies::single($taxonomy),
             ])->all()),
             'terms' => $terms,
+            'termsVersion' => $editable && $entry !== null ? RevisionDraft::termsVersion($ids) : null,
             'editable' => $editable,
             'shown' => $shown,
         ];
@@ -793,14 +796,14 @@ final class EntryController
         abort_if($translation->entry->collection->trashed(), 404);
         // The entry's terms are every language's: not for translators (as saving).
         $withTerms = Access::entries($request->user(), 'update', $entry->collection, $entry);
-        $version = $request->validate(['version' => ['nullable', 'integer', 'min:1']])['version'] ?? null;
-        // Keep the draft this successful restore replaced, with the version it created.
-        $draft = [
-            'title' => $translation->draft_title, 'slug' => $translation->draft_slug, 'data' => $translation->draft_data,
-            ...($withTerms ? ['terms' => $translation->entry->draftTermIds()] : []),
-        ];
-        $restore->handle($revision, $withTerms, is_numeric($version) ? (int) $version : null);
-        $request->session()->put(EntryManageController::undoKey($translation), $draft + ['version' => $translation->version]);
+        $input = $request->validate([
+            'version' => ['nullable', 'integer', 'min:1'],
+            'terms_version' => ['nullable', 'string', 'size:64'],
+        ]);
+        $version = $input['version'] ?? null;
+        $termsVersion = $input['terms_version'] ?? null;
+        $snapshot = $restore->restoreAndSnapshot($revision, $withTerms, is_numeric($version) ? (int) $version : null, is_string($termsVersion) ? $termsVersion : null);
+        $request->session()->put(EntryManageController::undoKey($translation), $snapshot);
 
         return back()->with('success', 'The revision is in the draft now. Publish it to put it on the site.');
     }

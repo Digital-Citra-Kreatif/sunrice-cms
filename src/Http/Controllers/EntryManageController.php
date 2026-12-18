@@ -179,8 +179,12 @@ final class EntryManageController
             throw ValidationException::withMessages(['version' => __('Someone else saved this entry after you opened it. Reload to see their changes.')]);
         }
         // The entry's terms are every language's: only for those who may edit the whole entry (as saving).
-        $terms = is_array($draft['terms'] ?? null) && Access::entries($request->user(), 'update', $entry->collection, $entry) ? array_values(array_filter($draft['terms'], is_int(...))) : null;
-        $putBack->handle($translation, ['title' => $draft['title'], 'slug' => $draft['slug'], 'data' => $draft['data'], ...($terms !== null ? ['terms' => $terms] : [])], $draft['version']);
+        $snapshot = ['title' => $draft['title'], 'slug' => $draft['slug'], 'data' => $draft['data']];
+        if (is_array($draft['terms'] ?? null) && is_string($draft['terms_version'] ?? null) && Access::entries($request->user(), 'update', $entry->collection, $entry)) {
+            $snapshot['terms'] = array_values(array_filter($draft['terms'], is_int(...)));
+            $snapshot['terms_version'] = $draft['terms_version'];
+        }
+        $putBack->handle($translation, $snapshot, $draft['version']);
         $request->session()->forget($key);
 
         return back()->with('success', 'Your previous draft is back.');

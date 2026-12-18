@@ -30,22 +30,48 @@ final class RestoreRevision
 
     public function handle(Revision $revision, bool $withTerms = true, ?int $version = null): void
     {
+        $this->restoreAndSnapshot($revision, $withTerms, $version, null);
+    }
+
+    /**
+     * @internal The snapshot to undo this restore, captured alongside the writes.
+     *
+     * @return array{title: string, slug: string, data: array<string, mixed>, version: int, terms?: list<int>, terms_version?: string}
+     */
+    public function restoreAndSnapshot(Revision $revision, bool $withTerms, ?int $version, ?string $termsVersion): array
+    {
         $translation = $revision->translation;
-        EntryInput::write(function () use ($revision, $translation, $withTerms, $version): void {
+        $snapshot = EntryInput::write(function () use ($revision, $translation, $withTerms, $version, $termsVersion): array {
             RevisionDraft::lock($translation, $version ?? $translation->version);
+            $before = $withTerms ? RevisionDraft::lockTerms($translation->entry) : ['draft' => [], 'live' => []];
+            $terms = $withTerms ? ($revision->terms !== null ? array_values(array_filter($revision->terms, is_int(...))) : self::fromFields($translation, $revision->data, $before['draft'])) : null;
+            if ($terms !== null) {
+                RevisionDraft::checkTerms($before['draft'], $termsVersion);
+            }
+            $draft = [
+                'title' => $translation->draft_title,
+                'slug' => $translation->draft_slug,
+                'data' => $translation->draft_data,
+                'version' => $translation->version + 1,
+            ];
             $taken = EntryInput::taken($revision->slug, $translation->collection_id, $translation->locale, $translation->id);
             $translation->fill([
                 'draft_title' => $revision->title,
                 'draft_slug' => $taken ? $translation->draft_slug : $revision->slug,
                 'draft_data' => $translation->ownData($revision->data),
-                'version' => $translation->version + 1,
+                'version' => $draft['version'],
             ])->save();
-            $terms = $withTerms ? ($revision->terms !== null ? array_values(array_filter($revision->terms, is_int(...))) : self::fromFields($translation, $revision->data)) : null;
-            if ($terms !== null) {
-                $this->terms->setDraft($translation->entry, $terms);
+            if ($terms !== null && $this->terms->setDraft($translation->entry, $terms, lockedLive: $before['live'])) {
+                $draft['terms'] = $before['draft'];
+                $after = $translation->entry->hasUnpublishedTerms() ? $translation->entry->draftTermIds() : $before['live'];
+                $draft['terms_version'] = RevisionDraft::termsVersion($after);
             }
+
+            return $draft;
         });
         $this->activity->record('reverted', 'entry', $translation->entry, $revision->title, ['locale' => $translation->locale, 'revision' => $revision->id]);
+
+        return $snapshot;
     }
 
     /**
@@ -55,9 +81,10 @@ final class RestoreRevision
      * theirs. Null when it has no such field: the terms stay as they are.
      *
      * @param  array<string, mixed>|null  $data
+     * @param  list<int>  $current
      * @return list<int>|null
      */
-    private static function fromFields(EntryTranslation $translation, ?array $data): ?array
+    private static function fromFields(EntryTranslation $translation, ?array $data, array $current): ?array
     {
         if (! is_array($data) || ! $translation->isMain()) {
             return null;
@@ -74,7 +101,6 @@ final class RestoreRevision
         if ($chosen === []) {
             return null;
         }
-        $current = $translation->entry->draftTermIds();
         $of = SaveEntryTerms::taxonomiesOf([...$current, ...array_merge(...array_values($chosen))]);
         $keep = array_filter($current, fn (int $id): bool => ! isset($chosen[$of[$id] ?? 0]));
         $picked = [];

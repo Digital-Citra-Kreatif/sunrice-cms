@@ -100,6 +100,7 @@ interface Props {
     /** Where other content points at this entry (entries, terms, global sets). */
     usedBy?: UsedBy[];
     /** This translation's id when a revision restore this session can be undone. */
+    termsVersion?: string | null;
     undoRestore?: number | null;
     /** This translation's id when it can be machine-translated from the main language ("Translate from …"). */
     machineTranslate?: number | null;
@@ -161,7 +162,7 @@ function EntryEditorSession(props: Props) {
     return <EntryEditor key={snapshot.formKey} {...props} resetForm={resetForm} />;
 }
 
-function EntryEditor({ collection, fields, locales = [], shared = [], sharedValues = {}, entry, values, revisions, comments, termLabels, usedBy = [], undoRestore = null, machineTranslate = null, machineTranslateMissing = false, settings, taxonomies = [], blueprints = [], blueprintUrl = null, homepage, redirectsUrl = null, templates = null, templateChoices, links = [], cards = [], can, resetForm }: Props & { resetForm: () => void }) {
+function EntryEditor({ collection, fields, locales = [], shared = [], sharedValues = {}, entry, values, revisions, comments, termLabels, usedBy = [], termsVersion = null, undoRestore = null, machineTranslate = null, machineTranslateMissing = false, settings, taxonomies = [], blueprints = [], blueprintUrl = null, homepage, redirectsUrl = null, templates = null, templateChoices, links = [], cards = [], can, resetForm }: Props & { resetForm: () => void }) {
     const list = adminUrl(`cms/collections/${collection.handle}/entries`);
     const url = entry ? adminUrl(`cms/entries/${entry.id}`) : list;
     const { cmsEditor } = usePage<{ cmsEditor?: { entry?: EntryLabels } }>().props;
@@ -179,6 +180,7 @@ function EntryEditor({ collection, fields, locales = [], shared = [], sharedValu
     const [sharing, setSharing] = React.useState(false);
     const [sendingBack, setSendingBack] = React.useState(false);
 
+    const [loadedTermsVersion] = React.useState(termsVersion);
     const [loadedTerms] = React.useState<TermsByTaxonomy>(() => Array.isArray(values.terms) || !values.terms ? {} : values.terms);
     const form = useForm<FormData>({
         ...values, seo: values.seo ?? {}, terms: loadedTerms, locale: entry?.locale ?? null, version: entry?.version ?? null, publish: false, published_at: null,
@@ -575,7 +577,7 @@ function EntryEditor({ collection, fields, locales = [], shared = [], sharedValu
                                                 <Button type="button" variant="ghost" size="sm" onClick={() => setComparing(revision)}>{t('Compare')}</Button>
                                                 {can.update && !entry.trashed && (
                                                     <Button type="button" variant="ghost" size="sm"
-                                                        onClick={() => router.post(adminUrl(`cms/entries/${entry.id}/revisions/${revision.id}/restore`), { version: form.data.version }, { preserveScroll: true })}>
+                                                        onClick={() => router.post(adminUrl(`cms/entries/${entry.id}/revisions/${revision.id}/restore`), { version: form.data.version, terms_version: can.terms ? loadedTermsVersion : null }, { preserveScroll: true })}>
                                                         {t('Restore')}
                                                     </Button>
                                                 )}
