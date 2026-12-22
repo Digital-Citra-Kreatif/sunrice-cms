@@ -272,7 +272,7 @@ final class RouteConflicts
         }
         $page = $slug === null ? null : ($at[$slug] ?? null);
 
-        return $page === null || $name === null ? null : ['page' => $name, 'url' => Locales::prefix($locale).$page['path'], 'title' => $page['label']];
+        return $page === null ? null : ['page' => $name, 'url' => Locales::prefix($locale).$page['path'], 'title' => $page['label']];
     }
 
     /** @param  array{page: string, url: string, title: string}  $landing */

@@ -57,7 +57,7 @@ final class EntryRevisions extends CmsTool
         $revision = Revision::query()->with('translation.entry.collection', 'translation.entry.translations')->find($args['revision_id'] ?? 0);
         $translation = $revision?->translation;
         $entry = $translation?->entry;
-        if ($revision === null || $translation === null || $entry === null || $entry->collection->trashed() || ! $this->may('view', $entry->collection) || ($entry->trashed() && ! $this->may('delete', $entry->collection, $entry)) || (isset($args['id']) && $args['id'] !== $entry->id)) {
+        if ($entry === null || $entry->collection->trashed() || ! $this->may('view', $entry->collection) || ($entry->trashed() && ! $this->may('delete', $entry->collection, $entry)) || (isset($args['id']) && $args['id'] !== $entry->id)) {
             return Response::error('No such revision. "list" lists an entry\'s revisions.');
         }
         if ($action === 'show') {
