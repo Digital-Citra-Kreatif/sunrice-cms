@@ -21,7 +21,6 @@ use Sunrice\Admin\Resources\Forms\Form as SettingsForm;
 use Sunrice\Cms\Actions\Blueprints\SaveBlueprint;
 use Sunrice\Cms\Actions\Collections\SaveCollection;
 use Sunrice\Cms\Actions\Collections\SaveListing;
-use Sunrice\Cms\Actions\Entries\ChangeBlueprint;
 use Sunrice\Cms\Actions\Entries\CreateEntry;
 use Sunrice\Cms\Actions\Entries\CreateTranslation;
 use Sunrice\Cms\Actions\Entries\PublishEntry;
@@ -767,14 +766,10 @@ final class StructureImporter
             $data = $this->resolved(is_array($translation['data'] ?? null) ? $translation['data'] : [], $notes, $toCome);
             $input = ['title' => $translation['title'] ?? null, 'slug' => $translation['slug'] ?? null, ...self::content($data)];
             if ($entry === null) {
-                $saved = app(CreateEntry::class)->handle($collection, $input + ['locale' => $locale]);
+                // With its own blueprint, if the collection offers it.
+                $blueprint = in_array($item['blueprint'] ?? null, $collection->allowedBlueprints(), true) ? $item['blueprint'] : null;
+                $saved = app(CreateEntry::class)->handle($collection, $input + ['locale' => $locale, 'blueprint' => $blueprint]);
                 $entry = $saved->entry;
-                // Its own blueprint, if the collection offers it: then its fields are written.
-                $blueprint = is_string($item['blueprint'] ?? null) ? $item['blueprint'] : null;
-                if ($blueprint !== null && $blueprint !== $collection->blueprint && in_array($blueprint, $collection->allowedBlueprints(), true)) {
-                    app(ChangeBlueprint::class)->handle($entry, $blueprint);
-                    $saved = app(SaveDraft::class)->handle($saved->fresh() ?? $saved, $input);
-                }
                 $entry->setRelation('collection', $collection);
                 // Its terms (taxonomy => slugs); files written before entries had their own: those of its terms fields.
                 $terms = is_array($validated['terms'] ?? null) ? $validated['terms'] : (array_key_exists('draft_terms', $validated) ? null : self::termsFromFields($entry, $data));

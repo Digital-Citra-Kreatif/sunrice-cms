@@ -19,7 +19,8 @@ use Sunrice\Cms\Support\Seo;
 /**
  * Creates an entry as a draft. Input: title, slug (made from the title
  * when empty), data (the blueprint's fields), locale (the main language
- * when left out), parent_id (in a hierarchical collection; see
+ * when left out), blueprint (one the collection offers; its own when left
+ * out), parent_id (in a hierarchical collection; see
  * SaveEntrySettings::parent()) and terms (taxonomy handle => term ids or
  * slugs, of the taxonomies attached to the collection; see
  * SaveEntryTerms). The signed-in user is its author. Listeners of
@@ -46,7 +47,13 @@ final class CreateEntry
         if (! is_string($locale) || ! Locales::has($locale)) {
             throw ValidationException::withMessages(['locale' => __('Choose one of the site\'s languages: :languages.', ['languages' => implode(', ', Locales::all())])]);
         }
-        $schema = $collection->schema();
+        $blueprint = $input['blueprint'] ?? null;
+        if ($blueprint !== null && (! is_string($blueprint) || ! in_array($blueprint, $collection->allowedBlueprints(), true))) {
+            throw ValidationException::withMessages(['blueprint' => __('The collection :title doesn\'t offer that blueprint.', ['title' => $collection->title])]);
+        }
+        // The collection's own is stored as none, so the entry follows it if it changes.
+        $blueprint = $blueprint === $collection->blueprint ? null : $blueprint;
+        $schema = $collection->schemaFor($blueprint);
         $data = EntryInput::merge($schema, $schema->defaults(), $input['data'] ?? null);
         // Listeners may change what's saved, or refuse it; what they leave is validated below.
         event($saving = new EntrySaving($collection, $locale, null, $input['title'] ?? null, $input['slug'] ?? null, $data));
@@ -55,13 +62,14 @@ final class CreateEntry
         $input['slug'] = $saving->slug;
 
         // The slug check and the write in one transaction: see EntryInput::write().
-        $translation = EntryInput::write(function () use ($collection, $locale, $schema, $input, $data): EntryTranslation {
+        $translation = EntryInput::write(function () use ($collection, $locale, $blueprint, $schema, $input, $data): EntryTranslation {
             $values = EntryInput::validate($schema, $input['title'], $input['slug'], $data, $collection->id, $locale, null);
             if (($seo = Seo::validate($input[Seo::KEY] ?? null)) !== null) {
                 $values['data'][Seo::KEY] = $seo;
             }
             $id = Auth::id();
             $entry = new Entry(['collection_id' => $collection->id, 'author_id' => is_int($id) ? $id : null, 'sort_order' => MoveEntry::last($collection->id)]);
+            $entry->blueprint = $blueprint;
             if (($input['parent_id'] ?? null) !== null) {
                 $entry->setRelation('collection', $collection);
                 $entry->parent_id = SaveEntrySettings::parent($entry, $input['parent_id'])?->id;
