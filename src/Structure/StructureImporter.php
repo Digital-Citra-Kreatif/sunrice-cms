@@ -121,7 +121,7 @@ final class StructureImporter
     /** Not carried: the patterns this site's languages had before, which redirect here (HasLanguageRoutes). */
     public const NOT_CARRIED = ['previous_routes'];
 
-    public const FORM = ['handle', 'title', 'blueprint', 'notify', 'notify_roles', 'message', 'redirect_url', 'per_minute', 'captcha', 'translations'];
+    public const FORM = ['handle', 'title', 'blueprint', 'notify', 'notify_roles', 'receipt_field', 'message', 'redirect_url', 'per_minute', 'captcha', 'translations'];
 
     private const HANDLE = ['required', 'string', 'max:64', 'regex:/^[a-z][a-z0-9_]*$/'];
 
@@ -688,6 +688,7 @@ final class StructureImporter
             'notify.*' => ['email'],
             'notify_roles' => ['nullable', 'array', 'max:50'],
             'notify_roles.*' => ['string', 'max:255'],
+            'receipt_field' => ['nullable', 'string', 'max:100', 'regex:/^[a-z][a-z0-9_]*$/D'],
             'message' => ['nullable', 'string', 'max:1000'],
             'redirect_url' => ['nullable', 'string', 'max:2000', SafeUrl::rule()],
             'per_minute' => ['nullable', 'integer', 'min:1', 'max:1000'],

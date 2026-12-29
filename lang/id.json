@@ -1,4 +1,13 @@
 {
+    "Choose a text field with email validation.": "Pilih kolom teks dengan validasi email.",
+    "(files download there, once you're signed in).": "(masuk untuk mengunduh file).",
+    ", from": ", dari",
+    "Email field for receipts": "Kolom email untuk konfirmasi",
+    "Email notifications": "Notifikasi email",
+    "Leave blank to turn off receipts. Enter the handle of a text field with email validation. Receipts never include answers or files.": "Kosongkan untuk menonaktifkan konfirmasi. Isi dengan handle kolom teks yang memakai validasi email. Jawaban dan file tidak disertakan.",
+    "See the :form submissions": "Lihat kiriman :form",
+    "Someone sent the": "Ada kiriman formulir",
+    "form in": "dalam bahasa",
     "\":code\" isn't one of the site's languages (:languages). Add it in Settings → Languages first.": "\":code\" bukan salah satu bahasa situs (:languages). Tambahkan dulu di Pengaturan → Bahasa.",
     "\":field\" isn't a field :owner can use for that.": "\":field\" bukan field yang bisa dipakai :owner untuk itu.",
     "\":handle\" is used by content itself; choose another handle.": "\":handle\" dipakai oleh konten itu sendiri; pilih handle lain.",

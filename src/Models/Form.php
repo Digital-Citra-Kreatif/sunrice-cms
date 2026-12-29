@@ -27,6 +27,7 @@ use Sunrice\Cms\Support\SiteRecords;
  * @property string|null $blueprint
  * @property list<string>|null $notify
  * @property list<string>|null $notify_roles role names whose members are emailed too
+ * @property string|null $receipt_field text field with email validation for an optional receipt
  * @property string|null $message the thank-you message, in the main language (successMessage() for the others)
  * @property array<string, array<string, string>>|null $translations the thank-you message in the other languages: {"id": {"message": "Terima kasih"}}
  * @property bool $captcha visitors pass the captcha to send it

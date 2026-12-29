@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="{{ app()->getLocale() }}" dir="ltr">
 <body style="font-family: sans-serif; color: #111;">
     <x-sunrice-admin::mail-brand />
-    <p>Someone sent the <strong>{{ $form->title }}</strong> form in {{ $language }}@if ($page), from <a href="{{ $page }}">{{ $page }}</a>@endif:</p>
+    @isset($intro){{ $intro }}@endisset
+    <p>{{ __("Someone sent the") }} <strong>{{ $form->title }}</strong> {{ __("form in") }} {{ $language }}@if ($page){{ __(", from") }} <a href="{{ $page }}">{{ $page }}</a>@endif:</p>
     <table cellpadding="6" style="border-collapse: collapse;">
         @foreach ($rows as $row)
             <tr>
@@ -15,6 +16,6 @@
             </tr>
         @endforeach
     </table>
-    <p><a href="{{ $admin }}">See the {{ $form->title }} submissions</a> (files download there, once you're signed in).</p>
+    <p><a href="{{ $admin }}">{{ __("See the :form submissions", ['form' => $form->title]) }}</a> {{ __("(files download there, once you're signed in).") }}</p>
 </body>
 </html>

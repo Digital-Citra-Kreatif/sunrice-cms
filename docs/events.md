@@ -59,7 +59,7 @@ Restoring a revision, discarding changes, putting back a draft and changing an e
 | Event | When | Properties | Can stop |
 | --- | --- | --- | --- |
 | `FormSubmitting` | A visitor sent a form, before it's checked and kept (`SubmitForm`). | `form`, `locale`; mutable `data` (the form's fields by handle, as sent; files as `UploadedFile`; only the form's fields are kept) | Yes: key errors by field handle (`email` or `data.email`) to show them by the field |
-| `FormSubmitted` | The submission was kept and the form's emails queued. | `submission` (`->form`, `->data`) | |
+| `FormSubmitted` | The submission was kept and eligible [CMS notifications](forms.md#email-notifications) scheduled. This remains an extension hook after commit. Replaying it does not send the built-in mail. | `submission` (`->form`, `->data`) | |
 | `CommentPosting` | A visitor's comment, once their input passed the checks, before it's kept (`PostComment`). | `entry`, `parent` (the comment it answers), `authorName`, `authorEmail` (a guest's), `locale`; mutable `body` and `status` (`Comment::APPROVED`, `PENDING` or `SPAM`: what Settings → Comments decided) | Yes: under `body` |
 | `CommentPosted` | A comment was kept: a visitor's (`source` "site"; `$comment->status` says whether it's approved or held) or a moderator's reply from the admin (`ReplyToComment`). | `comment` | |
 | `CommentStatusChanged` | A moderator approved a comment, held it again or marked it spam (`SetCommentStatus`; also when replying approves a held one). | `comment`, `previous` | |

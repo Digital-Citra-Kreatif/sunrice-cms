@@ -11,6 +11,7 @@
         "intervention/image": "^3.0",
         "symfony/html-sanitizer": "^7.3 || ^8.0",
         "spatie/laravel-honeypot": "^4.5",
+        "sunrice/notifications": "^0.1.1",
         "sunrice/admin": "self.version"
     },
     "suggest": {

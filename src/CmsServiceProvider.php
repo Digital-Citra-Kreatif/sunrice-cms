@@ -37,6 +37,7 @@ use Sunrice\Cms\Fields\Types;
 use Sunrice\Cms\Models\EntryTranslation;
 use Sunrice\Cms\Models\GlobalValue;
 use Sunrice\Cms\Models\TermTranslation;
+use Sunrice\Notifications\Registry;
 use Throwable;
 
 /**
@@ -50,6 +51,7 @@ final class CmsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->callAfterResolving(Registry::class, Notifications\FormEmail::register(...));
         // Key by key at every depth, so a config file published on an older version gets the keys added since.
         PackageConfig::merge($this->app, dirname(__DIR__).'/config/sunrice-cms.php', 'sunrice-cms', whole: ['locale_names', 'locale_prefixes', 'site.headers', 'site.csp.sources']);
         $this->app->singleton(FieldTypes::class, fn (): FieldTypes => (new FieldTypes)->register(

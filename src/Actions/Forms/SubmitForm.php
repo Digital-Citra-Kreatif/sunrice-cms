@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Sunrice\Cms\Actions\Forms;
 
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -13,11 +12,10 @@ use Sunrice\Cms\Actions\Entries\EntryInput;
 use Sunrice\Cms\Events\FormSubmitted;
 use Sunrice\Cms\Events\FormSubmitting;
 use Sunrice\Cms\Fields\Types\FileField;
-use Sunrice\Cms\Mail\SubmissionReceived;
 use Sunrice\Cms\Models\Form;
 use Sunrice\Cms\Models\Submission;
+use Sunrice\Cms\Notifications\FormEmail;
 use Sunrice\Cms\Support\Locales;
-use Sunrice\Cms\Support\RoleMembers;
 
 /**
  * Keeps what a visitor sent with a form, checked against its fields (files
@@ -103,11 +101,8 @@ final class SubmitForm
             'referrer' => $visitor && $referrer !== null && preg_match('#^https?://#i', $referrer) === 1 ? self::cut($referrer, 2000) : null,
         ]);
 
-        $addresses = array_values(array_filter($form->notify ?? [], fn (string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false));
-        // One email each, to the addresses and the roles' members: the addresses aren't shown to each other.
-        foreach (array_unique([...$addresses, ...RoleMembers::emails($form->notify_roles ?? [])]) as $address) {
-            Mail::to($address)->queue(new SubmissionReceived($submission));
-        }
+        $submission->setRelation('form', $form);
+        FormEmail::submission($submission);
         FormSubmitted::dispatch($submission);
 
         return $submission;

@@ -6,6 +6,7 @@ namespace Sunrice\Cms\Admin;
 
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 use Sunrice\Admin\Resources\Forms\CheckboxList;
 use Sunrice\Admin\Resources\Forms\Form;
 use Sunrice\Admin\Resources\Forms\ListInput;
@@ -19,6 +20,7 @@ use Sunrice\Admin\Resources\Resource;
 use Sunrice\Admin\Resources\Tables\Column;
 use Sunrice\Admin\Resources\Tables\Table;
 use Sunrice\Cms\Models\Form as FormModel;
+use Sunrice\Cms\Notifications\Recipients;
 use Sunrice\Cms\Support\Access;
 use Sunrice\Cms\Support\CaptchaHelp;
 use Sunrice\Cms\Support\Locales;
@@ -80,6 +82,8 @@ final class FormResource extends Resource
                 CheckboxList::make('notify_roles')->label('Also email roles')
                     ->verbatim()->options(fn (): array => RoleMembers::options())
                     ->help('Everyone with these roles also gets each submission.'),
+                TextInput::make('receipt_field')->label('Email field for receipts')->maxLength(100)->rules(['regex:/^[a-z][a-z0-9_]*$/D'])
+                    ->help('Leave blank to turn off receipts. Enter the handle of a text field with email validation. Receipts never include answers or files.'),
             ]),
             Section::make('After sending')->columns(2)->schema([
                 Textarea::make('message')->span(2)->label('Thank-you message')->rows(2)->maxLength(1000)
@@ -98,6 +102,14 @@ final class FormResource extends Resource
                 CaptchaHelp::toggle(Toggle::make('captcha')->label('Require a captcha'), 'Visitors prove they\'re not a robot, with :provider.'),
             ]),
         ]);
+    }
+
+    public static function validateRecord(Model $record, array $input, string $operation): void
+    {
+        $handle = $input['receipt_field'] ?? null;
+        if (is_string($handle) && $handle !== '' && ! Recipients::acceptsReceipts(new FormModel(['blueprint' => $input['blueprint'] ?? null]), $handle)) {
+            throw ValidationException::withMessages(['receipt_field' => __('Choose a text field with email validation.')]);
+        }
     }
 
     /** The list's menu: where submissions are read. */

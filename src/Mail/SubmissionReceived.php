@@ -34,7 +34,7 @@ final class SubmissionReceived extends Mailable
         $email = $this->submission->data['email'] ?? null;
         $replyTo = is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? [new Address($email)] : [];
 
-        return new Envelope(subject: 'New submission: '.Str::limit($this->submission->form->title, 100), replyTo: $replyTo);
+        return new Envelope(subject: $this->subject ?: 'New submission: '.Str::limit($this->submission->form->title, 100), replyTo: $replyTo);
     }
 
     public function content(): Content
