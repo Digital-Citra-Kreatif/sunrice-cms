@@ -9,10 +9,10 @@ import { TermsPicker } from '@/components/TermsPicker.tsx';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
     Badge, Button, Card, Checkbox, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel,
-    DropdownMenuSeparator, DropdownMenuTrigger, Label, PageHeader, Popover, PopoverContent, PopoverTrigger, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Table,
+    DropdownMenuSeparator, DropdownMenuTrigger, formatDateTime, Label, PageHeader, Popover, PopoverContent, PopoverTrigger, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Table,
     TableBody, TableCell, TableHead, TableHeader, TableRow, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs, useConfirm, useTablePreferences,
 } from '@imajiner/admin-sdk/ui';
-import { type EntryLocale, type EntryStatus, formatDate, localeName, statusLabel } from '@/lib/entries.ts';
+import { type EntryLocale, type EntryStatus, localeName, statusLabel } from '@/lib/entries.ts';
 import { EntryStatusBadges } from '@/components/EntryStatus.tsx';
 import {
     activeFilters, type EntryListQuery, entryListParams, entryListQueryString, INLINE_FILTERS, menuFiltersSet, nextSort, sortDirection,
@@ -169,7 +169,7 @@ function EntryList({
         ? (can?.delete ? [{ action: 'restore', label: t('Restore') }, { action: 'delete', label: t('Permanently delete'), danger: true }] : [])
         : [
             ...(can?.publish ? [{ action: 'publish', label: t('Publish') }, { action: 'unpublish', label: t('Unpublish') }] : []),
-            ...(can?.delete ? [{ action: 'trash', label: t('Move to the trash'), danger: true }] : []),
+            ...(can?.delete ? [{ action: 'trash', label: t('Move to trash'), danger: true }] : []),
         ];
     const runBulk = (action: string, label: string, danger = false) => {
         const go = () => router.post(`${base}/bulk`, { action, ids: selected }, { preserveScroll: true });
@@ -271,7 +271,7 @@ function EntryList({
                         </SelectContent>
                     </Select>
                 )}
-                {filtered && <Button variant="ghost" size="sm" onClick={clearFilters}><X /> {t('Clear')}</Button>}
+                {filtered && <Button variant="ghost" size="sm" onClick={clearFilters}><X /> {t('Clear filters')}</Button>}
                 </div>
                 <div className="cms:flex cms:flex-none cms:flex-wrap cms:items-center cms:gap-2 cms:md:ml-auto">
                     {selected.length > 0 && bulkActions.length > 0 && (
@@ -424,7 +424,7 @@ function EntryList({
                     </div>
                     {entries.lastPage > 1 && (
                         <div className="cms:flex cms:items-center cms:gap-2">
-                            <span>{t('Page :page of :last', { page: entries.currentPage, last: entries.lastPage })}</span>
+                            <span>{t('Page :page of :pages', { page: entries.currentPage, pages: entries.lastPage })}</span>
                             <Button variant="outline" size="icon" className="cms:size-8" aria-label={t('Previous page')} disabled={!entries.prev_page_url}
                                 onClick={() => entries.prev_page_url && router.get(entries.prev_page_url, {}, { preserveScroll: true })}><ChevronLeft className="cms:rtl:-scale-x-100" /></Button>
                             <Button variant="outline" size="icon" className="cms:size-8" aria-label={t('Next page')} disabled={!entries.next_page_url}
@@ -491,11 +491,11 @@ function CellValue({ row, column }: { row: Row; column: Column }) {
         case 'author':
             return <>{row.author ?? '—'}</>;
         case 'published_at':
-            return <>{formatDate(row.publishedAt)}</>;
+            return <>{formatDateTime(row.publishedAt)}</>;
         case 'updated_at':
-            return <>{formatDate(row.updatedAt)}</>;
+            return <>{formatDateTime(row.updatedAt)}</>;
         case 'created_at':
-            return <>{formatDate(row.createdAt)}</>;
+            return <>{formatDateTime(row.createdAt)}</>;
         default:
             return <span title={row.cells[column.key] ?? undefined}>{row.cells[column.key] ?? '—'}</span>;
     }
@@ -518,7 +518,7 @@ function EmptyState({ trashed, filtered, canCreate, createUrl, onClear }: { tras
     if (filtered) {
         return (
             <div className="cms:flex cms:flex-col cms:items-center cms:gap-2">
-                <span>{t('Nothing matches these filters.')}</span>
+                <span>{t('Nothing matches.')}</span>
                 <Button variant="outline" size="sm" onClick={onClear}><X /> {t('Clear filters')}</Button>
             </div>
         );

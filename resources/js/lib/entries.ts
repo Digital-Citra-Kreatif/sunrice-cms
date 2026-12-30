@@ -6,16 +6,6 @@ export function statusLabel(status: EntryStatus): string {
     return { draft: t('Draft'), scheduled: t('Scheduled'), published: t('Live') }[status];
 }
 
-/** An ISO date as the reader's local date and time ("19 Oct 2026, 14:30"), or "—". */
-export function formatDate(iso: string | null | undefined, locale?: string): string {
-    if (!iso) return '—';
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return '—';
-
-    // The 24-hour clock, as the date picker's time.
-    return date.toLocaleString(locale ?? (document.documentElement.lang || undefined), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-}
-
 /**
  * Where "Publish on a date" starts: the date it's scheduled for, when that's
  * still to come; else tomorrow, on the hour (never an old publish date).

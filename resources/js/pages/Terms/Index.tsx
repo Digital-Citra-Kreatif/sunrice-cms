@@ -4,7 +4,7 @@ import { ExternalLink, LayoutTemplate, ListTree, MoreHorizontal, Pencil, Plus, R
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
     Button, Card, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-    DropdownMenuSeparator, DropdownMenuTrigger, Input, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+    DropdownMenuSeparator, DropdownMenuTrigger, formatDate, Input, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
     SortableHandle, type SortableHandleProps, SortableList, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
 import { localeName } from '@/lib/entries.ts';
@@ -118,7 +118,7 @@ export default function TermsIndex({ taxonomy, taxonomies, terms, locales, local
             </div>
             <code className="cms:hidden cms:truncate cms:text-xs cms:text-muted-foreground cms:md:block">{term.slug ?? '—'}</code>
             <span className="cms:hidden cms:text-sm cms:text-muted-foreground cms:tabular-nums cms:md:block">{term.entries ?? 0}</span>
-            <span className="cms:hidden cms:text-sm cms:text-muted-foreground cms:md:block">{formatDay(term.createdAt)}</span>
+            <span className="cms:hidden cms:text-sm cms:text-muted-foreground cms:md:block">{formatDate(term.createdAt)}</span>
             <div className="cms:flex cms:justify-end">
                 {trashed ? (
                     <div className="cms:flex cms:gap-1">
@@ -231,11 +231,3 @@ export default function TermsIndex({ taxonomy, taxonomies, terms, locales, local
 }
 
 const GRID = 'cms:grid cms:items-center cms:gap-3 cms:grid-cols-[1.5rem_1fr_2.5rem] cms:md:grid-cols-[1.5rem_minmax(0,2fr)_minmax(0,1.2fr)_5rem_7rem_2.5rem]';
-
-/** "19 Oct 2026", or "—". */
-function formatDay(iso: string | null | undefined): string {
-    if (!iso) return '—';
-    const date = new Date(iso);
-
-    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-}

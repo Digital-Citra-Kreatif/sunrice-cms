@@ -1,4 +1,4 @@
-import { j as c, t as l, s as xe, n as we, r as ye, a as ve } from "./admin-CltB23sR.js";
+import { j as c, t as l, s as xe, m as we, r as ye, a as ve } from "./admin-BZq1ckGx.js";
 import { c as ee, u as b, _ as u } from "./ui-BzV6lfEf.js";
 import { C as je } from "./check-Cvm5ZpBE.js";
 import { S as Ne } from "./search-Dj4j-7U0.js";
@@ -33,9 +33,9 @@ function Ge(e, s) {
 function Qe(e) {
   return e === "" ? null : e;
 }
-function Xe(e) {
-  const s = typeof e == "number" ? e : typeof e == "string" && e.trim() !== "" ? Number(e) : NaN;
-  return !Number.isFinite(s) || Math.abs(s) < 1e4 ? null : new Intl.NumberFormat("en", { maximumFractionDigits: 20 }).format(s);
+function Xe(e, s = typeof document > "u" ? "en" : document.documentElement.lang || void 0) {
+  const n = typeof e == "number" ? e : typeof e == "string" && e.trim() !== "" ? Number(e) : NaN;
+  return !Number.isFinite(n) || Math.abs(n) < 1e4 ? null : new Intl.NumberFormat(s, { maximumFractionDigits: 20 }).format(n);
 }
 function Ze(e, s, n, r) {
   return s || e.some((i) => ["none", ""].includes(i.label.trim().toLowerCase()) || i.value.trim().toLowerCase() === "none") ? !1 : !n || !r;

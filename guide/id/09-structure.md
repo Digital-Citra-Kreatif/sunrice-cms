@@ -25,7 +25,7 @@ Field **Fieldset** menaruh field-field fieldset itu di tempatnya, seolah-olah mi
 
 ## Koleksi
 
-**Koleksi** adalah jenis konten: *Pages*, *Blog*, *Produk*, *Acara*. **Struktur → Koleksi** menampilkannya; **Tambah koleksi** membuat yang baru.
+**Koleksi** adalah jenis konten: *Pages*, *Blog*, *Produk*, *Acara*. **Struktur → Koleksi** menampilkannya; **Koleksi baru** membuat yang baru.
 
 | Pengaturan | |
 | --- | --- |
@@ -73,9 +73,9 @@ Untuk menambah field, pilih jenisnya, lalu atur (pengaturannya dikelompokkan seb
 - **Dalam bahasa lain** (di situs dengan beberapa bahasa; **Dalam …** jika hanya ada satu bahasa lain): label, teks bantuan, dan opsi pilihan sebagaimana dibaca pengunjung di setiap bahasa lain, satu tab per bahasa. Formulir di situs web menampilkannya, dan pesan kesalahannya menyebut field dengan nama ini. Kosong: seperti yang ditulis di atas.
 - **Kapan tampil**: field bisa tampil hanya pada saat tertentu. **Tambah syarat**, lalu pilih field lain, cara membandingkan, dan nilainya (opsi daftar pilihan itu sendiri, *aktif* atau *nonaktif* untuk saklar, sebuah term atau entri): *Hanya jika Layout adalah Video*. Dengan dua syarat atau lebih, pilih **Semua ini** atau **Salah satu ini**. Field yang tersembunyi tidak wajib diisi dan tetap menyimpan isinya.
 - **Aturan tambahan** (di **Lanjutan**): pemeriksaan opsional, satu per baris (misalnya `email` atau `max:100`; untuk developer: aturan validasi Laravel).
-- Pengaturan khusus tiap jenis: opsi sebuah field pilihan, koleksi yang ditautkan field entri, jenis berkas yang diterima field media… Saklar **Beberapa** (**Beberapa term**, **Beberapa entri**, **Beberapa file**, **Beberapa pilihan**) membuat editor bisa memilih lebih dari satu; selama nyala, **Maksimal** di sebelahnya membatasi jumlahnya (kosong: tanpa batas).
+- Pengaturan khusus tiap jenis: opsi sebuah field pilihan, koleksi yang ditautkan field entri, jenis file yang diterima field media… Saklar **Beberapa** (**Beberapa term**, **Beberapa entri**, **Beberapa file**, **Beberapa pilihan**) membuat editor bisa memilih lebih dari satu; selama nyala, **Maksimal** di sebelahnya membatasi jumlahnya (kosong: tanpa batas).
 
-Jenis-jenisnya: **Teks**, **Textarea**, **Teks kaya**, **Kode** (kode untuk ditampilkan atau disematkan, di editor dengan nomor baris dan warna sesuai **Bahasa**-nya: HTML, CSS, JavaScript, JSON, atau teks biasa; Tab menjorokkan baris, lalu Esc kemudian Tab pindah ke field berikutnya. Situs web menampilkannya sebagai teks kecuali templatnya dibuat untuk menjalankannya; tidak pernah diterjemahkan mesin), **Angka**, **Toggle**, **Pilihan**, **Tanggal**, **Tautan**, **Media**, **Entri**, **Term**, **Grup** (beberapa field bersama), **Repeater** (baris berisi field), **Konten fleksibel** (blok berbagai jenis), **Fieldset** (menyertakan fieldset: field-nya ditambahkan di tempatnya dengan handle masing-masing; agar tetap di bawah satu nama, taruh di dalam **Grup**), dan **File (formulir)** (berkas yang dikirim pengunjung lewat formulir: satu, atau beberapa dengan **Beberapa file**).
+Jenis-jenisnya: **Teks**, **Textarea**, **Teks kaya**, **Kode** (kode untuk ditampilkan atau disematkan, di editor dengan nomor baris dan warna sesuai **Bahasa**-nya: HTML, CSS, JavaScript, JSON, atau teks biasa; Tab menjorokkan baris, lalu Esc kemudian Tab pindah ke field berikutnya. Situs web menampilkannya sebagai teks kecuali templatnya dibuat untuk menjalankannya; tidak pernah diterjemahkan mesin), **Angka**, **Toggle**, **Pilihan**, **Tanggal**, **Tautan**, **Media**, **Entri**, **Term**, **Grup** (beberapa field bersama), **Repeater** (baris berisi field), **Konten fleksibel** (blok berbagai jenis), **Fieldset** (menyertakan fieldset: field-nya ditambahkan di tempatnya dengan handle masing-masing; agar tetap di bawah satu nama, taruh di dalam **Grup**), dan **File (formulir)** (file yang dikirim pengunjung lewat formulir: satu, atau beberapa dengan **Beberapa file**).
 
 Baris setiap field menampilkan tipe, label, dan handle-nya, dengan **Duplikat** (salinan tepat di bawahnya, berlabel "(salinan)", dengan handle sendiri, disimpan bersama blueprint) dan **Hapus** di ujungnya. Seret field ke urutannya lewat pegangannya (field di dalam grup atau repeater di antara sesamanya), lalu klik **Simpan** (atau **Buat blueprint** untuk yang baru). Blueprint yang masih dipakai tidak bisa dihapus. Begitu blueprint dipakai untuk entri atau term, set global, atau formulir, pilihan blueprint untuk jenis lain tidak lagi menawarkannya.
 
@@ -85,11 +85,11 @@ Baris setiap field menampilkan tipe, label, dan handle-nya, dengan **Duplikat** 
 
 ## Set global
 
-**Konten → Global → Tambah set global**: **Judul**, **Handle**, dan **Blueprint** untuk field set tersebut (nanti, lewat **Pengaturan** set itu). Membuka sebuah set menampilkan isinya (lihat [Global](guide:website/globals)).
+**Konten → Global → Set global baru**: **Judul**, **Handle**, dan **Blueprint** untuk field set tersebut (nanti, lewat **Pengaturan** set itu). Membuka sebuah set menampilkan isinya (lihat [Global](guide:website/globals)).
 
 ## Menu
 
-**Konten → Menu → Tambah menu**: **Judul** dan **Handle** (seperti `main` atau `footer`) yang dipakai template (nanti, lewat **Pengaturan** menu itu). Membuka sebuah menu menampilkan tautannya (lihat [Menu](guide:website/menus)).
+**Konten → Menu → Menu baru**: **Judul** dan **Handle** (seperti `main` atau `footer`) yang dipakai template (nanti, lewat **Pengaturan** menu itu). Membuka sebuah menu menampilkan tautannya (lihat [Menu](guide:website/menus)).
 
 ## Formulir
 

@@ -1,8 +1,8 @@
-import { j as n, t as x, m as be } from "./admin-CltB23sR.js";
+import { j as n, t as x, k as be } from "./admin-BZq1ckGx.js";
 import { c as M, _, u as m } from "./ui-BzV6lfEf.js";
-import { E as se } from "./EntriesPicker-B933vtAG.js";
-import { F as R } from "./FieldError-CcP38ikw.js";
-import { c as A, T as je, o as ve, d as V, e as ke, g as we, i as te, n as Ne, f as _e, l as E, h as K, j as $e, L as Se, s as Ae, b as Ce, k as Te, m as Ie, p as Oe } from "./TermsPicker-BZ033FRy.js";
+import { E as se } from "./EntriesPicker-BboEvnWf.js";
+import { F as R } from "./FieldError-D3Q2X0_a.js";
+import { c as A, T as je, o as ve, d as V, e as ke, g as we, i as te, n as Ne, f as _e, l as E, h as K, j as $e, L as Se, s as Ae, b as Ce, k as Te, m as Ie, p as Oe } from "./TermsPicker-B73vRtAy.js";
 import { P as ne } from "./plus-Cn7AaagX.js";
 import { T as re } from "./trash-Djw7mwln.js";
 import { C as Re } from "./chevron-right-1BqdTUoX.js";
@@ -388,8 +388,7 @@ function us({ id: e, length: s, max: t }) {
     t,
     a && /* @__PURE__ */ n.jsxs("span", { children: [
       " · ",
-      s - t,
-      " too many"
+      x(":count too many", { count: s - t })
     ] })
   ] });
 }

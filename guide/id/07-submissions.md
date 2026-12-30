@@ -9,11 +9,11 @@ Pilih formulir lewat menu di samping judul (menampilkan jumlah kiriman masing-ma
 Klik tanggalnya untuk membuka sebuah kiriman:
 
 - semua field yang diisi pengunjung;
-- berkas yang dikirimnya, sebagai tautan unduhan;
+- file yang dikirimnya, sebagai tautan unduhan;
 - bahasa halaman yang dipakainya;
 - jika situs Anda menyimpannya: **Alamat IP** pengunjung, **Browser**-nya, dan halaman tempat ia mengirim (**Dikirim dari**).
 
-**Hapus** menghapus kiriman (dan berkasnya) secara permanen. **Ekspor CSV** mengunduh semua kiriman formulir itu untuk dibuka di spreadsheet; ini membutuhkan izin tersendiri, selain izin membaca.
+**Hapus** menghapus kiriman (dan filenya) secara permanen. **Ekspor CSV** mengunduh semua kiriman formulir itu untuk dibuka di spreadsheet; ini membutuhkan izin tersendiri, selain izin membaca.
 
 Anda hanya melihat formulir yang diizinkan peran Anda.
 

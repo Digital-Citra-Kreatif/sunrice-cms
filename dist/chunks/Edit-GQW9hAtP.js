@@ -1,6 +1,6 @@
-import { a as k, t as s, r as F, j as e } from "./admin-CltB23sR.js";
+import { a as k, t as s, r as F, j as e } from "./admin-BZq1ckGx.js";
 import { u as a } from "./ui-BzV6lfEf.js";
-import { F as v } from "./FieldError-CcP38ikw.js";
+import { F as v } from "./FieldError-D3Q2X0_a.js";
 import { T as $ } from "./triangle-alert-CDOdGjCe.js";
 function D(f, g) {
   const u = {};
@@ -62,11 +62,11 @@ function K({ site: f, siteName: g, envNoindex: u = !1, structured: d, collection
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-0.5", children: [
           /* @__PURE__ */ e.jsx(a.Label, { htmlFor: "seo-noindex", children: s("Hide the whole site from search engines") }),
           /* @__PURE__ */ e.jsx("p", { className: "cms:text-xs cms:text-muted-foreground", children: s("Every page asks not to be indexed and the sitemap is empty. For a site still being built, or staging.") }),
-          i.data.site.noindex && /* @__PURE__ */ e.jsxs("p", { role: "status", className: "cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-800 cms:dark:text-amber-300", children: [
+          i.data.site.noindex && /* @__PURE__ */ e.jsxs("p", { role: "status", className: "cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-700 cms:dark:text-amber-400", children: [
             /* @__PURE__ */ e.jsx($, { "aria-hidden": "true", className: "cms:mt-px cms:size-3.5 cms:shrink-0" }),
             s("Search engines are asked not to index this site, so it won't appear in Google and other search results. If the site is live, turn this off.")
           ] }),
-          u && /* @__PURE__ */ e.jsxs("p", { role: "status", className: "cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-800 cms:dark:text-amber-300", children: [
+          u && /* @__PURE__ */ e.jsxs("p", { role: "status", className: "cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-700 cms:dark:text-amber-400", children: [
             /* @__PURE__ */ e.jsx($, { "aria-hidden": "true", className: "cms:mt-px cms:size-3.5 cms:shrink-0" }),
             s("SUNRICE_NOINDEX is on in the .env file, so the site is hidden from search engines whatever this says.")
           ] })

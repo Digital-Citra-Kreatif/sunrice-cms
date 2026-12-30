@@ -41,4 +41,4 @@ Jika rekan menyimpan menu yang sama setelah Anda membukanya, menyimpan tidak men
 > Alamat yang bisa menjalankan kode (misalnya `javascript:`) ditolak. Gunakan `https://`, alamat di situs, `mailto:`, atau `tel:`.
 
 > [!TECHNICAL]
-> Menu dibuat di Konten → Menu (**Tambah menu**), dengan handle yang dipakai template: `Cms::menu('main')`. Lihat [Menus](docs:cms/menus).
+> Menu dibuat di Konten → Menu (**Menu baru**), dengan handle yang dipakai template: `Cms::menu('main')`. Lihat [Menus](docs:cms/menus).

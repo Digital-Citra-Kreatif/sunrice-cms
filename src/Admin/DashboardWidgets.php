@@ -323,7 +323,7 @@ final class DashboardWidgets
             },
             'tone' => match ($status) {
                 'published' => $pending ? 'warning' : 'success',
-                'scheduled' => 'warning',
+                'scheduled' => $pending ? 'warning' : 'neutral',
                 default => 'neutral',
             },
             'at' => $at,

@@ -839,14 +839,14 @@ final class EntryController
         return $translation->isLive() ? 'Published.' : __('Scheduled for :date.', ['date' => self::dateTime($translation->published_at)]);
     }
 
-    /** A date and time as the editor's header shows them: the 24-hour clock ("Nov 10, 2026, 09:30"; "10 Nov 2026, 09:30" in other languages). */
+    /** A date and time as the editor's header shows them: "10 Nov 2026, 09:30" ("09.30" in Indonesian). */
     private static function dateTime(?CarbonInterface $date): string
     {
         if ($date === null) {
             return '';
         }
 
-        return $date->locale(app()->getLocale())->isoFormat(str_starts_with(app()->getLocale(), 'en') ? 'MMM D, YYYY, HH:mm' : 'D MMM YYYY, HH:mm');
+        return $date->locale(app()->getLocale())->isoFormat(app()->getLocale() === 'id' ? 'D MMM YYYY, HH.mm' : 'D MMM YYYY, HH:mm');
     }
 
     /** @return array{handle: string, title: string, dated: bool, hierarchical: bool, ordered: bool, listing: bool} */

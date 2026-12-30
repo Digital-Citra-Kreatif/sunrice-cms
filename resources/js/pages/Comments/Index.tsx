@@ -3,11 +3,10 @@ import { Head, router } from '@inertiajs/react';
 import { Check, ChevronLeft, ChevronRight, ExternalLink, MessageSquare, MessageSquareReply, Pencil, RotateCcw, ShieldAlert, Trash2, Undo2 } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
-    Badge, Button, Card, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, PageHeader, SearchInput, Select,
+    Badge, Button, Card, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, formatDateTime, PageHeader, SearchInput, Select,
     SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsList, TabsTrigger, Textarea, TrashHint, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
 import { FieldError } from '@/components/FieldError.tsx';
-import { formatDate } from '@/lib/entries.ts';
 
 type Tab = 'all' | 'pending' | 'approved' | 'spam' | 'trashed';
 
@@ -138,7 +137,7 @@ export default function CommentsIndex({ tab, counts, filters, collections, comme
                                     {row.email && <span className="cms:text-muted-foreground">{row.email}</span>}
                                     {row.member && <Badge variant="outline">{t('Signed in')}</Badge>}
                                     {!row.trashed && <Badge variant={row.status === 'approved' ? 'success' : row.status === 'spam' ? 'destructive' : 'warning'}>{statusLabel(row.status)}</Badge>}
-                                    <span className="cms:text-muted-foreground">{row.createdAt ? formatDate(row.createdAt) : ''} · {row.locale.toUpperCase()}</span>
+                                    <span className="cms:text-muted-foreground">{formatDateTime(row.createdAt)} · {row.locale.toUpperCase()}</span>
                                 </div>
                                 <p className="cms:text-sm cms:text-muted-foreground">
                                     {t('On')} {row.entry.url

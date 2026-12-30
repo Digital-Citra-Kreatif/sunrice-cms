@@ -18,12 +18,12 @@ export function dateValueFromInput(input: string): string | null {
     return input === '' ? null : input;
 }
 
-/** A long number grouped for reading ("18,500,000,000"), or null below 10,000 and for anything else. */
-export function groupedNumber(value: unknown): string | null {
+/** A long number grouped for reading in the panel's language ("18,500,000,000", "18.500.000.000"), or null below 10,000 and for anything else. */
+export function groupedNumber(value: unknown, locale: string | undefined = typeof document === 'undefined' ? 'en' : document.documentElement.lang || undefined): string | null {
     const number = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;
     if (!Number.isFinite(number) || Math.abs(number) < 10000) return null;
 
-    return new Intl.NumberFormat('en', { maximumFractionDigits: 20 }).format(number);
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 20 }).format(number);
 }
 
 /**

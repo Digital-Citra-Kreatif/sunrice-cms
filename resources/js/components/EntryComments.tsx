@@ -2,8 +2,7 @@ import * as React from 'react';
 import { router } from '@inertiajs/react';
 import { Check, MessageSquareReply, ShieldAlert } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
-import { Badge, Button, CollapsibleCard, Skeleton, Textarea } from '@imajiner/admin-sdk/ui';
-import { formatDate } from '@/lib/entries.ts';
+import { Badge, Button, CollapsibleCard, formatDateTime, Skeleton, Textarea } from '@imajiner/admin-sdk/ui';
 
 export interface EntryCommentsSummary {
     counts: { pending: number; approved: number; spam: number };
@@ -49,7 +48,7 @@ export function EntryComments({ entryId, comments }: { entryId: number; comments
                                 {comment.status === 'pending' && <Badge variant="outline">{t('Pending')}</Badge>}
                             </div>
                             <p className="cms:line-clamp-3 cms:break-words cms:whitespace-pre-line">{comment.excerpt}</p>
-                            <div className="cms:text-xs cms:text-muted-foreground">{formatDate(comment.createdAt)}{comment.reply ? ` · ${t('a reply')}` : ''}</div>
+                            <div className="cms:text-xs cms:text-muted-foreground">{formatDateTime(comment.createdAt)}{comment.reply ? ` · ${t('a reply')}` : ''}</div>
                             {comments.canModerate && (
                                 <div className="cms:flex cms:flex-wrap cms:gap-1">
                                     {comment.status === 'pending' && (

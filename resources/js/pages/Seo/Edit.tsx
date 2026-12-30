@@ -103,13 +103,13 @@ export default function SeoEdit({ site, siteName, envNoindex = false, structured
                             <Label htmlFor="seo-noindex">{t('Hide the whole site from search engines')}</Label>
                             <p className="cms:text-xs cms:text-muted-foreground">{t('Every page asks not to be indexed and the sitemap is empty. For a site still being built, or staging.')}</p>
                             {form.data.site.noindex && (
-                                <p role="status" className="cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-800 cms:dark:text-amber-300">
+                                <p role="status" className="cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-700 cms:dark:text-amber-400">
                                     <TriangleAlert aria-hidden="true" className="cms:mt-px cms:size-3.5 cms:shrink-0" />
                                     {t('Search engines are asked not to index this site, so it won\'t appear in Google and other search results. If the site is live, turn this off.')}
                                 </p>
                             )}
                             {envNoindex && (
-                                <p role="status" className="cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-800 cms:dark:text-amber-300">
+                                <p role="status" className="cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-700 cms:dark:text-amber-400">
                                     <TriangleAlert aria-hidden="true" className="cms:mt-px cms:size-3.5 cms:shrink-0" />
                                     {t('SUNRICE_NOINDEX is on in the .env file, so the site is hidden from search engines whatever this says.')}
                                 </p>

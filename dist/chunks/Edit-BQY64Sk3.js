@@ -1,11 +1,11 @@
-import { j as e, a as U, t as s, r as R, l as P } from "./admin-CltB23sR.js";
+import { j as e, a as U, t as s, r as R, l as P } from "./admin-BZq1ckGx.js";
 import { c as W, u as n, _ } from "./ui-BzV6lfEf.js";
-import { E as re } from "./EntriesPicker-B933vtAG.js";
-import { F as ie } from "./FieldError-CcP38ikw.js";
-import { q as ce, T as oe, r as me, t as ue } from "./TermsPicker-BZ033FRy.js";
-import { V as de } from "./VersionConflict-BGUyL9Rd.js";
+import { E as re } from "./EntriesPicker-BboEvnWf.js";
+import { F as ie } from "./FieldError-D3Q2X0_a.js";
+import { q as ce, T as oe, r as me, t as ue } from "./TermsPicker-B73vRtAy.js";
+import { V as de } from "./VersionConflict-DMnr64kv.js";
 import { c as K, r as he } from "./tree-BdgFD7PS.js";
-import { U as ge } from "./UnsavedNote-gsTDERDQ.js";
+import { U as ge } from "./UnsavedNote-DxDIVRzO.js";
 import { P as pe } from "./plus-Cn7AaagX.js";
 import { L as xe, T as fe } from "./tags-RK9FkZvx.js";
 import { L as ye } from "./link-2-HefnCw8K.js";
@@ -124,7 +124,7 @@ function Be({ menu: t, items: a, version: r, locales: i, limits: u, terms: p, te
     {
       items: K(o, d),
       getId: (m) => o[m].key,
-      getLabel: (m) => o[m].labels[v] || o[m].target?.title || o[m].url || "link",
+      getLabel: (m) => o[m].labels[v] || o[m].target?.title || o[m].url || s("link"),
       disabled: !x.update,
       onReorder: (m) => C(he(o, d, m)),
       className: d < 0 ? "cms:gap-1" : "cms:mt-1 cms:gap-1 cms:ps-6",

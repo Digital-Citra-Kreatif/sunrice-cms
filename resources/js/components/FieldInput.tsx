@@ -168,7 +168,7 @@ function CharacterCount({ id, length, max }: { id?: string; length: number; max:
 
     return (
         <p id={id} className={`cms:ml-auto cms:shrink-0 cms:text-xs cms:leading-[1.4] cms:tabular-nums ${over ? 'cms:font-medium cms:text-destructive' : 'cms:text-muted-foreground'}`}>
-            {length} / {max}{over && <span> · {length - max} too many</span>}
+            {length} / {max}{over && <span> · {t(':count too many', { count: length - max })}</span>}
         </p>
     );
 }

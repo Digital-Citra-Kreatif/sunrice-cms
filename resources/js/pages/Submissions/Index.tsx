@@ -3,10 +3,9 @@ import { Head, Link, router } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, Download, Inbox, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
-    Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, PageHeader, Select, SelectContent, SelectItem,
+    Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, formatDateTime, PageHeader, Select, SelectContent, SelectItem,
     SelectTrigger, SelectValue, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
-import { formatDate } from '@/lib/entries.ts';
 
 interface Row {
     id: number;
@@ -96,7 +95,7 @@ export default function SubmissionsIndex({ form, forms, submissions, can, create
                         {submissions.data.map((row) => (
                             <TableRow key={row.id}>
                                 <TableCell className="cms:whitespace-nowrap">
-                                    <button type="button" className="cms:font-medium cms:hover:underline" onClick={() => setOpen(row)}>{formatDate(row.createdAt)}</button>
+                                    <button type="button" className="cms:font-medium cms:hover:underline" onClick={() => setOpen(row)}>{formatDateTime(row.createdAt)}</button>
                                 </TableCell>
                                 {columns.map((c) => (
                                     <TableCell key={c.handle} className="cms:max-w-64 cms:truncate">{row.rows.find((r) => r.handle === c.handle)?.value}</TableCell>
@@ -123,7 +122,7 @@ export default function SubmissionsIndex({ form, forms, submissions, can, create
                 <DialogContent className="cms:max-h-[85vh] cms:overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>{form.title}</DialogTitle>
-                        <DialogDescription>{t('Sent :date', { date: formatDate(open?.createdAt ?? null) })} · {open?.locale.toUpperCase()}</DialogDescription>
+                        <DialogDescription>{t('Sent :date', { date: formatDateTime(open?.createdAt ?? null) })} · {open?.locale.toUpperCase()}</DialogDescription>
                     </DialogHeader>
                     <dl className="cms:flex cms:flex-col cms:gap-3 cms:text-sm">
                         {open?.rows.map((r) => (
