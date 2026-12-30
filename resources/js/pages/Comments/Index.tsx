@@ -3,7 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Check, ChevronLeft, ExternalLink, MessageSquare, MessageSquareReply, Pencil, RotateCcw, ShieldAlert, Trash2, Undo2 } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
-    Badge, Button, Card, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, formatDateTime, ListFooter, NothingMatches, PageHeader, SearchInput, Select,
+    Badge, Button, Card, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, formatDateTime, ListFooter, NothingMatches, PageHeader, SearchInput, Select,
     SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsList, TabsTrigger, Textarea, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
 import { FieldError } from '@/components/FieldError.tsx';
@@ -188,7 +188,8 @@ export default function CommentsIndex({ tab, counts, filters, collections, comme
 
 /** Answer a comment (published at once, under your name) or fix its text. */
 function Compose({ row, mode, error, onClose }: { row: Row; mode: 'reply' | 'edit'; error?: string; onClose: () => void }) {
-    const [body, setBody] = React.useState(mode === 'edit' ? row.body : '');
+    const start = mode === 'edit' ? row.body : '';
+    const [body, setBody] = React.useState(start);
     const [processing, setProcessing] = React.useState(false);
     const save = () => {
         setProcessing(true);
@@ -199,7 +200,7 @@ function Compose({ row, mode, error, onClose }: { row: Row; mode: 'reply' | 'edi
     };
 
     return (
-        <Dialog open onOpenChange={(open: boolean) => !open && onClose()}>
+        <Dialog open dirty={body !== start && !processing} onOpenChange={(open: boolean) => !open && onClose()}>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>{mode === 'reply' ? t('Reply to :author', { author: row.author }) : t('Edit :author\'s comment', { author: row.author })}</DialogTitle>
@@ -212,7 +213,7 @@ function Compose({ row, mode, error, onClose }: { row: Row; mode: 'reply' | 'edi
                     onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setBody(e.target.value)} />
                 <FieldError message={error} />
                 <DialogFooter>
-                    <Button type="button" variant="outline" onClick={onClose}>{t('Cancel')}</Button>
+                    <DialogClose asChild><Button type="button" variant="outline">{t('Cancel')}</Button></DialogClose>
                     <Button type="button" disabled={body.trim() === '' || processing} onClick={save}>{mode === 'reply' ? t('Post reply') : t('Save')}</Button>
                 </DialogFooter>
             </DialogContent>

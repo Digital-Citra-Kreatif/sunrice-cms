@@ -3,7 +3,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { IndentDecrease, IndentIncrease, Link2, List, LoaderCircle, Pencil, Plus, Settings2, Tag, Tags, Trash2 } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
-    Badge, Button, Card, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, PageHeader,
+    Badge, Button, Card, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, PageHeader,
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SortableHandle, SortableList, useBreadcrumbs, useUnsavedChanges,
 } from '@imajiner/admin-sdk/ui';
 import { EntriesPicker } from '@/components/EntriesPicker.tsx';
@@ -196,6 +196,21 @@ const descriptions = (): Record<Kind, string> => ({
     url: t('A web address, a path on this site (/contact), mailto: or tel:.'),
 });
 
+/** What the dialog's fields start with: an item's own target, or nothing to add one. */
+function targetOf(item: FlatItem | null) {
+    const kind = item ? kindOf(item) : null;
+    const id = kind === 'term' ? item?.term_id : kind === 'index' ? item?.taxonomy_id : kind === 'listing' ? item?.collection_id : null;
+
+    return {
+        kind,
+        entryId: item?.entry_id ?? null,
+        choice: String(id ?? ''),
+        page: kind === 'term' || kind === 'index' ? String(item?.collection_id ?? '') : '',
+        address: item?.url ?? '',
+        query: item?.query ?? '',
+    };
+}
+
 /** Adds a link, or with `editing`, changes where an existing one links (its kind stays). */
 function AddDialog({ kind, editing = null, terms, termTaxonomies, listings, indexes, onClose, onAdd, main }: {
     kind: Kind | null;
@@ -219,15 +234,17 @@ function AddDialog({ kind, editing = null, terms, termTaxonomies, listings, inde
     const [taxonomyId, setTaxonomyId] = React.useState('');
     // Empty to add; the item's own target to change it.
     React.useEffect(() => {
-        const k = editing ? kindOf(editing) : null;
-        setEntryId(editing?.entry_id ?? null);
-        setChoice(k === 'term' ? String(editing?.term_id ?? '') : k === 'index' ? String(editing?.taxonomy_id ?? '') : k === 'listing' ? String(editing?.collection_id ?? '') : '');
-        setPage(k === 'term' || k === 'index' ? String(editing?.collection_id ?? '') : '');
-        setTaxonomyId(String((k === 'term' ? editing?.target?.taxonomy : undefined) ?? termTaxonomies[0]?.id ?? ''));
-        setAddress(editing?.url ?? '');
+        const start = targetOf(editing);
+        setEntryId(start.entryId);
+        setChoice(start.choice);
+        setPage(start.page);
+        setTaxonomyId(String((start.kind === 'term' ? editing?.target?.taxonomy : undefined) ?? termTaxonomies[0]?.id ?? ''));
+        setAddress(start.address);
         setLabel('');
-        setQuery(editing?.query ?? '');
+        setQuery(start.query);
     }, [kind, editing, termTaxonomies]);
+    const start = targetOf(editing);
+    const dirty = entryId !== start.entryId || choice !== start.choice || page !== start.page || address !== start.address || query !== start.query || label !== '';
     const choose = (value: string) => { setChoice(value); setPage(''); };
     // Labels are kept when the target changes: only a new address needs one.
     const needsLabel = kind === 'url' && !editing;
@@ -273,7 +290,7 @@ function AddDialog({ kind, editing = null, terms, termTaxonomies, listings, inde
     const ready = kind === 'entry' ? entryId !== null : kind === 'url' ? address.trim() !== '' && safe && (label.trim() !== '' || !needsLabel) : choice !== '';
 
     return (
-        <Dialog open={kind !== null} onOpenChange={(open: boolean) => !open && onClose()}>
+        <Dialog open={kind !== null} dirty={dirty} onOpenChange={(open: boolean) => !open && onClose()}>
             <DialogContent className="cms:max-h-[calc(100dvh-2rem)] cms:overflow-y-auto"
                 onEscapeKeyDown={(event: KeyboardEvent) => {
                     if (event.target instanceof HTMLInputElement && event.target.hasAttribute('data-entry-picker-open')) event.preventDefault();
@@ -356,7 +373,7 @@ function AddDialog({ kind, editing = null, terms, termTaxonomies, listings, inde
                     </div>}
                 </div>
                 <DialogFooter>
-                    <Button type="button" variant="outline" onClick={onClose}>{t('Cancel')}</Button>
+                    <DialogClose asChild><Button type="button" variant="outline">{t('Cancel')}</Button></DialogClose>
                     <Button type="button" onClick={() => void add()} disabled={!ready}>{editing ? t('Change') : t('Add')}</Button>
                 </DialogFooter>
             </DialogContent>

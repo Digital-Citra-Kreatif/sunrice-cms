@@ -3,7 +3,7 @@ import { Deferred, Head, Link, router, useForm, usePage } from '@inertiajs/react
 import { ArrowRight, CalendarClock, Check, ChevronDown, Copy, ExternalLink, Eye, GitCompare, Languages, LayoutTemplate, Link2, LoaderCircle, MoreVertical, RotateCcw, Send, Trash2, Undo2 } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
-    Badge, Button, Card, CardContent, CollapsibleCard, DatePicker, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+    Badge, Button, Card, CardContent, CollapsibleCard, DatePicker, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, formatDateTime, Input, KeptEditsNotice, Label, LanguageTabs, PageHeader,
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Skeleton, Switch, Textarea, toast, useBreadcrumbs, useConfirm, useEditLock, useUnsavedChanges, ViewingNotice,
 } from '@imajiner/admin-sdk/ui';
@@ -624,7 +624,7 @@ function SendBackDialog({ open, onClose, by, onSend }: { open: boolean; onClose:
     React.useEffect(() => { if (open) setNote(''); }, [open]);
 
     return (
-        <Dialog open={open} onOpenChange={(next: boolean) => !next && !sending && onClose()}>
+        <Dialog open={open} dirty={note !== '' && !sending} onOpenChange={(next: boolean) => !next && !sending && onClose()}>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>{t('Send back without publishing')}</DialogTitle>
@@ -639,7 +639,7 @@ function SendBackDialog({ open, onClose, by, onSend }: { open: boolean; onClose:
                     <FieldError message={errors.note} />
                 </div>
                 <DialogFooter>
-                    <Button type="button" variant="outline" disabled={sending} onClick={onClose}>{t('Cancel')}</Button>
+                    <DialogClose asChild><Button type="button" variant="outline" disabled={sending}>{t('Cancel')}</Button></DialogClose>
                     <Button type="button" disabled={sending} onClick={() => { setSending(true); onSend(note, () => setSending(false)); }}>
                         {sending && <LoaderCircle className="cms:animate-spin" />} {t('Send back')}
                     </Button>
@@ -699,16 +699,20 @@ function PublishDate({ status, value, onChange, dated, processing, onPublish, on
 function ScheduleDialog({ open, onClose, onSchedule, current, processing, rescheduling }: {
     open: boolean; onClose: () => void; onSchedule: (iso: string) => void; current: string | null; processing: boolean; rescheduling: boolean;
 }) {
+    const [start, setStart] = React.useState('');
     const [value, setValue] = React.useState('');
     React.useEffect(() => {
         // The date it's scheduled for, else tomorrow: never the date it was first published.
-        if (open) setValue(localInputValue(scheduleStart(current)));
+        if (!open) return;
+        const next = localInputValue(scheduleStart(current));
+        setStart(next);
+        setValue(next);
     }, [open, current]);
     const chosen = value === '' ? null : new Date(value);
     const past = chosen !== null && chosen.getTime() <= Date.now();
 
     return (
-        <Dialog open={open} onOpenChange={(next: boolean) => !next && onClose()}>
+        <Dialog open={open} dirty={value !== start && !processing} onOpenChange={(next: boolean) => !next && onClose()}>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>{rescheduling ? t('Change the publish date') : t('Publish on a date')}</DialogTitle>
@@ -725,7 +729,7 @@ function ScheduleDialog({ open, onClose, onSchedule, current, processing, resche
                     )}
                 </div>
                 <DialogFooter>
-                    <Button type="button" variant="outline" onClick={onClose}>{t('Cancel')}</Button>
+                    <DialogClose asChild><Button type="button" variant="outline">{t('Cancel')}</Button></DialogClose>
                     <Button type="button" disabled={chosen === null || processing} onClick={() => chosen && onSchedule(chosen.toISOString())}>
                         {past ? t('Publish now, back-dated') : rescheduling ? t('Change the date') : t('Schedule')}
                     </Button>
