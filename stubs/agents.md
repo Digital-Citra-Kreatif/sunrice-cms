@@ -10,4 +10,5 @@ This site is built with Sunrice: the `sunrice/admin` panel and the `sunrice/cms`
 - No models or database queries in templates, and no queries inside loops: data comes from `$values`, `Cms::…` and the `<x-sunrice-cms::…>` components.
 - Inline `<script>` and `<style>` get `nonce="{{ cms_nonce() }}"`; no inline event handlers (`onclick`) or `javascript:` links. Interface words go through `__()` with the same keys in every language's file.
 - Change the structure through the panel, its MCP tools or `php artisan sunrice:import-structure`, and content through the panel or the CMS's actions; never edit the CMS's tables or `vendor/`.
+- Screens you add to the admin panel follow `vendor/sunrice/admin/docs/design.md` (over MCP, `read_docs` with the page `panel/design`): its components, wording and audit checklist.
 - Check every kind of page in every language before finishing (the MCP tool `cms_render_page`, or a browser), and clear the page cache after deploying templates (`php artisan cache:clear`).
