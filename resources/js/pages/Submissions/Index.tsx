@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, Download, Inbox, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
+import { Download, Inbox, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
-    Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, formatDateTime, PageHeader, Select, SelectContent, SelectItem,
+    Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, formatDateTime, ListFooter, PageHeader, Select, SelectContent, SelectItem,
     SelectTrigger, SelectValue, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
 
@@ -19,7 +19,7 @@ interface Row {
 interface Props {
     form: { handle: string; title: string } | null;
     forms: { handle: string; title: string; count: number }[];
-    submissions: { data: Row[]; total: number; from: number | null; to: number | null; prev_page_url: string | null; next_page_url: string | null } | null;
+    submissions: { data: Row[]; total: number; from: number | null; to: number | null; current_page: number; last_page: number; prev_page_url: string | null; next_page_url: string | null } | null;
     can: { delete: boolean; export: boolean };
     /** No forms yet: where to create one (for those who may). */
     createForm?: string | null;
@@ -78,45 +78,36 @@ export default function SubmissionsIndex({ form, forms, submissions, can, create
                 )}
             </PageHeader>
 
-            <Card className="cms:py-0">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>{t('Sent')}</TableHead>
-                            {columns.map((c) => <TableHead key={c.handle}>{c.label}</TableHead>)}
+            <Card className="cms:gap-0 cms:overflow-hidden cms:py-0">
+                <Table className="sunrice-resource-table" role="table">
+                    <TableHeader className="cms:bg-muted/60" role="rowgroup">
+                        <TableRow className="cms:hover:bg-transparent" role="row">
+                            <TableHead role="columnheader">{t('Sent')}</TableHead>
+                            {columns.map((c) => <TableHead key={c.handle} role="columnheader">{c.label}</TableHead>)}
                         </TableRow>
                     </TableHeader>
-                    <TableBody>
+                    <TableBody role="rowgroup">
                         {submissions.data.length === 0 && (
-                            <TableRow>
-                                <TableCell colSpan={columns.length + 1} className="cms:py-8 cms:text-center cms:text-muted-foreground">{t('Nothing sent yet.')}</TableCell>
+                            <TableRow role="row">
+                                <TableCell role="cell" data-col="empty" colSpan={columns.length + 1} className="cms:h-24 cms:text-center cms:text-muted-foreground">{t('Nothing sent yet.')}</TableCell>
                             </TableRow>
                         )}
                         {submissions.data.map((row) => (
-                            <TableRow key={row.id}>
-                                <TableCell className="cms:whitespace-nowrap">
-                                    <button type="button" className="cms:font-medium cms:hover:underline" onClick={() => setOpen(row)}>{formatDateTime(row.createdAt)}</button>
+                            <TableRow key={row.id} role="row">
+                                <TableCell role="cell" data-col="title" className="cms:whitespace-nowrap">
+                                    <button type="button" className="cms:font-medium cms:underline-offset-4 cms:hover:underline" onClick={() => setOpen(row)}>{formatDateTime(row.createdAt)}</button>
                                 </TableCell>
                                 {columns.map((c) => (
-                                    <TableCell key={c.handle} className="cms:max-w-64 cms:truncate">{row.rows.find((r) => r.handle === c.handle)?.value}</TableCell>
+                                    <TableCell key={c.handle} role="cell" data-col="field" data-label={c.label}>
+                                        <div className="cms:max-w-64 cms:truncate cms:max-lg:max-w-none cms:max-lg:whitespace-normal cms:max-lg:[overflow-wrap:anywhere]">{row.rows.find((r) => r.handle === c.handle)?.value || '—'}</div>
+                                    </TableCell>
                                 ))}
                             </TableRow>
                         ))}
                     </TableBody>
                 </Table>
+                <ListFooter from={submissions.from} to={submissions.to} total={submissions.total} page={submissions.current_page} pages={submissions.last_page} prevUrl={submissions.prev_page_url} nextUrl={submissions.next_page_url} />
             </Card>
-
-            {submissions.total > 0 && (
-                <div className="cms:flex cms:items-center cms:justify-between cms:text-sm cms:text-muted-foreground">
-                    <span>{t(':from–:to of :total', { from: submissions.from, to: submissions.to, total: submissions.total })}</span>
-                    <div className="cms:flex cms:gap-2">
-                        <Button variant="outline" size="icon" aria-label={t('Previous page')} disabled={!submissions.prev_page_url}
-                            onClick={() => submissions.prev_page_url && router.get(submissions.prev_page_url, {}, { preserveScroll: true })}><ChevronLeft /></Button>
-                        <Button variant="outline" size="icon" aria-label={t('Next page')} disabled={!submissions.next_page_url}
-                            onClick={() => submissions.next_page_url && router.get(submissions.next_page_url, {}, { preserveScroll: true })}><ChevronRight /></Button>
-                    </div>
-                </div>
-            )}
 
             <Dialog open={open !== null} onOpenChange={(next: boolean) => !next && setOpen(null)}>
                 <DialogContent className="cms:max-h-[85vh] cms:overflow-y-auto">
@@ -131,9 +122,9 @@ export default function SubmissionsIndex({ form, forms, submissions, can, create
                                 <dd className="cms:whitespace-pre-wrap cms:break-words cms:text-muted-foreground">
                                     {r.files && r.files.length > 0 ? (
                                         <ul className="cms:flex cms:flex-col cms:gap-1">
-                                            {r.files.map((f) => <li key={f.url}><a href={f.url} className="cms:underline cms:underline-offset-4 hover:cms:text-foreground" download>{f.name}</a></li>)}
+                                            {r.files.map((f) => <li key={f.url}><a href={f.url} className="cms:underline cms:underline-offset-4 cms:hover:text-foreground" download>{f.name}</a></li>)}
                                         </ul>
-                                    ) : r.file ? <a href={r.file} className="cms:underline cms:underline-offset-4 hover:cms:text-foreground" download>{r.value}</a> : (r.value || '—')}
+                                    ) : r.file ? <a href={r.file} className="cms:underline cms:underline-offset-4 cms:hover:text-foreground" download>{r.value}</a> : (r.value || '—')}
                                 </dd>
                             </div>
                         ))}

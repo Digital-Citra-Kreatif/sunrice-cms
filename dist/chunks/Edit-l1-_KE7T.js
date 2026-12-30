@@ -1,13 +1,13 @@
-import { j as e, r as h, a as S, t as i, l as f, g as q } from "./admin-BZq1ckGx.js";
+import { j as e, r as h, a as S, t as i, l as f, g as q } from "./admin-D7fSeICH.js";
 import { u as l } from "./ui-BzV6lfEf.js";
-import { F as v } from "./FieldError-D3Q2X0_a.js";
-import { S as H, P as M } from "./PluginCards-DMNiFVpn.js";
-import { z, b as G, h as J, A as R } from "./FieldInput-Bce5veTi.js";
-import { l as Q, F as W } from "./languages-8SnrpKHf.js";
-import { s as X, T as Y, w as Z } from "./seo-DfL486PU.js";
-import { T as ee } from "./TermsPicker-B73vRtAy.js";
-import { V as se } from "./VersionConflict-DMnr64kv.js";
-import { U as ae } from "./UnsavedNote-DxDIVRzO.js";
+import { F as v } from "./FieldError-8OxEMwBS.js";
+import { S as H, P as M } from "./PluginCards-DjZXKNl_.js";
+import { A as G, b as J, h as R, B as z } from "./FieldInput-Bva2yrAR.js";
+import { l as Q, F as W } from "./languages-jZoqQbdV.js";
+import { s as X, T as Y, w as Z } from "./seo-BVg_avTG.js";
+import { T as ee } from "./TermsPicker-Bgkgc38I.js";
+import { V as se } from "./VersionConflict-CXcXch9w.js";
+import { U as ae } from "./UnsavedNote-BCi5LKWw.js";
 import { E as te } from "./external-link-Mqd1ZxLN.js";
 import { L as le } from "./loader-circle-CjVcQmAV.js";
 import { L as ie } from "./layout-template-Btp-VVsS.js";
@@ -28,7 +28,7 @@ function re({ taxonomy: n, term: t, parentId: k = null, terms: N = [], translate
     template: t?.template ?? "",
     version: K
   }), d = a.errors, g = (s) => {
-    const r = R(d, s);
+    const r = z(d, s);
     r.length > 0 && a.clearErrors(...r);
   }, $ = () => a.processing || (t ? a.put(j, { preserveScroll: !0 }) : a.post(j)), A = () => {
     a.transform((s) => ({ ...s, version: null })), a.put(j, { preserveScroll: !0 });
@@ -192,7 +192,7 @@ function re({ taxonomy: n, term: t, parentId: k = null, terms: N = [], translate
             }
           }
         ),
-        /* @__PURE__ */ e.jsx(l.CollapsibleCard, { title: i("SEO"), description: i("How this term's page appears in search results and shared links."), titleClassName: "cms:text-base", storageKey: "cms:term:seo", hasErrors: J(d, "seo"), children: /* @__PURE__ */ e.jsx("fieldset", { disabled: !m, className: "cms:min-w-0", children: /* @__PURE__ */ e.jsx(z, { bare: !0, id: "seo", fields: X(), value: a.data.seo, errors: G(d, "seo"), onChange: (s) => {
+        /* @__PURE__ */ e.jsx(l.CollapsibleCard, { title: i("SEO"), description: i("How this term's page appears in search results and shared links."), titleClassName: "cms:text-base", storageKey: "cms:term:seo", hasErrors: R(d, "seo"), children: /* @__PURE__ */ e.jsx("fieldset", { disabled: !m, className: "cms:min-w-0", children: /* @__PURE__ */ e.jsx(G, { bare: !0, id: "seo", fields: X(), value: a.data.seo, errors: J(d, "seo"), onChange: (s) => {
           a.setData("seo", s), g("seo");
         } }) }) })
       ] }),

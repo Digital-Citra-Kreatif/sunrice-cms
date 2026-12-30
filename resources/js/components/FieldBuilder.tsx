@@ -130,7 +130,7 @@ function FieldRow({ field, type, expanded, controls, handle, shared, onToggle, o
             <SortableHandle {...handle} label={t('Move :title', { title })} />
             <button type="button" aria-expanded={expanded} aria-controls={controls} onClick={onToggle}
                 aria-label={expanded ? t('Close :title', { title }) : t('Open :title', { title })}
-                className="cms:inline-flex cms:size-7 cms:shrink-0 cms:items-center cms:justify-center cms:rounded-md cms:text-muted-foreground cms:transition-colors hover:cms:bg-accent hover:cms:text-foreground focus-visible:cms:outline-none focus-visible:cms:ring-2 focus-visible:cms:ring-ring">
+                className="cms:inline-flex cms:size-7 cms:shrink-0 cms:items-center cms:justify-center cms:rounded-md cms:text-muted-foreground cms:transition-colors cms:hover:bg-accent cms:hover:text-foreground cms:focus-visible:outline-none cms:focus-visible:ring-2 cms:focus-visible:ring-ring">
                 <ChevronRight aria-hidden className={`cms:size-4 cms:transition-transform cms:duration-200 ${expanded ? 'cms:rotate-90' : ''}`} />
             </button>
             {/* The whole line opens it too, for the mouse; the chevron is the control for keyboards and screen readers. */}
@@ -156,7 +156,7 @@ function FieldRow({ field, type, expanded, controls, handle, shared, onToggle, o
                     </span>
                 )}
             </div>
-            <Button type="button" variant="ghost" size="icon" className="cms:size-8 cms:text-muted-foreground hover:cms:text-foreground"
+            <Button type="button" variant="ghost" size="icon" className="cms:size-8 cms:text-muted-foreground cms:hover:text-foreground"
                 aria-label={t('Duplicate :title', { title })} title={t('Duplicate :title', { title })} onClick={onDuplicate}><Copy /></Button>
             <Button type="button" variant="ghost" size="icon" className="cms:size-8 cms:text-destructive"
                 aria-label={t('Remove :title', { title })} title={t('Remove :title', { title })} onClick={onRemove}><Trash2 /></Button>
@@ -545,7 +545,7 @@ function ConditionSettings({ id, field, siblings, onChange, errors }: { id: stri
                                                     onChange={(value) => setRule(index, { value })} />
                                             </div>
                                         )}
-                                        <Button type="button" variant="ghost" size="icon" className="cms:ml-auto cms:size-9 cms:text-muted-foreground hover:cms:text-destructive"
+                                        <Button type="button" variant="ghost" size="icon" className="cms:ml-auto cms:size-9 cms:text-muted-foreground cms:hover:text-destructive"
                                             aria-label={t('Remove condition :number', { number: String(index + 1) })} title={t('Remove condition')}
                                             onClick={() => set(rules.filter((_, i) => i !== index))}><X /></Button>
                                     </div>

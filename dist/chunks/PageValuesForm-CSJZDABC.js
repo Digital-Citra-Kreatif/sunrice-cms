@@ -1,10 +1,10 @@
-import { j as e, r as o, l as y, t as i } from "./admin-BZq1ckGx.js";
+import { j as e, r as o, l as y, t as i } from "./admin-D7fSeICH.js";
 import { u as t } from "./ui-BzV6lfEf.js";
-import { B as U, D as K, E as W, F as D, G as L, b as P, H as q, z as Q, h as X, A as Y } from "./FieldInput-Bce5veTi.js";
-import { l as Z, S as ee } from "./languages-8SnrpKHf.js";
-import { V as se } from "./VersionConflict-DMnr64kv.js";
-import { s as ae, T as te, w as re } from "./seo-DfL486PU.js";
-import { U as le } from "./UnsavedNote-DxDIVRzO.js";
+import { D as z, E as K, G as W, F as D, H as L, b as P, I as q, A as Q, h as X, B as Y } from "./FieldInput-Bva2yrAR.js";
+import { l as Z, S as ee } from "./languages-jZoqQbdV.js";
+import { V as se } from "./VersionConflict-CXcXch9w.js";
+import { s as ae, T as te, w as re } from "./seo-BVg_avTG.js";
+import { U as le } from "./UnsavedNote-BCi5LKWw.js";
 import { E as ne } from "./external-link-Mqd1ZxLN.js";
 import { L as ie } from "./loader-circle-CjVcQmAV.js";
 function fe(r) {
@@ -28,29 +28,29 @@ function ce({
   locale: v,
   locales: C,
   translated: R = [],
-  shared: M,
+  shared: I,
   values: x,
-  seo: _,
-  version: z,
+  seo: M,
+  version: _,
   can: h,
   template: b,
   templates: N,
   templateChoices: G,
-  templateHelp: I
+  templateHelp: J
 }) {
   t.useBreadcrumbs(T);
   const u = N !== void 0, E = h.update && h.template === !0, a = o.useForm({
     locale: v,
     data: x,
-    seo: _ ?? {},
-    version: z,
+    seo: M ?? {},
+    version: _,
     ...u && E ? { template: b ?? "" } : {}
   }), l = a.errors, $ = (s) => {
     const c = Y(l, s);
     c.length > 0 && a.clearErrors(...c);
   }, S = C[0], n = h.update, F = () => {
     a.processing || (a.transform((s) => ({ ...s, ...m })), a.put(g, { preserveScroll: !0 }));
-  }, J = () => {
+  }, U = () => {
     a.transform((s) => ({ ...s, ...m, version: null })), a.put(g, { preserveScroll: !0 });
   };
   t.useUnsavedChanges(a.isDirty, n ? F : void 0);
@@ -58,14 +58,14 @@ function ce({
     O,
     /* @__PURE__ */ e.jsx(t.LanguageTabs, { value: v, languages: Z(C, R, y), onValueChange: (s) => o.router.get(k, { ...m, locale: s }) }),
     /* @__PURE__ */ e.jsxs("fieldset", { disabled: !n, className: "cms:flex cms:flex-col cms:gap-6", children: [
-      /* @__PURE__ */ e.jsx(se, { message: l.version, processing: a.processing, onSaveMine: J }),
+      /* @__PURE__ */ e.jsx(se, { message: l.version, processing: a.processing, onSaveMine: U }),
       f.length === 0 ? (
         // A card like the fields' would be, so it lines up with the cards beside it.
         /* @__PURE__ */ e.jsx(t.Card, { children: /* @__PURE__ */ e.jsxs(t.CardContent, { className: "cms:flex cms:flex-col cms:items-start cms:gap-3", children: [
           /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: B }),
           d && /* @__PURE__ */ e.jsx(t.Button, { type: "button", variant: "outline", size: "sm", asChild: !0, children: /* @__PURE__ */ e.jsx(o.Link, { href: d.href, children: d.label }) })
         ] }) })
-      ) : /* @__PURE__ */ e.jsx(t.Card, { children: /* @__PURE__ */ e.jsx(t.CardContent, { className: "cms:flex cms:flex-col cms:gap-6", children: /* @__PURE__ */ e.jsx(U.Provider, { value: S ? y(S) : null, children: /* @__PURE__ */ e.jsx(K.Provider, { value: !n, children: /* @__PURE__ */ e.jsx("div", { className: q(), children: f.filter((s) => W(s, { ...x, ...a.data.data })).map((s) => M.includes(s.handle) ? /* @__PURE__ */ e.jsx("fieldset", { disabled: !0, className: `${ee} ${L(s)}`, children: /* @__PURE__ */ e.jsx(D, { id: `data-${s.handle}`, field: s, content: !0, value: x[s.handle], errors: {}, onChange: () => {
+      ) : /* @__PURE__ */ e.jsx(t.Card, { children: /* @__PURE__ */ e.jsx(t.CardContent, { className: "cms:flex cms:flex-col cms:gap-6", children: /* @__PURE__ */ e.jsx(z.Provider, { value: S ? y(S) : null, children: /* @__PURE__ */ e.jsx(K.Provider, { value: !n, children: /* @__PURE__ */ e.jsx("div", { className: q(), children: f.filter((s) => W(s, { ...x, ...a.data.data })).map((s) => I.includes(s.handle) ? /* @__PURE__ */ e.jsx("fieldset", { disabled: !0, className: `${ee} ${L(s)}`, children: /* @__PURE__ */ e.jsx(D, { id: `data-${s.handle}`, field: s, content: !0, value: x[s.handle], errors: {}, onChange: () => {
       }, shared: !0 }) }, s.handle) : /* @__PURE__ */ e.jsx("div", { className: L(s), children: /* @__PURE__ */ e.jsx(
         D,
         {
@@ -131,7 +131,7 @@ function ce({
                   a.setData("template", s), a.clearErrors("template");
                 },
                 example: "cms.landing",
-                automatic: I ?? i("Automatic uses the first file that exists."),
+                automatic: J ?? i("Automatic uses the first file that exists."),
                 error: l.template,
                 disabled: !E
               }

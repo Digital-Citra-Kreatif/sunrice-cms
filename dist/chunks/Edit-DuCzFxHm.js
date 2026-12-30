@@ -1,16 +1,16 @@
-import { j as e, a as u, t as l, r as f, l as d } from "./admin-BZq1ckGx.js";
+import { j as e, a as u, t as l, r as f, l as d } from "./admin-D7fSeICH.js";
 import { u as n } from "./ui-BzV6lfEf.js";
-import { l as D, F as E } from "./languages-8SnrpKHf.js";
-import { V as K } from "./VersionConflict-DMnr64kv.js";
-import { A as V } from "./FieldInput-Bce5veTi.js";
-import { U as $ } from "./UnsavedNote-DxDIVRzO.js";
-import { L as C } from "./loader-circle-CjVcQmAV.js";
-import { S as O } from "./settings-2-B2-hLaF4.js";
-import { L as U } from "./layout-template-Btp-VVsS.js";
+import { l as D, F as E } from "./languages-jZoqQbdV.js";
+import { V as K } from "./VersionConflict-CXcXch9w.js";
+import { B as V } from "./FieldInput-Bva2yrAR.js";
+import { U as $ } from "./UnsavedNote-BCi5LKWw.js";
+import { L as B } from "./loader-circle-CjVcQmAV.js";
+import { S as C } from "./settings-2-B2-hLaF4.js";
+import { L as O } from "./layout-template-Btp-VVsS.js";
 function z(t) {
-  return /* @__PURE__ */ e.jsx(A, { ...t }, `${t.locale}:${t.version}:${JSON.stringify(t.values)}`);
+  return /* @__PURE__ */ e.jsx(U, { ...t }, `${t.locale}:${t.version}:${JSON.stringify(t.values)}`);
 }
-function A({ set: t, fields: b, locale: c, locales: h, shared: S, values: x, version: v, can: j, settings: y = null, blueprint: k = null }) {
+function U({ set: t, fields: b, locale: c, locales: h, shared: S, values: x, version: v, can: j, settings: y = null, blueprint: k = null }) {
   const g = u(`cms/globals/${t.handle}/values`);
   n.useBreadcrumbs([{ label: l("Globals"), href: u("cms/globals") }, { label: t.title }]);
   const a = f.useForm({ locale: c, data: x, version: v }), p = a.errors, w = (s) => {
@@ -40,12 +40,12 @@ function A({ set: t, fields: b, locale: c, locales: h, shared: S, values: x, ver
       {
         title: t.title,
         menu: [
-          ...y ? [{ label: l("Settings"), href: y, icon: /* @__PURE__ */ e.jsx(O, {}) }] : [],
-          ...k ? [{ label: l("Edit blueprint"), href: k, icon: /* @__PURE__ */ e.jsx(U, {}) }] : []
+          ...y ? [{ label: l("Settings"), href: y, icon: /* @__PURE__ */ e.jsx(C, {}) }] : [],
+          ...k ? [{ label: l("Edit blueprint"), href: k, icon: /* @__PURE__ */ e.jsx(O, {}) }] : []
         ],
         back: { href: u("cms/globals"), label: l("Back to globals") },
         actions: /* @__PURE__ */ e.jsx(e.Fragment, { children: m && /* @__PURE__ */ e.jsxs(n.Button, { type: "submit", disabled: a.processing, children: [
-          a.processing && /* @__PURE__ */ e.jsx(C, { className: "cms:animate-spin" }),
+          a.processing && /* @__PURE__ */ e.jsx(B, { className: "cms:animate-spin" }),
           " ",
           l("Save")
         ] }) }),

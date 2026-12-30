@@ -1,10 +1,10 @@
 import * as React from 'react';
-import { Head, router } from '@inertiajs/react';
-import { Check, ChevronLeft, ChevronRight, ExternalLink, MessageSquare, MessageSquareReply, Pencil, RotateCcw, ShieldAlert, Trash2, Undo2 } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { Check, ChevronLeft, ExternalLink, MessageSquare, MessageSquareReply, Pencil, RotateCcw, ShieldAlert, Trash2, Undo2 } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
-    Badge, Button, Card, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, formatDateTime, PageHeader, SearchInput, Select,
-    SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsList, TabsTrigger, Textarea, TrashHint, useBreadcrumbs, useConfirm,
+    Badge, Button, Card, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, formatDateTime, ListFooter, NothingMatches, PageHeader, SearchInput, Select,
+    SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsList, TabsTrigger, Textarea, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
 import { FieldError } from '@/components/FieldError.tsx';
 
@@ -29,7 +29,7 @@ interface Props {
     counts: Record<Tab, number>;
     filters: { search: string; collection: string | null; entry: number | null };
     collections: { handle: string; title: string }[];
-    comments: { data: Row[]; total: number; from: number | null; to: number | null; prev_page_url: string | null; next_page_url: string | null };
+    comments: { data: Row[]; total: number; from: number | null; to: number | null; current_page: number; last_page: number; prev_page_url: string | null; next_page_url: string | null };
     can: { moderate: boolean; delete: boolean };
     errors?: Record<string, string>;
 }
@@ -68,7 +68,8 @@ export default function CommentsIndex({ tab, counts, filters, collections, comme
     return (
         <div className="cms:flex cms:flex-col cms:gap-6">
             <Head title={t('Comments')} />
-            <PageHeader title={t('Comments')} />
+            <PageHeader title={tab === 'trashed' ? <TrashTitle>{t('Comments')}</TrashTitle> : t('Comments')} />
+            {tab === 'trashed' && <TrashBanner items={t('comments')} onBack={() => visit({ status: 'all' })} />}
 
             <div className="cms:flex cms:flex-wrap cms:items-center cms:gap-2">
                 <SearchInput value={filters.search} onSearch={(search: string) => visit({ search })} placeholder={t('Search text, name or email')} aria-label={t('Search comments')} />
@@ -116,68 +117,67 @@ export default function CommentsIndex({ tab, counts, filters, collections, comme
             )}
 
             {comments.data.length === 0 ? (
-                <div className="cms:flex cms:flex-col cms:items-center cms:gap-3 cms:rounded-xl cms:border cms:border-dashed cms:px-6 cms:py-16 cms:text-center">
-                    <span className="cms:grid cms:size-10 cms:place-items-center cms:rounded-full cms:bg-muted cms:text-muted-foreground"><MessageSquare className="cms:size-4" /></span>
-                    <p className="cms:text-sm cms:text-muted-foreground">{filters.search ? t('No comments match.') : t('No comments here.')}</p>
+                <Card className="cms:items-center cms:gap-3 cms:px-6 cms:py-16 cms:text-center cms:text-sm cms:text-muted-foreground">
+                    <span className="cms:grid cms:size-10 cms:place-items-center cms:rounded-full cms:bg-muted"><MessageSquare className="cms:size-4" /></span>
+                    {filters.search || filters.collection
+                        ? <NothingMatches onClear={() => visit({ search: '', collection: null })} />
+                        : <p>{tab === 'trashed' ? t('The trash is empty.') : t('No comments here.')}</p>}
                     {tab !== 'trashed' && <TrashHint count={counts.trashed ?? 0} onShow={() => visit({ status: 'trashed' })} />}
-                </div>
-            ) : (
-                <Card className="cms:divide-y cms:p-0">
-                    <div className="cms:flex cms:items-center cms:gap-3 cms:px-4 cms:py-2 cms:text-sm cms:text-muted-foreground">
-                        <Checkbox checked={all} aria-label={t('Select all')} onCheckedChange={(checked: boolean) => setSelected(checked ? comments.data.map((c) => c.id) : [])} />
-                        <span>{t(':from–:to of :total', { from: comments.from, to: comments.to, total: comments.total })}</span>
-                    </div>
-                    {comments.data.map((row) => (
-                        <article key={row.id} className="cms:flex cms:gap-3 cms:px-4 cms:py-4" aria-labelledby={`comment-${row.id}-author`}>
-                            <Checkbox checked={selected.includes(row.id)} aria-label={t('Select :author\'s comment', { author: row.author })}
-                                onCheckedChange={(checked: boolean) => setSelected(checked ? [...selected, row.id] : selected.filter((id) => id !== row.id))} />
-                            <div className="cms:flex cms:min-w-0 cms:flex-1 cms:flex-col cms:gap-2">
-                                <div className="cms:flex cms:flex-wrap cms:items-center cms:gap-x-3 cms:gap-y-1 cms:text-sm">
-                                    <span id={`comment-${row.id}-author`} className="cms:font-medium">{row.author}</span>
-                                    {row.email && <span className="cms:text-muted-foreground">{row.email}</span>}
-                                    {row.member && <Badge variant="outline">{t('Signed in')}</Badge>}
-                                    {!row.trashed && <Badge variant={row.status === 'approved' ? 'success' : row.status === 'spam' ? 'destructive' : 'warning'}>{statusLabel(row.status)}</Badge>}
-                                    <span className="cms:text-muted-foreground">{formatDateTime(row.createdAt)} · {row.locale.toUpperCase()}</span>
-                                </div>
-                                <p className="cms:text-sm cms:text-muted-foreground">
-                                    {t('On')} {row.entry.url
-                                        ? <a href={row.entry.url} target="_blank" rel="noreferrer" className="cms:underline-offset-4 hover:cms:underline">{row.entry.title} <ExternalLink className="cms:inline cms:size-3" /></a>
-                                        : row.entry.title}
-                                    {row.parent && <> · {t('replying to :author: “:excerpt”', { author: row.parent.author, excerpt: row.parent.excerpt })}</>}
-                                </p>
-                                <p className="cms:whitespace-pre-wrap cms:break-words">{row.body}</p>
-                                <div className="cms:flex cms:flex-wrap cms:gap-1">
-                                    {can.moderate && !row.trashed && (
-                                        <>
-                                            {row.status !== 'approved' && <Button size="sm" variant="ghost" onClick={() => setStatus(row, 'approved')}><Check /> {t('Approve')}</Button>}
-                                            {row.status === 'approved' && <Button size="sm" variant="ghost" onClick={() => setStatus(row, 'pending')}><Undo2 /> {t('Unapprove')}</Button>}
-                                            {row.status !== 'spam' && <Button size="sm" variant="ghost" onClick={() => setStatus(row, 'spam')}><ShieldAlert /> {t('Spam')}</Button>}
-                                            {row.status !== 'spam' && <Button size="sm" variant="ghost" onClick={() => setEditing({ row, mode: 'reply' })}><MessageSquareReply /> {t('Reply')}</Button>}
-                                            <Button size="sm" variant="ghost" onClick={() => setEditing({ row, mode: 'edit' })}><Pencil /> {t('Edit')}</Button>
-                                        </>
-                                    )}
-                                    {can.delete && !row.trashed && (
-                                        <Button size="sm" variant="ghost" onClick={() => router.delete(adminUrl(`cms/comments/${row.id}`), { preserveScroll: true })}><Trash2 /> {t('Move to trash')}</Button>
-                                    )}
-                                    {can.delete && row.trashed && (
-                                        <>
-                                            <Button size="sm" variant="ghost" onClick={() => post(`cms/comments/${row.id}/restore`)}><RotateCcw /> {t('Restore')}</Button>
-                                            <Button size="sm" variant="ghost" onClick={() => confirm(t('Permanently delete this comment? Replies to it stay.'),
-                                                () => router.delete(adminUrl(`cms/comments/${row.id}/force`), { preserveScroll: true }), { label: t('Permanently delete'), destructive: true })}><Trash2 /> {t('Permanently delete')}</Button>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                        </article>
-                    ))}
+                    {comments.prev_page_url && <Button variant="outline" size="sm" asChild><Link href={comments.prev_page_url}><ChevronLeft className="cms:rtl:-scale-x-100" /> {t('Previous page')}</Link></Button>}
                 </Card>
-            )}
-
-            {(comments.prev_page_url || comments.next_page_url) && (
-                <div className="cms:flex cms:justify-end cms:gap-2">
-                    <Button variant="outline" size="sm" disabled={!comments.prev_page_url} onClick={() => comments.prev_page_url && router.get(comments.prev_page_url)}><ChevronLeft /> {t('Newer')}</Button>
-                    <Button variant="outline" size="sm" disabled={!comments.next_page_url} onClick={() => comments.next_page_url && router.get(comments.next_page_url)}>{t('Older')} <ChevronRight /></Button>
-                </div>
+            ) : (
+                <Card className="cms:gap-0 cms:overflow-hidden cms:p-0">
+                    <div className="cms:divide-y">
+                        <div className="cms:flex cms:items-center cms:gap-3 cms:px-4 cms:py-2 cms:text-sm cms:text-muted-foreground">
+                            <Checkbox checked={all} aria-label={t('Select all')} onCheckedChange={(checked: boolean) => setSelected(checked ? comments.data.map((c) => c.id) : [])} />
+                            <span aria-hidden="true">{t('Select all')}</span>
+                        </div>
+                        {comments.data.map((row) => (
+                            <article key={row.id} className="cms:flex cms:gap-3 cms:px-4 cms:py-4" aria-labelledby={`comment-${row.id}-author`}>
+                                <Checkbox checked={selected.includes(row.id)} aria-label={t('Select :author\'s comment', { author: row.author })}
+                                    onCheckedChange={(checked: boolean) => setSelected(checked ? [...selected, row.id] : selected.filter((id) => id !== row.id))} />
+                                <div className="cms:flex cms:min-w-0 cms:flex-1 cms:flex-col cms:gap-2">
+                                    <div className="cms:flex cms:flex-wrap cms:items-center cms:gap-x-3 cms:gap-y-1 cms:text-sm">
+                                        <span id={`comment-${row.id}-author`} className="cms:font-medium">{row.author}</span>
+                                        {row.email && <span className="cms:text-muted-foreground">{row.email}</span>}
+                                        {row.member && <Badge variant="outline">{t('Signed in')}</Badge>}
+                                        {!row.trashed && <Badge variant={row.status === 'approved' ? 'success' : row.status === 'spam' ? 'destructive' : 'warning'}>{statusLabel(row.status)}</Badge>}
+                                        <span className="cms:text-muted-foreground">{formatDateTime(row.createdAt)} · {row.locale.toUpperCase()}</span>
+                                    </div>
+                                    <p className="cms:text-sm cms:text-muted-foreground">
+                                        {t('On')} {row.entry.url
+                                            ? <a href={row.entry.url} target="_blank" rel="noreferrer" className="cms:underline-offset-4 cms:hover:underline">{row.entry.title} <ExternalLink className="cms:inline cms:size-3" /></a>
+                                            : row.entry.title}
+                                        {row.parent && <> · {t('replying to :author: “:excerpt”', { author: row.parent.author, excerpt: row.parent.excerpt })}</>}
+                                    </p>
+                                    <p className="cms:whitespace-pre-wrap cms:break-words">{row.body}</p>
+                                    <div className="cms:flex cms:flex-wrap cms:gap-1">
+                                        {can.moderate && !row.trashed && (
+                                            <>
+                                                {row.status !== 'approved' && <Button size="sm" variant="ghost" onClick={() => setStatus(row, 'approved')}><Check /> {t('Approve')}</Button>}
+                                                {row.status === 'approved' && <Button size="sm" variant="ghost" onClick={() => setStatus(row, 'pending')}><Undo2 /> {t('Unapprove')}</Button>}
+                                                {row.status !== 'spam' && <Button size="sm" variant="ghost" onClick={() => setStatus(row, 'spam')}><ShieldAlert /> {t('Spam')}</Button>}
+                                                {row.status !== 'spam' && <Button size="sm" variant="ghost" onClick={() => setEditing({ row, mode: 'reply' })}><MessageSquareReply /> {t('Reply')}</Button>}
+                                                <Button size="sm" variant="ghost" onClick={() => setEditing({ row, mode: 'edit' })}><Pencil /> {t('Edit')}</Button>
+                                            </>
+                                        )}
+                                        {can.delete && !row.trashed && (
+                                            <Button size="sm" variant="ghost" onClick={() => router.delete(adminUrl(`cms/comments/${row.id}`), { preserveScroll: true })}><Trash2 /> {t('Move to trash')}</Button>
+                                        )}
+                                        {can.delete && row.trashed && (
+                                            <>
+                                                <Button size="sm" variant="ghost" onClick={() => post(`cms/comments/${row.id}/restore`)}><RotateCcw /> {t('Restore')}</Button>
+                                                <Button size="sm" variant="ghost" onClick={() => confirm(t('Permanently delete this comment? Replies to it stay.'),
+                                                    () => router.delete(adminUrl(`cms/comments/${row.id}/force`), { preserveScroll: true }), { label: t('Permanently delete'), destructive: true })}><Trash2 /> {t('Permanently delete')}</Button>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                    <ListFooter from={comments.from} to={comments.to} total={comments.total} page={comments.current_page} pages={comments.last_page} prevUrl={comments.prev_page_url} nextUrl={comments.next_page_url} />
+                </Card>
             )}
 
             {editing && <Compose key={`${editing.mode}-${editing.row.id}`} row={editing.row} mode={editing.mode} error={errors.body} onClose={() => setEditing(null)} />}

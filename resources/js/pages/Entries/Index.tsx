@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import {
-    ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Download, ListFilter, Plus, RotateCcw, Trash2, X,
+    ArrowDown, ArrowUp, ArrowUpDown, Columns3, Download, ListFilter, Plus, RotateCcw, Trash2, X,
 } from 'lucide-react';
 import { EntryReorderList, type ReorderRow } from '@/components/EntryReorderList.tsx';
 import { MoveToMenu, type MoveTarget } from '@/components/MoveToMenu.tsx';
@@ -9,7 +9,7 @@ import { TermsPicker } from '@/components/TermsPicker.tsx';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
     Badge, Button, Card, Checkbox, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel,
-    DropdownMenuSeparator, DropdownMenuTrigger, formatDateTime, Label, PageHeader, Popover, PopoverContent, PopoverTrigger, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Table,
+    DropdownMenuSeparator, DropdownMenuTrigger, formatDateTime, Label, ListFooter, NothingMatches, PageHeader, Popover, PopoverContent, PopoverTrigger, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Table,
     TableBody, TableCell, TableHead, TableHeader, TableRow, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs, useConfirm, useTablePreferences,
 } from '@imajiner/admin-sdk/ui';
 import { type EntryLocale, type EntryStatus, localeName, statusLabel } from '@/lib/entries.ts';
@@ -235,6 +235,7 @@ function EntryList({
             </PageHeader>
             {trashed && <TrashBanner items={t('entries')} onBack={() => visit({ status: '' })} />}
 
+            <div className="cms:flex cms:flex-col cms:gap-2">
             <div className="cms:flex cms:flex-col cms:gap-2 cms:md:flex-row cms:md:items-start">
                 <div className="cms:flex cms:min-w-0 cms:flex-1 cms:flex-wrap cms:items-center cms:gap-2">
                 <SearchInput value={query.search} onSearch={(search: string) => visit({ search })} placeholder={t('Search titles, slugs or #id')} aria-label={t('Search entries')} />
@@ -274,13 +275,8 @@ function EntryList({
                 {filtered && <Button variant="ghost" size="sm" onClick={clearFilters}><X /> {t('Clear filters')}</Button>}
                 </div>
                 <div className="cms:flex cms:flex-none cms:flex-wrap cms:items-center cms:gap-2 cms:md:ml-auto">
-                    {selected.length > 0 && bulkActions.length > 0 && (
-                        <div role="toolbar" aria-label={t('Selected entries')} className="cms:flex cms:flex-wrap cms:items-center cms:gap-2">
-                            <span className="cms:text-sm cms:text-muted-foreground">{t(':count selected', { count: selected.length })}</span>
-                            {bulkActions.map((b) => (
-                                <Button key={b.action} size="sm" variant={b.danger ? 'destructive' : 'outline'} onClick={() => runBulk(b.action, b.label, b.danger)}>{b.label}</Button>
-                            ))}
-                        </div>
+                    {can?.delete && !trashed && (
+                        <Button variant="ghost" onClick={() => visit({ status: 'trashed' })}><Trash2 /> {t('Trash')}</Button>
                     )}
                     {draggable && (
                         <Button variant={reordering ? 'secondary' : 'outline'} aria-pressed={reordering} onClick={() => (reordering ? setReordering(false) : startReorder())}>
@@ -318,6 +314,15 @@ function EntryList({
                     )}
                 </div>
             </div>
+            {selected.length > 0 && bulkActions.length > 0 && (
+                <div role="toolbar" aria-label={t('Selected entries')} className="cms:flex cms:flex-wrap cms:items-center cms:gap-2">
+                    <span className="cms:text-sm cms:text-muted-foreground">{t(':count selected', { count: selected.length })}</span>
+                    {bulkActions.map((b) => (
+                        <Button key={b.action} variant={b.danger ? 'destructive' : 'outline'} onClick={() => runBulk(b.action, b.label, b.danger)}>{b.label}</Button>
+                    ))}
+                </div>
+            )}
+            </div>
 
             {tooMany && fullOrder && (
                 <p role="status" className="cms:rounded-lg cms:border cms:bg-muted/40 cms:px-4 cms:py-3 cms:text-sm">
@@ -329,11 +334,11 @@ function EntryList({
                     ? <EntryReorderList collection={collection.handle} rows={fullOrder.entries} hierarchical={collection.hierarchical === true} onError={loadOrder} />
                     : <Card className="cms:p-6 cms:text-center cms:text-sm cms:text-muted-foreground" role="status">{t('Loading the order…')}</Card>
             ) : <Card className="cms:gap-0 cms:overflow-hidden cms:py-0">
-                <Table>
-                    <TableHeader className="cms:bg-muted/60">
-                        <TableRow className="cms:hover:bg-transparent">
+                <Table className="sunrice-resource-table" role="table">
+                    <TableHeader className="cms:bg-muted/60" role="rowgroup">
+                        <TableRow className="cms:hover:bg-transparent" role="row">
                             {bulkActions.length > 0 && (
-                                <TableHead className="cms:w-10">
+                                <TableHead className="cms:w-10" role="columnheader" data-col="select">
                                     <Checkbox aria-label={t('Select all on this page')} checked={entries.data.length > 0 && selected.length === entries.data.length}
                                         onCheckedChange={(on: boolean) => setSelected(on ? entries.data.map((r) => r.id) : [])} />
                                 </TableHead>
@@ -341,29 +346,29 @@ function EntryList({
                             <SortableHead label={t('Title')} sortKey="title" sort={query.sort} onSort={(sort) => visit({ sort })} />
                             {visible.map((column) => column.sortable
                                 ? <SortableHead key={column.key} label={column.label} sortKey={column.key} sort={query.sort} onSort={(sort) => visit({ sort })} />
-                                : <TableHead key={column.key}>{column.label}</TableHead>)}
-                            {moveable && <TableHead className="cms:w-px"><span className="cms:sr-only">{t('Order')}</span></TableHead>}
-                            {restorable && <TableHead className="cms:w-px"><span className="cms:sr-only">{t('Restore')}</span></TableHead>}
+                                : <TableHead key={column.key} role="columnheader">{column.label}</TableHead>)}
+                            {moveable && <TableHead className="cms:w-px" role="columnheader"><span className="cms:sr-only">{t('Order')}</span></TableHead>}
+                            {restorable && <TableHead className="cms:w-px" role="columnheader"><span className="cms:sr-only">{t('Restore')}</span></TableHead>}
                         </TableRow>
                     </TableHeader>
-                    <TableBody>
+                    <TableBody role="rowgroup">
                         {entries.data.length === 0 && (
-                            <TableRow className="cms:hover:bg-transparent">
-                                <TableCell colSpan={span} className="cms:h-32 cms:text-center cms:text-muted-foreground">
+                            <TableRow className="cms:hover:bg-transparent" role="row">
+                                <TableCell role="cell" data-col="empty" colSpan={span} className="cms:h-32 cms:text-center cms:text-muted-foreground">
                                     <EmptyState trashed={trashed} filtered={activeFilters(trashed ? { ...query, status: '' } : query) > 0} canCreate={!!can?.create} createUrl={`${base}/create`} onClear={clearFilters} />
                                     {!trashed && <div className="cms:mt-2"><TrashHint count={trashedCount} onShow={() => visit({ status: 'trashed' })} /></div>}
                                 </TableCell>
                             </TableRow>
                         )}
                         {entries.data.map((row, i) => (
-                            <TableRow key={row.id} className={trashed ? 'sunrice-row-in cms:text-muted-foreground' : 'sunrice-row-in'} style={{ '--i': i } as React.CSSProperties} data-state={selected.includes(row.id) ? 'selected' : undefined}>
+                            <TableRow key={row.id} role="row" data-selectable={bulkActions.length > 0 ? '' : undefined} className={trashed ? 'sunrice-row-in cms:text-muted-foreground' : 'sunrice-row-in'} style={{ '--i': i } as React.CSSProperties} data-state={selected.includes(row.id) ? 'selected' : undefined}>
                                 {bulkActions.length > 0 && (
-                                    <TableCell>
+                                    <TableCell role="cell" data-col="select">
                                         <Checkbox aria-label={t('Select :title', { title: row.title })} checked={selected.includes(row.id)}
                                             onCheckedChange={(on: boolean) => setSelected(on ? [...selected, row.id] : selected.filter((id) => id !== row.id))} />
                                     </TableCell>
                                 )}
-                                <TableCell>
+                                <TableCell role="cell" data-col="title">
                                     <Link href={adminUrl(`cms/collections/${collection.handle}/entries/${row.id}/edit${query.locale !== mainLocale ? `?locale=${encodeURIComponent(query.locale)}` : ''}`)}
                                         className="cms:font-medium cms:underline-offset-4 cms:hover:underline">{row.title}</Link>
                                     {((!query.columns.includes('slug') && row.path) || row.parent) && (
@@ -376,14 +381,14 @@ function EntryList({
                                     )}
                                 </TableCell>
                                 {visible.map((column) => (
-                                    <TableCell key={column.key} className={column.key === 'status' ? '' : 'cms:text-muted-foreground'}>
-                                        <div className="cms:max-w-72 cms:truncate">
+                                    <TableCell key={column.key} role="cell" data-col="field" data-label={column.label} className={column.key === 'status' ? '' : 'cms:text-muted-foreground'}>
+                                        <div className="cms:max-w-72 cms:truncate cms:max-lg:max-w-none cms:max-lg:whitespace-normal cms:max-lg:[overflow-wrap:anywhere]">
                                             <CellValue row={row} column={column} />
                                         </div>
                                     </TableCell>
                                 ))}
                                 {moveable && (
-                                    <TableCell className="cms:w-px">
+                                    <TableCell role="cell" data-col="field" data-label={t('Order')} className="cms:w-px">
                                         <span className="cms:flex">
                                             <Button variant="ghost" size="icon" aria-label={t('Move :title up', { title: row.title })} onClick={() => router.post(adminUrl(`cms/entries/${row.id}/move`), { direction: 'up' }, { preserveScroll: true })}><ArrowUp /></Button>
                                             <Button variant="ghost" size="icon" aria-label={t('Move :title down', { title: row.title })} onClick={() => router.post(adminUrl(`cms/entries/${row.id}/move`), { direction: 'down' }, { preserveScroll: true })}><ArrowDown /></Button>
@@ -393,7 +398,7 @@ function EntryList({
                                     </TableCell>
                                 )}
                                 {restorable && (
-                                    <TableCell className="cms:w-px">
+                                    <TableCell role="cell" data-col="trash-actions" className="cms:w-px">
                                         <div className="cms:flex cms:justify-end cms:gap-2">
                                             <Button variant="outline" size="sm" aria-label={t('Restore :title', { title: row.title })}
                                                 onClick={() => router.post(adminUrl(`cms/entries/${row.id}/restore`), {}, { preserveScroll: true })}>
@@ -412,26 +417,8 @@ function EntryList({
                     </TableBody>
                 </Table>
 
-                <div className="cms:flex cms:flex-wrap cms:items-center cms:justify-between cms:gap-4 cms:border-t cms:px-6 cms:py-3 cms:text-sm cms:text-muted-foreground">
-                    <div className="cms:flex cms:items-center cms:gap-4">
-                        <span>{entries.total === 0 ? t('No entries') : t(':from–:to of :total', { from: entries.from, to: entries.to, total: entries.total })}</span>
-                        <Select value={String(query.perPage)} onValueChange={(value: string) => { void setPerPage(Number(value)); visit({ perPage: Number(value) }); }}>
-                            <SelectTrigger className="cms:h-8 cms:w-auto" aria-label={t('Entries per page')}><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                {perPageOptions.map((option) => <SelectItem key={option} value={String(option)}>{t(':count per page', { count: option })}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    {entries.lastPage > 1 && (
-                        <div className="cms:flex cms:items-center cms:gap-2">
-                            <span>{t('Page :page of :pages', { page: entries.currentPage, pages: entries.lastPage })}</span>
-                            <Button variant="outline" size="icon" className="cms:size-8" aria-label={t('Previous page')} disabled={!entries.prev_page_url}
-                                onClick={() => entries.prev_page_url && router.get(entries.prev_page_url, {}, { preserveScroll: true })}><ChevronLeft className="cms:rtl:-scale-x-100" /></Button>
-                            <Button variant="outline" size="icon" className="cms:size-8" aria-label={t('Next page')} disabled={!entries.next_page_url}
-                                onClick={() => entries.next_page_url && router.get(entries.next_page_url, {}, { preserveScroll: true })}><ChevronRight className="cms:rtl:-scale-x-100" /></Button>
-                        </div>
-                    )}
-                </div>
+                <ListFooter from={entries.from} to={entries.to} total={entries.total} page={entries.currentPage} pages={entries.lastPage} prevUrl={entries.prev_page_url} nextUrl={entries.next_page_url}
+                    empty={t('No entries')} perPage={{ value: query.perPage, options: perPageOptions, onChange: (perPage) => { void setPerPage(perPage); visit({ perPage }); } }} />
             </Card>}
         </div>
     );
@@ -457,7 +444,7 @@ function SortableHead({ label, sortKey, sort, onSort }: { label: string; sortKey
     const direction = sortDirection(sort, sortKey);
 
     return (
-        <TableHead aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined}>
+        <TableHead role="columnheader" data-col="sort" aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined}>
             <button type="button" onClick={() => onSort(nextSort(sort, sortKey))}
                 className="cms:-ml-2 cms:inline-flex cms:h-8 cms:items-center cms:gap-1 cms:rounded-md cms:px-2 cms:hover:bg-accent cms:hover:text-accent-foreground">
                 {label}
@@ -473,7 +460,7 @@ function CellValue({ row, column }: { row: Row; column: Column }) {
             return <bdi dir="ltr" className="cms:font-mono">{row.slug}</bdi>;
         case 'status':
             return (
-                <div className="cms:flex cms:flex-wrap cms:items-center cms:gap-1">
+                <div className="cms:flex cms:flex-wrap cms:items-center cms:gap-1 cms:max-lg:justify-end">
                     {row.trashed
                         ? <Badge variant="outline" className="cms:text-destructive" title={t(':status before it was trashed', { status: statusLabel(row.status) })}>{t('Trashed')}</Badge>
                         : <EntryStatusBadges status={row.status} changes={row.changes} />}
@@ -515,14 +502,7 @@ function languageBadge(l: EntryLocale): { variant: 'secondary' | 'outline' | 'wa
 }
 
 function EmptyState({ trashed, filtered, canCreate, createUrl, onClear }: { trashed: boolean; filtered: boolean; canCreate: boolean; createUrl: string; onClear: () => void }) {
-    if (filtered) {
-        return (
-            <div className="cms:flex cms:flex-col cms:items-center cms:gap-2">
-                <span>{t('Nothing matches.')}</span>
-                <Button variant="outline" size="sm" onClick={onClear}><X /> {t('Clear filters')}</Button>
-            </div>
-        );
-    }
+    if (filtered) return <NothingMatches onClear={onClear} />;
     if (trashed) return <>{t('The trash is empty.')}</>;
 
     return (

@@ -1,16 +1,15 @@
-import { j as e, t, a as ue, r as T } from "./admin-BZq1ckGx.js";
+import { j as e, t, a as ue, r as T } from "./admin-D7fSeICH.js";
 import { c as k, _ as C, u as n } from "./ui-BzV6lfEf.js";
 import { T as xe } from "./triangle-alert-CDOdGjCe.js";
-import { h as pe, a as P, e as F, M as ge, i as U, f as q, d as fe, r as E, F as R, b as H, s as je, c as J, g as V, j as ve, k as be, w as ye, n as we, l as Ne, m as ke, o as $e, O as A, p as B, q as W, t as Se, u as Ce, v as _e, x as ze, y as Le } from "./FieldInput-Bce5veTi.js";
-import { E as Fe } from "./EntriesPicker-BboEvnWf.js";
-import { X as Ie, T as De } from "./TermsPicker-B73vRtAy.js";
+import { h as pe, a as P, e as F, M as ge, i as U, f as q, C as fe, d as je, r as E, F as R, b as H, s as ve, c as J, g as V, j as be, k as ye, w as we, n as Ne, l as ke, m as $e, o as Se, O as A, p as B, q as W, t as Ce, u as _e, v as ze, x as Le, y as Fe } from "./FieldInput-Bva2yrAR.js";
+import { E as Ie } from "./EntriesPicker-nMACmyah.js";
+import { X as De, T as Me } from "./TermsPicker-Bgkgc38I.js";
 import { P as X } from "./plus-Cn7AaagX.js";
-import { L as Me } from "./link-2-HefnCw8K.js";
-import { T as Te, L as He } from "./tags-RK9FkZvx.js";
-import { C as Ve } from "./chevron-right-1BqdTUoX.js";
+import { L as Te } from "./link-2-HefnCw8K.js";
+import { T as He, L as Ve } from "./tags-RK9FkZvx.js";
 import { C as Ae } from "./copy-D11fpdhs.js";
 import { T as G } from "./trash-Djw7mwln.js";
-import { F as w } from "./FieldError-D3Q2X0_a.js";
+import { F as w } from "./FieldError-8OxEMwBS.js";
 import { L as Be } from "./loader-circle-CjVcQmAV.js";
 const Y = {
   name: "blocks",
@@ -229,10 +228,10 @@ function he({ fields: a, onChange: s, types: c, errors: p, depth: m = 1, idPrefi
     const g = new Set(f);
     return g.has(h) ? g.delete(h) : g.add(h), g;
   }), x = (h, f) => s(a.map((g, $) => $ === h ? f : g)), i = (h) => {
-    const f = we(h.type, h.label, a);
+    const f = Ne(h.type, h.label, a);
     s([...a, f]), r(/* @__PURE__ */ new Set([f.key]));
   }, [d, j] = C.useState(""), l = (h) => {
-    const f = fe(a, h, o, t);
+    const f = je(a, h, o, t);
     f && (s(f.fields), r(/* @__PURE__ */ new Set([f.copy.key])), j(t(":title duplicated as :copy, below it.", { title: a[h]?.label || a[h]?.handle || "", copy: f.copy.label ?? f.copy.handle })));
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
@@ -292,11 +291,11 @@ const ss = {
   number: Pe,
   toggle: Qe,
   date: qe,
-  select: He,
+  select: Ve,
   media: Ue,
   entries: Je,
-  terms: Te,
-  link: Me,
+  terms: He,
+  link: Te,
   group: We,
   repeater: Ye,
   flexible: Oe,
@@ -315,8 +314,8 @@ function ts({ field: a, type: s, expanded: c, controls: p, handle: m, shared: u,
         "aria-controls": p,
         onClick: o,
         "aria-label": c ? t("Close :title", { title: r }) : t("Open :title", { title: r }),
-        className: "cms:inline-flex cms:size-7 cms:shrink-0 cms:items-center cms:justify-center cms:rounded-md cms:text-muted-foreground cms:transition-colors hover:cms:bg-accent hover:cms:text-foreground focus-visible:cms:outline-none focus-visible:cms:ring-2 focus-visible:cms:ring-ring",
-        children: /* @__PURE__ */ e.jsx(Ve, { "aria-hidden": !0, className: `cms:size-4 cms:transition-transform cms:duration-200 ${c ? "cms:rotate-90" : ""}` })
+        className: "cms:inline-flex cms:size-7 cms:shrink-0 cms:items-center cms:justify-center cms:rounded-md cms:text-muted-foreground cms:transition-colors cms:hover:bg-accent cms:hover:text-foreground cms:focus-visible:outline-none cms:focus-visible:ring-2 cms:focus-visible:ring-ring",
+        children: /* @__PURE__ */ e.jsx(fe, { "aria-hidden": !0, className: `cms:size-4 cms:transition-transform cms:duration-200 ${c ? "cms:rotate-90" : ""}` })
       }
     ),
     /* @__PURE__ */ e.jsxs("div", { role: "presentation", onClick: o, className: "cms:flex cms:min-w-0 cms:flex-1 cms:cursor-pointer cms:flex-wrap cms:items-center cms:gap-x-2.5 cms:gap-y-1 cms:py-0.5", children: [
@@ -345,7 +344,7 @@ function ts({ field: a, type: s, expanded: c, controls: p, handle: m, shared: u,
         type: "button",
         variant: "ghost",
         size: "icon",
-        className: "cms:size-8 cms:text-muted-foreground hover:cms:text-foreground",
+        className: "cms:size-8 cms:text-muted-foreground cms:hover:text-foreground",
         "aria-label": t("Duplicate :title", { title: r }),
         title: t("Duplicate :title", { title: r }),
         onClick: v,
@@ -391,7 +390,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
       ] }),
       /* @__PURE__ */ e.jsx(w, { message: o.handle ?? o.type })
     ] });
-  const i = je(c?.settings ?? []), d = (l, h = !1) => /* @__PURE__ */ e.jsx(
+  const i = ve(c?.settings ?? []), d = (l, h = !1) => /* @__PURE__ */ e.jsx(
     R,
     {
       id: `${a}-config-${l.handle}`,
@@ -496,7 +495,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
                 id: `${a}-translatable`,
                 checked: U(s, c?.translatable ?? !1),
                 "aria-describedby": `${a}-translatable-help`,
-                onCheckedChange: (l) => m(ve(s, l, c?.translatable ?? !1))
+                onCheckedChange: (l) => m(be(s, l, c?.translatable ?? !1))
               }
             ),
             /* @__PURE__ */ e.jsx(n.Label, { htmlFor: `${a}-translatable`, children: t("Translatable") })
@@ -506,7 +505,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
         /* @__PURE__ */ e.jsx(n.Label, { id: `${a}-width-label`, children: t("Width") }),
-        /* @__PURE__ */ e.jsx("div", { role: "radiogroup", "aria-labelledby": `${a}-width-label`, "aria-describedby": `${a}-width-help`, className: "cms:inline-flex cms:w-fit cms:flex-wrap cms:rounded-md cms:border cms:p-0.5", children: be.map((l) => /* @__PURE__ */ e.jsxs(
+        /* @__PURE__ */ e.jsx("div", { role: "radiogroup", "aria-labelledby": `${a}-width-label`, "aria-describedby": `${a}-width-help`, className: "cms:inline-flex cms:w-fit cms:flex-wrap cms:rounded-md cms:border cms:p-0.5", children: ye.map((l) => /* @__PURE__ */ e.jsxs(
           n.Button,
           {
             type: "button",
@@ -515,7 +514,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
             "aria-checked": q(s) === l,
             variant: q(s) === l ? "secondary" : "ghost",
             className: "cms:tabular-nums",
-            onClick: () => m(ye(s, l)),
+            onClick: () => m(we(s, l)),
             children: [
               l,
               "%"
@@ -696,7 +695,7 @@ function cs(a) {
   }
 }
 function is({ id: a, field: s, siblings: c, onChange: p, errors: m }) {
-  const u = Ne(s, c), o = ke(s.condition), v = $e(s.condition), y = (i, d = v) => p({ ...s, condition: Se(i, d) }), r = (i, d) => y(o.map((j, l) => l === i ? { ...j, ...d } : j)), b = () => {
+  const u = ke(s, c), o = $e(s.condition), v = Se(s.condition), y = (i, d = v) => p({ ...s, condition: Ce(i, d) }), r = (i, d) => y(o.map((j, l) => l === i ? { ...j, ...d } : j)), b = () => {
     const i = u.find((d) => !o.some((j) => j.field === d.handle)) ?? u[0];
     i && y([...o, { field: i.handle, operator: "equals", value: W(B(i)) }]);
   }, x = (i) => {
@@ -748,11 +747,11 @@ function is({ id: a, field: s, siblings: c, onChange: p, errors: m }) {
                 type: "button",
                 variant: "ghost",
                 size: "icon",
-                className: "cms:ml-auto cms:size-9 cms:text-muted-foreground hover:cms:text-destructive",
+                className: "cms:ml-auto cms:size-9 cms:text-muted-foreground cms:hover:text-destructive",
                 "aria-label": t("Remove condition :number", { number: String(d + 1) }),
                 title: t("Remove condition"),
                 onClick: () => y(o.filter((g, $) => $ !== d)),
-                children: /* @__PURE__ */ e.jsx(Ie, {})
+                children: /* @__PURE__ */ e.jsx(De, {})
               }
             )
           ] }),
@@ -786,7 +785,7 @@ function rs({ id: a, input: s, value: c, invalid: p, onChange: m }) {
       ] });
     case "terms":
       return s.taxonomy === null ? /* @__PURE__ */ e.jsx(n.Input, { id: a, "aria-label": t("Value"), "aria-invalid": p, disabled: !0, placeholder: t("Choose the field's taxonomy first") }) : /* @__PURE__ */ e.jsx(
-        De,
+        Me,
         {
           id: a,
           taxonomy: s.taxonomy,
@@ -800,7 +799,7 @@ function rs({ id: a, input: s, value: c, invalid: p, onChange: m }) {
       );
     case "entries":
       return /* @__PURE__ */ e.jsx(
-        Fe,
+        Ie,
         {
           id: a,
           multiple: !1,
@@ -875,19 +874,19 @@ function ds({ kind: a, handle: s }) {
     /* @__PURE__ */ e.jsx("code", { className: "cms:rounded cms:bg-muted cms:px-1 cms:py-0.5 cms:font-mono cms:text-[0.8125rem] cms:break-words cms:text-foreground", children: p })
   ] });
 }
-function Ss({ kind: a = "blueprint", blueprint: s, fieldTypes: c, locales: p = [], usedBy: m = [], reserved: u = [] }) {
+function $s({ kind: a = "blueprint", blueprint: s, fieldTypes: c, locales: p = [], usedBy: m = [], reserved: u = [] }) {
   const o = a === "fieldset", v = ue(o ? "cms/fieldsets" : "cms/blueprints"), y = s ? s.title : o ? t("New fieldset") : t("New blueprint");
   n.useBreadcrumbs([{ label: o ? t("Fieldsets") : t("Blueprints"), href: v }, { label: y }]);
-  const [r, b] = n.useConfirm(), x = T.useForm({ title: s?.title ?? "", handle: s?.handle ?? "" }), [i, d] = C.useState(s !== null), [j, l] = C.useState(() => Ce(s?.fields)), h = (N) => c.find((S) => S.type === N)?.hasChildren === !0, f = x.errors, [g, $] = C.useState(() => JSON.stringify(j)), _ = x.isDirty || JSON.stringify(j) !== g, z = () => {
+  const [r, b] = n.useConfirm(), x = T.useForm({ title: s?.title ?? "", handle: s?.handle ?? "" }), [i, d] = C.useState(s !== null), [j, l] = C.useState(() => _e(s?.fields)), h = (N) => c.find((S) => S.type === N)?.hasChildren === !0, f = x.errors, [g, $] = C.useState(() => JSON.stringify(j)), _ = x.isDirty || JSON.stringify(j) !== g, z = () => {
     x.setDefaults();
-    const N = Le(j);
+    const N = Fe(j);
     l(N), $(JSON.stringify(N));
   }, I = () => {
     if (x.processing) return;
     x.transform((S) => ({
       // A blueprint's handle can change (RenameBlueprint); a fieldset's can't: flexible blocks store it.
       ...s ? a === "blueprint" ? { title: S.title, handle: S.handle } : { title: S.title } : S,
-      fields: ze(j, h)
+      fields: Le(j, h)
     }));
     const N = () => window.requestAnimationFrame(() => document.querySelector('[data-invalid="true"]')?.scrollIntoView({ block: "center", behavior: "smooth" }));
     s ? x.put(`${v}/${s.handle}`, { preserveScroll: !0, onSuccess: z, onError: N }) : x.post(v, { onSuccess: z, onError: N });
@@ -922,7 +921,7 @@ function Ss({ kind: a = "blueprint", blueprint: s, fieldTypes: c, locales: p = [
       /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
         /* @__PURE__ */ e.jsx(n.Label, { htmlFor: "title", children: t("Title") }),
         /* @__PURE__ */ e.jsx(n.Input, { id: "title", value: x.data.title, required: !0, onChange: (N) => {
-          x.setData((S) => ({ ...S, title: N.target.value, handle: i ? S.handle : _e(N.target.value) }));
+          x.setData((S) => ({ ...S, title: N.target.value, handle: i ? S.handle : ze(N.target.value) }));
         } }),
         /* @__PURE__ */ e.jsx(w, { message: f.title })
       ] }),
@@ -957,5 +956,5 @@ function Ss({ kind: a = "blueprint", blueprint: s, fieldTypes: c, locales: p = [
   ] });
 }
 export {
-  Ss as default
+  $s as default
 };

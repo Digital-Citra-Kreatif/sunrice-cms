@@ -4,7 +4,7 @@ import { ExternalLink, LayoutTemplate, ListTree, MoreHorizontal, Pencil, Plus, R
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
     Button, Card, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-    DropdownMenuSeparator, DropdownMenuTrigger, formatDate, Input, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+    DropdownMenuSeparator, DropdownMenuTrigger, formatDate, Input, NothingMatches, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
     SortableHandle, type SortableHandleProps, SortableList, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
 import { localeName } from '@/lib/entries.ts';
@@ -215,13 +215,13 @@ export default function TermsIndex({ taxonomy, taxonomies, terms, locales, local
                     <span className="cms:sr-only">{t('Actions')}</span>
                 </div>
                 {rows.length === 0 ? (
-                    <div className="cms:flex cms:flex-col cms:items-center cms:gap-3 cms:border-t cms:border-border/60 cms:p-10 cms:text-center cms:text-muted-foreground">
+                    <div className="cms:flex cms:flex-col cms:items-center cms:gap-3 cms:border-t cms:border-border/60 cms:p-10 cms:text-center cms:text-sm cms:text-muted-foreground">
                         {trashed ? t('The trash is empty.') : <>{t('No terms yet.')}<Button size="sm" asChild><Link href={`${base}/create?locale=${encodeURIComponent(locale)}`}><Plus /> {t('New term')}</Link></Button>
                             <TrashHint count={trashedCount} onShow={() => router.get(base, { locale, status: 'trashed' })} /></>}
                     </div>
                 ) : found ? (
                     found.length === 0
-                        ? <p className="cms:border-t cms:border-border/60 cms:p-8 cms:text-center cms:text-muted-foreground">{t('No terms match “:search”.', { search })}</p>
+                        ? <div className="cms:border-t cms:border-border/60 cms:p-8 cms:text-center cms:text-sm cms:text-muted-foreground"><NothingMatches onClear={() => setSearch('')} /></div>
                         : found.map((term) => <React.Fragment key={term.id}>{row(term, null, 0)}</React.Fragment>)
                 ) : trashed ? rows.map((term) => <React.Fragment key={term.id}>{row(term, null, 0)}</React.Fragment>) : level(-1)}
             </Card>
