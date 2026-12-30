@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sunrice\Cms\Notifications;
 
+use Illuminate\Support\Collection;
+use Sunrice\Cms\Models\Form;
 use Sunrice\Cms\Models\Submission;
 use Sunrice\Notifications\Context;
 use Sunrice\Notifications\Definition;
@@ -22,12 +24,12 @@ final class FormEmail
     public static function register(Registry $registry): void
     {
         foreach ([
-            'submission' => ['team', 'New submission · {form}', 'Kiriman baru · {form}', 'Submission details', 'Rincian kiriman'],
-            'receipt' => ['submitter', 'Message received', 'Pesan diterima', 'Thank you. We received your message.', 'Terima kasih. Pesan Anda sudah kami terima.'],
-        ] as $key => [$provider, $en, $id, $english, $indonesian]) {
+            'submission' => ['team', fn (): string => __('CMS · New submission'), fn (): string => __('The email addresses and roles set on the form'), 'New submission · {form}', 'Kiriman baru · {form}', 'Submission details', 'Rincian kiriman'],
+            'receipt' => ['submitter', fn (): string => __('CMS · Message received'), fn (): string => __('The visitor who sent the form'), 'Message received', 'Pesan diterima', 'Thank you. We received your message.', 'Terima kasih. Pesan Anda sudah kami terima.'],
+        ] as $key => [$provider, $label, $audience, $en, $id, $english, $indonesian]) {
             $registry->register(new Definition(
                 key: 'cms.'.$key,
-                label: 'CMS · '.str_replace(' · {form}', '', $en.' / '.$id),
+                label: $label,
                 types: ['form' => 'text'], sample: ['form' => 'contact'],
                 values: static fn (self $source): array => ['form' => $source->submission->form->handle],
                 identity: static fn (self $source): string => (string) $source->submission->id,
@@ -39,8 +41,22 @@ final class FormEmail
                     $source->matches[$ruleId] = $rule;
                 },
                 prepare: static fn (array $payload, string $address) => Delivery::prepare($key, $payload, $address),
+                fieldLabels: ['form' => fn (): string => __('Form')],
+                recipientLabels: [$provider => $audience],
+                choices: ['form' => self::forms(...)],
+                overlapLabel: fn (): string => __('Several active notifications use this event. A custom one that matches replaces the built-in one. If several custom ones match, only one of them is sent.'),
             ));
         }
+    }
+
+    /** @return array<string,string> handle to title, with the handle behind a title that several forms have */
+    private static function forms(): array
+    {
+        /** @var Collection<string,string> $titles */
+        $titles = Form::query()->orderBy('title')->orderBy('id')->pluck('title', 'handle');
+        $count = $titles->countBy();
+
+        return $titles->map(fn (string $title, int|string $handle): string => $count[$title] > 1 ? "{$title} ({$handle})" : $title)->all();
     }
 
     /** @return array<string,string> */

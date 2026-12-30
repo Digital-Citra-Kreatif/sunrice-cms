@@ -149,7 +149,7 @@ Each submission keeps the sender's IP address, user agent (their browser) and re
 
 ## Email notifications
 
-The CMS requires `sunrice/notifications` ^0.1.1. Its Laravel provider supplies the registry, views and migrations. The CMS registers its definitions when the registry is resolved, including in console commands and workers. Admin alone has no dependency on Notifications.
+The CMS requires `sunrice/notifications` ^0.1.2. Its Laravel provider supplies the registry, views and migrations. The CMS registers its definitions when the registry is resolved, including in console commands and workers. Admin alone has no dependency on Notifications.
 
 ### Upgrading
 
@@ -163,7 +163,7 @@ Set **Email to** and **Also email roles** on each form. The team gets one privat
 
 **Email field for receipts** is blank by default. To send a separate confirmation, enter a text field handle such as `contact_email` with the blueprint validation rule `email`. A field merely named `email` does not opt in. Invalid, removed or empty mappings send nothing. The receipt contains no answers, files, referrer or admin links. Team addresses do not get a second message. Use a shared cache for the ten-minute limit per scope and destination across forms. Keep visitor limits, honeypot and captcha protections in place. Validation does not establish ownership of an address.
 
-In **Settings → Email notifications**, duplicate the submission or receipt rule, add the condition **form = quote** (the form handle), edit both languages, preview and activate it. A matching custom rule replaces the built-in rule. Keep conditions disjoint. If several custom rules match, the first by rule ID wins. To silence a form, exclude it from the built-in rule and any custom rules. Rename conditions when changing a handle. The only editable tag on these events is `{form}`, the handle. Preview and test use a fictional contact form. Test messages go to the editor alone.
+In **Settings → Email notifications**, duplicate the submission or receipt rule, add the condition **Form is Quote** (chosen from the titles of your forms, stored as the handle), edit both languages, preview and activate it. A matching custom rule replaces the built-in rule. Keep conditions disjoint. If several custom rules match, the first by rule ID wins. To silence a form, exclude it from the built-in rule and any custom rules. After changing a handle, choose the form again: the condition shows the old handle as no longer available and stops matching. The same goes for a deleted form. The only editable tag on these events is `{form}`, the handle. Preview and test use a fictional contact form. Test messages go to the editor alone.
 
 | Event | Who receives it |
 | --- | --- |
@@ -172,6 +172,6 @@ In **Settings → Email notifications**, duplicate the submission or receipt rul
 
 Notifications 0.1.1 excludes these permissions from the default administrator role. Existing grants remain, so review roles and direct user permissions before reopening the editor. During impersonation the editor is read-only, including preview and test actions.
 
-Grant `notifications.manage` only to trusted editors. Add `notifications.test` for self-tests, `notifications.history` for recent status and `notifications.retry` with history for pending or failed preparations. Even `notifications.route` cannot add destinations to CMS rules. The CMS uses the submission language, with English fallback for editable copy.
+Grant `notifications.manage` only to trusted editors. They also see the titles of all forms. Add `notifications.test` for self-tests, `notifications.history` for recent status and `notifications.retry` with history for pending or failed preparations. Even `notifications.route` cannot add destinations to CMS rules. The CMS uses the submission language, with English fallback for editable copy.
 
 The engine encrypts pending deliveries and dispatches after commit. Each destination is deduplicated by scope, event and submission ID. Workers check the rule and current audience again. Deleted submissions, disabled receipts and removed destinations are skipped. History omits addresses and content. Investigate uncertain handoffs with your provider before taking further action. Never log message bodies or use a logging mail transport with production submissions.
