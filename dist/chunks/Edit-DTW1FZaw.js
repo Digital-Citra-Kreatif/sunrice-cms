@@ -1,15 +1,15 @@
-import { j as e, a as U, t as s, r as R, l as P } from "./admin-D7fSeICH.js";
+import { j as e, a as U, t as s, r as R, l as P } from "./admin-B6ABzDjB.js";
 import { c as W, u as n, _ } from "./ui-BzV6lfEf.js";
-import { E as re } from "./EntriesPicker-nMACmyah.js";
-import { F as ie } from "./FieldError-8OxEMwBS.js";
-import { q as ce, T as oe, r as me, t as ue } from "./TermsPicker-Bgkgc38I.js";
-import { V as de } from "./VersionConflict-CXcXch9w.js";
+import { E as re } from "./EntriesPicker-BdxD5KFx.js";
+import { F as ie } from "./FieldError-CGLDRjjp.js";
+import { q as ce, T as oe, r as me, t as ue } from "./TermsPicker-CpV1DsPC.js";
+import { V as de } from "./VersionConflict-CI6lVE4n.js";
 import { c as K, r as he } from "./tree-BdgFD7PS.js";
-import { U as ge } from "./UnsavedNote-BCi5LKWw.js";
-import { P as pe } from "./plus-Cn7AaagX.js";
-import { L as xe, T as fe } from "./tags-RK9FkZvx.js";
-import { L as ye } from "./link-2-HefnCw8K.js";
-import { L as je } from "./loader-circle-CjVcQmAV.js";
+import { U as ge } from "./UnsavedNote-B_6wctwk.js";
+import { L as pe } from "./loader-circle-CjVcQmAV.js";
+import { P as xe } from "./plus-Cn7AaagX.js";
+import { L as fe, T as ye } from "./tags-RK9FkZvx.js";
+import { L as je } from "./link-2-HefnCw8K.js";
 import { S as be } from "./settings-2-B2-hLaF4.js";
 import { P as ve } from "./pencil-BROVvpkc.js";
 import { T as Se } from "./trash-Djw7mwln.js";
@@ -203,7 +203,7 @@ function Be({ menu: t, items: a, version: r, locales: i, limits: u, terms: p, te
         back: { href: U("cms/menus"), label: s("Back to menus") },
         actions: x.update && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
           /* @__PURE__ */ e.jsxs(n.Button, { type: "button", variant: "outline", disabled: o.length >= u.items, onClick: () => f("entry"), children: [
-            /* @__PURE__ */ e.jsx(pe, {}),
+            /* @__PURE__ */ e.jsx(xe, {}),
             " ",
             s("Entry")
           ] }),
@@ -213,25 +213,25 @@ function Be({ menu: t, items: a, version: r, locales: i, limits: u, terms: p, te
             s("Term")
           ] }),
           I.length > 0 && /* @__PURE__ */ e.jsxs(n.Button, { type: "button", variant: "outline", disabled: o.length >= u.items, onClick: () => f("listing"), children: [
-            /* @__PURE__ */ e.jsx(xe, {}),
+            /* @__PURE__ */ e.jsx(fe, {}),
             " ",
             s("Listing")
           ] }),
           Q.length > 0 && /* @__PURE__ */ e.jsxs(n.Button, { type: "button", variant: "outline", disabled: o.length >= u.items, onClick: () => f("index"), children: [
-            /* @__PURE__ */ e.jsx(fe, {}),
+            /* @__PURE__ */ e.jsx(ye, {}),
             " ",
             s("Taxonomy index")
           ] }),
           /* @__PURE__ */ e.jsxs(n.Button, { type: "button", variant: "outline", disabled: o.length >= u.items, onClick: () => f("url"), children: [
-            /* @__PURE__ */ e.jsx(ye, {}),
+            /* @__PURE__ */ e.jsx(je, {}),
             " ",
             s("Link")
-          ] }),
-          /* @__PURE__ */ e.jsxs(n.Button, { type: "submit", disabled: k.processing, children: [
-            k.processing && /* @__PURE__ */ e.jsx(je, { className: "cms:animate-spin" }),
-            " ",
-            s("Save")
           ] })
+        ] }),
+        primary: x.update && /* @__PURE__ */ e.jsxs(n.Button, { type: "submit", disabled: k.processing, children: [
+          k.processing && /* @__PURE__ */ e.jsx(pe, { className: "cms:animate-spin" }),
+          " ",
+          s("Save")
         ] }),
         children: /* @__PURE__ */ e.jsx(ge, { dirty: z })
       }

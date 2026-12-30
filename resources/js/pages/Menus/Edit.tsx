@@ -140,14 +140,14 @@ function MenuEdit({ menu, items: initial, version, locales, limits, terms, termT
                 back={{ href: adminUrl('cms/menus'), label: t('Back to menus') }}
                 actions={can.update && (
                     <>
-                                                <Button type="button" variant="outline" disabled={items.length >= limits.items} onClick={() => setAdding('entry')}><Plus /> {t('Entry')}</Button>
+                        <Button type="button" variant="outline" disabled={items.length >= limits.items} onClick={() => setAdding('entry')}><Plus /> {t('Entry')}</Button>
                         {(terms === null ? termTaxonomies.length > 0 : terms.length > 0) && <Button type="button" variant="outline" disabled={items.length >= limits.items} onClick={() => setAdding('term')}><Tag /> {t('Term')}</Button>}
                         {listings.length > 0 && <Button type="button" variant="outline" disabled={items.length >= limits.items} onClick={() => setAdding('listing')}><List /> {t('Listing')}</Button>}
                         {indexes.length > 0 && <Button type="button" variant="outline" disabled={items.length >= limits.items} onClick={() => setAdding('index')}><Tags /> {t('Taxonomy index')}</Button>}
                         <Button type="button" variant="outline" disabled={items.length >= limits.items} onClick={() => setAdding('url')}><Link2 /> {t('Link')}</Button>
-                        <Button type="submit" disabled={form.processing}>{form.processing && <LoaderCircle className="cms:animate-spin" />} {t('Save')}</Button>
                     </>
                 )}
+                primary={can.update && <Button type="submit" disabled={form.processing}>{form.processing && <LoaderCircle className="cms:animate-spin" />} {t('Save')}</Button>}
             >
                 <UnsavedNote dirty={dirty} />
             </PageHeader>

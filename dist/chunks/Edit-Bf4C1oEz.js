@@ -1,14 +1,14 @@
-import { j as e, t as s, a as A, r as j, b as Be, d as ds, e as ms, l as U, c as us, f as hs, g as ps, h as xs, i as gs, s as fs } from "./admin-D7fSeICH.js";
+import { j as e, t as s, a as A, r as j, b as Be, d as ds, e as ms, l as U, c as us, f as hs, g as ps, h as xs, i as gs, s as fs } from "./admin-B6ABzDjB.js";
 import { c as F, _ as k, u as a } from "./ui-BzV6lfEf.js";
-import { s as vs, w as bs, T as js } from "./seo-BVg_avTG.js";
-import { E as Ce, a as Ee, C as te, T as ws } from "./TermsPicker-Bgkgc38I.js";
-import { E as ks } from "./EntriesPicker-nMACmyah.js";
+import { s as vs, w as bs, T as js } from "./seo-CV_fpdy4.js";
+import { E as Ce, a as Ee, C as te, T as ws } from "./TermsPicker-CpV1DsPC.js";
+import { E as ks } from "./EntriesPicker-BdxD5KFx.js";
 import { C as ze } from "./check-Cvm5ZpBE.js";
 import { S as Ns, M as Cs, U as de } from "./undo-2-B1yF9-es.js";
-import { F as Ss, e as ys } from "./languages-jZoqQbdV.js";
-import { S as Ds, P as Ts } from "./PluginCards-DjZXKNl_.js";
-import { F as z } from "./FieldError-8OxEMwBS.js";
-import { z as $s, R as As, A as Ps, b as Ms, h as Ls, B as _s } from "./FieldInput-Bva2yrAR.js";
+import { F as Ss, e as ys } from "./languages-DaBYdnvm.js";
+import { S as Ds, P as Ts } from "./PluginCards-Cs8dNIss.js";
+import { F as z } from "./FieldError-CGLDRjjp.js";
+import { z as $s, R as As, A as Ps, b as Ms, h as Ls, B as _s } from "./FieldInput-CYvuzGiF.js";
 import { R as Bs } from "./rotate-ccw-BxpZ9siY.js";
 import { T as Se } from "./trash-Djw7mwln.js";
 import { L as Es } from "./link-2-HefnCw8K.js";
@@ -524,6 +524,7 @@ function Js({ collection: l, fields: i, contentDirection: o, sharedContentDirect
           /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
             /* @__PURE__ */ e.jsxs(a.Label, { htmlFor: "title", children: [
               s("Title"),
+              /* @__PURE__ */ e.jsx("span", { className: "cms:text-destructive", "aria-hidden": !0, children: "*" }),
               we("title")
             ] }),
             /* @__PURE__ */ e.jsx(
@@ -532,6 +533,7 @@ function Js({ collection: l, fields: i, contentDirection: o, sharedContentDirect
                 id: "title",
                 dir: "auto",
                 value: n.data.title,
+                "aria-required": !0,
                 "aria-invalid": N.title !== void 0,
                 "aria-describedby": N.title ? "entry-title-error" : void 0,
                 onChange: (r) => {

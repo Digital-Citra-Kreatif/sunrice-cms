@@ -3,7 +3,7 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { ExternalLink, LayoutTemplate, LoaderCircle } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
-    Button, CollapsibleCard, Input, KeptEditsNotice, Label, LanguageTabs, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+    Button, Card, CardContent, CollapsibleCard, Input, KeptEditsNotice, Label, LanguageTabs, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
     useBreadcrumbs, useEditLock, useUnsavedChanges, ViewingNotice,
 } from '@imajiner/admin-sdk/ui';
 import { FieldError } from '@/components/FieldError.tsx';
@@ -126,17 +126,13 @@ function TermEdit({ taxonomy, term, parentId = null, terms = [], translated, fie
                 title={heading}
                 back={{ href: `${list}?locale=${locale}`, label: t('Back to :title', { title: taxonomy.title }) }}
                 menu={blueprint ? [{ label: t('Edit blueprint'), href: blueprint, icon: <LayoutTemplate /> }] : []}
-                actions={
-                    <>
-                        {term?.url && <Button type="button" variant="ghost" asChild><a href={term.url} target="_blank" rel="noopener noreferrer"><ExternalLink /> {t('View page')}</a></Button>}
-                        {writable && <Button type="submit" disabled={form.processing}>{form.processing && <LoaderCircle className="cms:animate-spin" />} {term ? t('Save') : t('Create term')}</Button>}
-                    </>
-                }
+                actions={term?.url && <Button type="button" variant="ghost" asChild><a href={term.url} target="_blank" rel="noopener noreferrer"><ExternalLink /> {t('View page')}</a></Button>}
+                primary={writable && <Button type="submit" disabled={form.processing}>{form.processing && <LoaderCircle className="cms:animate-spin" />} {term ? t('Save') : t('Create term')}</Button>}
             >
                 <UnsavedNote dirty={form.isDirty} />
             </PageHeader>
 
-            <div className="cms:grid cms:items-start cms:gap-6 cms:lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="cms:grid cms:items-start cms:gap-6 cms:lg:grid-cols-[minmax(0,1fr)_18rem]">
                 <div className="cms:flex cms:min-w-0 cms:flex-col cms:gap-6">
                     <LanguageTabs value={locale} languages={localeTabs(locales, term ? (term.translatedIn ?? null) : [locale], localeName)}
                         onValueChange={(next: string) => router.get(term ? `${list}/${term.id}/edit` : `${list}/create`, { locale: next, ...(term === null && form.data.parent_id !== null ? { parent: form.data.parent_id } : {}) })} />
@@ -149,44 +145,48 @@ function TermEdit({ taxonomy, term, parentId = null, terms = [], translated, fie
                             {t('Not in :language yet: the site shows the :main term meanwhile. Give it a title in :language and save to add it.', { language: localeName(locale), main: localeName(locales[0] ?? 'en') })}
                         </p>
                     )}
-                    <fieldset disabled={!writable} className="cms:grid cms:min-w-0 cms:gap-4 cms:sm:grid-cols-2">
-                        <div className="cms:flex cms:flex-col cms:gap-2">
-                            <Label htmlFor="term-title">{t('Title')}</Label>
-                            <Input id="term-title" dir="auto" value={form.data.title} required autoFocus={term === null} placeholder={term?.mainTitle ?? ''} maxLength={255} aria-invalid={errors.title !== undefined} aria-describedby={errors.title ? 'term-title-error' : undefined}
-                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => { form.setData('title', e.target.value); clearErrorsAt('title'); }} />
-                            <FieldError id="term-title-error" message={errors.title} />
-                        </div>
-                        <div className="cms:flex cms:flex-col cms:gap-2">
-                            <Label htmlFor="term-slug">{t('Slug')}</Label>
-                            <Input id="term-slug" className="cms:font-mono" value={form.data.slug} placeholder={t('Made from the title')} maxLength={200} aria-invalid={errors.slug !== undefined} aria-describedby={errors.slug ? 'term-slug-error' : undefined}
-                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => { form.setData('slug', e.target.value); clearErrorsAt('slug'); }} />
-                            {/* A term's page moves as soon as it's saved: nothing redirects from the old address. */}
-                            <SlugNote note={slugNote(term?.hasPage ? term.slug : null, form.data.slug, false)} redirectsUrl={redirectsUrl} />
-                            <FieldError id="term-slug-error" message={errors.slug} />
-                        </div>
-                        {taxonomy.hierarchical && (
-                            <div className="cms:flex cms:flex-col cms:gap-2 cms:sm:col-span-2">
-                                <Label htmlFor="term-parent">{t('Under')}</Label>
-                                {terms === null ? (
-                                    <div className="cms:sm:w-1/2">
-                                        <TermsPicker id="term-parent" taxonomy={taxonomy.handle} multiple={false} max={null} required={false} invalid={errors.parent_id !== undefined}
-                                            placeholder={t('Top level')} except={term?.id ?? null} value={form.data.parent_id}
-                                            onChange={(next) => { form.setData('parent_id', typeof next === 'number' ? next : null); clearErrorsAt('parent_id'); }} />
+                    <Card>
+                        <CardContent>
+                            <fieldset disabled={!writable} className="cms:grid cms:min-w-0 cms:gap-4 cms:sm:grid-cols-2">
+                                <div className="cms:flex cms:flex-col cms:gap-2">
+                                    <Label htmlFor="term-title">{t('Title')}<span className="cms:text-destructive" aria-hidden>*</span></Label>
+                                    <Input id="term-title" dir="auto" value={form.data.title} required autoFocus={term === null} placeholder={term?.mainTitle ?? ''} maxLength={255} aria-invalid={errors.title !== undefined} aria-describedby={errors.title ? 'term-title-error' : undefined}
+                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => { form.setData('title', e.target.value); clearErrorsAt('title'); }} />
+                                    <FieldError id="term-title-error" message={errors.title} />
+                                </div>
+                                <div className="cms:flex cms:flex-col cms:gap-2">
+                                    <Label htmlFor="term-slug">{t('Slug')}</Label>
+                                    <Input id="term-slug" className="cms:font-mono" value={form.data.slug} placeholder={t('Made from the title')} maxLength={200} aria-invalid={errors.slug !== undefined} aria-describedby={errors.slug ? 'term-slug-error' : undefined}
+                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => { form.setData('slug', e.target.value); clearErrorsAt('slug'); }} />
+                                    {/* A term's page moves as soon as it's saved: nothing redirects from the old address. */}
+                                    <SlugNote note={slugNote(term?.hasPage ? term.slug : null, form.data.slug, false)} redirectsUrl={redirectsUrl} />
+                                    <FieldError id="term-slug-error" message={errors.slug} />
+                                </div>
+                                {taxonomy.hierarchical && (
+                                    <div className="cms:flex cms:flex-col cms:gap-2 cms:sm:col-span-2">
+                                        <Label htmlFor="term-parent">{t('Under')}</Label>
+                                        {terms === null ? (
+                                            <div className="cms:sm:w-1/2">
+                                                <TermsPicker id="term-parent" taxonomy={taxonomy.handle} multiple={false} max={null} required={false} invalid={errors.parent_id !== undefined}
+                                                    placeholder={t('Top level')} except={term?.id ?? null} value={form.data.parent_id}
+                                                    onChange={(next) => { form.setData('parent_id', typeof next === 'number' ? next : null); clearErrorsAt('parent_id'); }} />
+                                            </div>
+                                        ) : (
+                                            <Select value={form.data.parent_id === null ? TOP : String(form.data.parent_id)}
+                                                onValueChange={(value: string) => { form.setData('parent_id', value === TOP ? null : Number(value)); clearErrorsAt('parent_id'); }}>
+                                                <SelectTrigger id="term-parent" className="cms:sm:w-1/2" aria-invalid={errors.parent_id !== undefined}><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value={TOP}>{t('Top level')}</SelectItem>
+                                                    {terms.map((each) => <SelectItem key={each.id} value={String(each.id)}>{'— '.repeat(each.depth)}{each.title}</SelectItem>)}
+                                                </SelectContent>
+                                            </Select>
+                                        )}
+                                        <FieldError message={errors.parent_id} />
                                     </div>
-                                ) : (
-                                    <Select value={form.data.parent_id === null ? TOP : String(form.data.parent_id)}
-                                        onValueChange={(value: string) => { form.setData('parent_id', value === TOP ? null : Number(value)); clearErrorsAt('parent_id'); }}>
-                                        <SelectTrigger id="term-parent" className="cms:sm:w-1/2" aria-invalid={errors.parent_id !== undefined}><SelectValue /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value={TOP}>{t('Top level')}</SelectItem>
-                                            {terms.map((each) => <SelectItem key={each.id} value={String(each.id)}>{'— '.repeat(each.depth)}{each.title}</SelectItem>)}
-                                        </SelectContent>
-                                    </Select>
                                 )}
-                                <FieldError message={errors.parent_id} />
-                            </div>
-                        )}
-                    </fieldset>
+                            </fieldset>
+                        </CardContent>
+                    </Card>
                     <KeptEditsNotice kept={lock.kept} disabled={!writable} onLoad={(id: number) => void loadKept(id)} onDiscard={(id: number) => void lock.discardKept(id)} />
                     <VersionConflict message={errors.version} processing={form.processing} onSaveMine={saveMine} />
                     <FieldSections disabled={!writable} fields={fields} values={form.data.data} errors={errors} storageKey={`cms:term:${taxonomy.handle}`}
@@ -218,7 +218,7 @@ function TermEdit({ taxonomy, term, parentId = null, terms = [], translated, fie
                         </fieldset>
                     </CollapsibleCard>
                     {term && <PluginCards cards={cards} disabled={!writable} storageKey="cms:term:card" />}
-{term && (
+                    {term && (
                     <CollapsibleCard title={t('Used by')} titleClassName="cms:text-base" storageKey="cms:term:used-by" contentClassName="cms:flex cms:flex-col cms:gap-1 cms:text-sm">
                         {usedBy.length === 0 && <p className="cms:text-muted-foreground">{t('No content links here through its fields.')}</p>}
                         {usedBy.map((use) => (
@@ -228,7 +228,7 @@ function TermEdit({ taxonomy, term, parentId = null, terms = [], translated, fie
                             </div>
                         ))}
                     </CollapsibleCard>
-)}
+                    )}
                 </aside>
             </div>
         </form>

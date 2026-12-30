@@ -66,12 +66,12 @@ export default function SeoEdit({ site, siteName, envNoindex = false, structured
                     <div key={`${row.kind}-${row.id}`} className="cms:flex cms:flex-col cms:gap-3 cms:py-4 cms:first:pt-0 cms:last:pb-0">
                         <div className="cms:flex cms:items-baseline cms:justify-between cms:gap-3">
                             <h3 className="cms:font-medium">{row.title}</h3>
-                            <span className="cms:text-xs cms:text-muted-foreground">{row.blueprint ? t('Blueprint: :name', { name: row.blueprint }) : t('No blueprint')}</span>
+                            <span className="cms:text-[0.8125rem] cms:text-muted-foreground">{row.blueprint ? t('Blueprint: :name', { name: row.blueprint }) : t('No blueprint')}</span>
                         </div>
                         <div className="cms:grid cms:gap-3 cms:sm:grid-cols-3">
                             {roles().map(({ role, label, automatic }) => (
                                 <div key={role} className="cms:flex cms:min-w-0 cms:flex-col cms:gap-1.5">
-                                    <Label htmlFor={`seo-${index}-${role}`} className="cms:text-xs">{label}</Label>
+                                    <Label htmlFor={`seo-${index}-${role}`}>{label}</Label>
                                     <Select value={form.data.mappings[index]?.[role] || AUTO} onValueChange={(value: string) => setField(index, role, value === AUTO ? '' : value)}>
                                         <SelectTrigger id={`seo-${index}-${role}`} className="cms:w-full"><SelectValue /></SelectTrigger>
                                         <SelectContent>
@@ -94,22 +94,22 @@ export default function SeoEdit({ site, siteName, envNoindex = false, structured
             <form onSubmit={(e) => { e.preventDefault(); save(); }} className="cms:flex cms:flex-col cms:gap-6">
                 <Head title={t('SEO')} />
                 <PageHeader title={t('SEO')} description={t('What search engines and shared links see of the site, and the structured data that tells them what its pages are.')}
-                    actions={<Button type="submit" disabled={form.processing}>{t('Save')}</Button>} />
+                    primary={<Button type="submit" disabled={form.processing}>{t('Save')}</Button>} />
 
                 <CollapsibleCard title={t('Search engines and sharing')} titleClassName="cms:text-base" storageKey="cms:seo:site" contentClassName="cms:flex cms:flex-col cms:gap-5">
                     <div className="cms:flex cms:items-start cms:gap-3">
                         <Switch id="seo-noindex" checked={form.data.site.noindex} onCheckedChange={(on: boolean) => setSite('noindex', on)} />
                         <div className="cms:flex cms:flex-col cms:gap-0.5">
                             <Label htmlFor="seo-noindex">{t('Hide the whole site from search engines')}</Label>
-                            <p className="cms:text-xs cms:text-muted-foreground">{t('Every page asks not to be indexed and the sitemap is empty. For a site still being built, or staging.')}</p>
+                            <p className="cms:text-[0.8125rem] cms:leading-[1.4] cms:text-muted-foreground">{t('Every page asks not to be indexed and the sitemap is empty. For a site still being built, or staging.')}</p>
                             {form.data.site.noindex && (
-                                <p role="status" className="cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-700 cms:dark:text-amber-400">
+                                <p role="status" className="cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-[0.8125rem] cms:leading-[1.4] cms:text-amber-700 cms:dark:text-amber-400">
                                     <TriangleAlert aria-hidden="true" className="cms:mt-px cms:size-3.5 cms:shrink-0" />
                                     {t('Search engines are asked not to index this site, so it won\'t appear in Google and other search results. If the site is live, turn this off.')}
                                 </p>
                             )}
                             {envNoindex && (
-                                <p role="status" className="cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-xs cms:text-amber-700 cms:dark:text-amber-400">
+                                <p role="status" className="cms:mt-1 cms:flex cms:items-start cms:gap-1.5 cms:text-[0.8125rem] cms:leading-[1.4] cms:text-amber-700 cms:dark:text-amber-400">
                                     <TriangleAlert aria-hidden="true" className="cms:mt-px cms:size-3.5 cms:shrink-0" />
                                     {t('SUNRICE_NOINDEX is on in the .env file, so the site is hidden from search engines whatever this says.')}
                                 </p>
@@ -121,13 +121,13 @@ export default function SeoEdit({ site, siteName, envNoindex = false, structured
                             <Switch id="seo-append" checked={form.data.site.appendName} onCheckedChange={(on: boolean) => setSite('appendName', on)} />
                             <div className="cms:flex cms:flex-col cms:gap-0.5">
                                 <Label htmlFor="seo-append">{t('Add the site name to page titles')}</Label>
-                                <p className="cms:text-xs cms:text-muted-foreground">
+                                <p className="cms:text-[0.8125rem] cms:leading-[1.4] cms:text-muted-foreground">
                                     {t('The browser tab and search results show ":example". Share previews keep the bare title.', { example: `${t('About')} ${form.data.site.separator || '|'} ${siteName}` })}
                                 </p>
                             </div>
                         </div>
                         <div className="cms:flex cms:flex-col cms:gap-1.5">
-                            <Label htmlFor="seo-separator" className="cms:text-xs">{t('Separator')}</Label>
+                            <Label htmlFor="seo-separator">{t('Separator')}</Label>
                             <Input id="seo-separator" className="cms:w-20" maxLength={5} disabled={!form.data.site.appendName} value={form.data.site.separator}
                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSite('separator', e.target.value)} />
                         </div>
@@ -142,7 +142,7 @@ export default function SeoEdit({ site, siteName, envNoindex = false, structured
                         <Label id="seo-image-label" htmlFor="seo-image-trigger">{t('Default share image')}</Label>
                         <MediaPickerInput id="seo-image" triggerLabelId="seo-image-label" invalid={errors['site.image'] !== undefined} disabled={false} multiple={false} max={null} types={['image']}
                             value={form.data.site.image} onChange={(value: number | number[] | null) => setSite('image', typeof value === 'number' ? value : null)} />
-                        <p className="cms:text-xs cms:text-muted-foreground">{t('Shown when a page is shared and has no image of its own.')}</p>
+                        <p className="cms:text-[0.8125rem] cms:leading-[1.4] cms:text-muted-foreground">{t('Shown when a page is shared and has no image of its own.')}</p>
                         <FieldError message={errors['site.image']} />
                     </div>
                 </CollapsibleCard>
@@ -160,7 +160,7 @@ export default function SeoEdit({ site, siteName, envNoindex = false, structured
                 )}
                 {collections !== null && group('Collections', t('Collections'), t('Entries of each collection.'), collections, 0)}
                 {taxonomies !== null && group('Taxonomies', t('Taxonomies'), t('Term pages of each taxonomy.'), taxonomies, collections?.length ?? 0)}
-                <p className="cms:text-xs cms:text-muted-foreground">{t('Meta title: a text field. Meta description: a text or textarea field, cut to 300 characters. Share image: the first image of a media field.')}</p>
+                <p className="cms:text-[0.8125rem] cms:leading-[1.4] cms:text-muted-foreground">{t('Meta title: a text field. Meta description: a text or textarea field, cut to 300 characters. Share image: the first image of a media field.')}</p>
             </form>
         </SettingsLayout>
     );

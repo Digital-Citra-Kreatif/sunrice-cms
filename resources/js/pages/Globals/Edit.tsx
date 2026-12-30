@@ -74,15 +74,11 @@ function GlobalsEdit({ set, fields, locale, locales, shared, values, version, ca
                     ...(blueprint ? [{ label: t('Edit blueprint'), href: blueprint, icon: <LayoutTemplate /> }] : []),
                 ]}
                 back={{ href: adminUrl('cms/globals'), label: t('Back to globals') }}
-                actions={
-                    <>
-                        {writable && (
-                            <Button type="submit" disabled={form.processing}>
-                                {form.processing && <LoaderCircle className="cms:animate-spin" />} {t('Save')}
-                            </Button>
-                        )}
-                    </>
-                }
+                primary={writable && (
+                    <Button type="submit" disabled={form.processing}>
+                        {form.processing && <LoaderCircle className="cms:animate-spin" />} {t('Save')}
+                    </Button>
+                )}
             >
                 <UnsavedNote dirty={form.isDirty} />
             </PageHeader>

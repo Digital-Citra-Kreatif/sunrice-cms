@@ -137,18 +137,12 @@ export default function BlueprintForm({ kind = 'blueprint', blueprint, fieldType
             <PageHeader
                 title={title}
                 back={{ href: base, label: fieldset ? t('Back to fieldsets') : t('Back to blueprints') }}
-                actions={
-                    <>
-                        {blueprint && (
-                            <Button type="button" variant="outline" size="icon" className="cms:text-destructive" aria-label={t('Delete :title', { title })} onClick={remove}>
-                                <Trash2 />
-                            </Button>
-                        )}
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing && <LoaderCircle className="cms:animate-spin" />}
-                            {blueprint ? t('Save') : fieldset ? t('Create fieldset') : t('Create blueprint')}
-                        </Button>
-                    </>
+                menu={blueprint ? [{ label: t('Delete'), icon: <Trash2 />, destructive: true, onSelect: () => { remove(); } }] : []}
+                primary={
+                    <Button type="submit" disabled={form.processing}>
+                        {form.processing && <LoaderCircle className="cms:animate-spin" />}
+                        {blueprint ? t('Save') : fieldset ? t('Create fieldset') : t('Create blueprint')}
+                    </Button>
                 }
             />
 
@@ -157,14 +151,14 @@ export default function BlueprintForm({ kind = 'blueprint', blueprint, fieldType
             <Card>
                 <CardContent className="cms:grid cms:gap-4 cms:md:grid-cols-2">
                     <div className="cms:flex cms:flex-col cms:gap-2">
-                        <Label htmlFor="title">{t('Title')}</Label>
+                        <Label htmlFor="title">{t('Title')}<span className="cms:text-destructive" aria-hidden>*</span></Label>
                         <Input id="title" value={form.data.title} required onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                             form.setData((data) => ({ ...data, title: e.target.value, handle: handleTouched ? data.handle : handleFromLabel(e.target.value) }));
                         }} />
                         <FieldError message={errors.title} />
                     </div>
                     <div className="cms:flex cms:flex-col cms:gap-2">
-                        <Label htmlFor="handle">{t('Handle')}</Label>
+                        <Label htmlFor="handle">{t('Handle')}<span className="cms:text-destructive" aria-hidden>*</span></Label>
                         <Input id="handle" className="cms:font-mono" value={form.data.handle} disabled={blueprint !== null && kind === 'fieldset'} required spellCheck={false}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => { setHandleTouched(true); form.setData('handle', cleanHandle(e.target.value)); }} />
                         <p className="cms:text-sm cms:text-muted-foreground">{handleHelp(kind, blueprint !== null)}</p>

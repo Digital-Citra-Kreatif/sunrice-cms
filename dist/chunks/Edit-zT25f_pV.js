@@ -1,15 +1,15 @@
-import { j as e, t, a as ue, r as T } from "./admin-D7fSeICH.js";
+import { j as e, t, a as ue, r as T } from "./admin-B6ABzDjB.js";
 import { c as k, _ as C, u as n } from "./ui-BzV6lfEf.js";
 import { T as xe } from "./triangle-alert-CDOdGjCe.js";
-import { h as pe, a as P, e as F, M as ge, i as U, f as q, C as fe, d as je, r as E, F as R, b as H, s as ve, c as J, g as V, j as be, k as ye, w as we, n as Ne, l as ke, m as $e, o as Se, O as A, p as B, q as W, t as Ce, u as _e, v as ze, x as Le, y as Fe } from "./FieldInput-Bva2yrAR.js";
-import { E as Ie } from "./EntriesPicker-nMACmyah.js";
-import { X as De, T as Me } from "./TermsPicker-Bgkgc38I.js";
+import { h as pe, a as P, e as F, M as ge, i as U, f as q, C as fe, d as je, r as E, F as R, b as H, s as ve, c as J, g as V, j as be, k as ye, w as we, n as Ne, l as ke, m as $e, o as Se, O as A, p as B, q as W, t as Ce, u as _e, v as ze, x as Le, y as Fe } from "./FieldInput-CYvuzGiF.js";
+import { E as Ie } from "./EntriesPicker-BdxD5KFx.js";
+import { X as De, T as Me } from "./TermsPicker-CpV1DsPC.js";
 import { P as X } from "./plus-Cn7AaagX.js";
 import { L as Te } from "./link-2-HefnCw8K.js";
 import { T as He, L as Ve } from "./tags-RK9FkZvx.js";
 import { C as Ae } from "./copy-D11fpdhs.js";
 import { T as G } from "./trash-Djw7mwln.js";
-import { F as w } from "./FieldError-8OxEMwBS.js";
+import { F as w } from "./FieldError-CGLDRjjp.js";
 import { L as Be } from "./loader-circle-CjVcQmAV.js";
 const Y = {
   name: "blocks",
@@ -196,7 +196,7 @@ const re = {
 };
 re.node;
 const Ke = k(re);
-const oe = {
+const me = {
   name: "toggle-left",
   size: 24,
   node: [
@@ -204,9 +204,9 @@ const oe = {
     ["rect", { width: "20", height: "14", x: "2", y: "5", rx: "7", key: "g7kal2" }]
   ]
 };
-oe.node;
-const Qe = k(oe);
-const me = {
+me.node;
+const Qe = k(me);
+const oe = {
   name: "type",
   size: 24,
   node: [
@@ -215,15 +215,15 @@ const me = {
     ["path", { d: "M9 20h6", key: "s66wpe" }]
   ]
 };
-me.node;
-const es = k(me);
+oe.node;
+const es = k(oe);
 function de({ id: a, children: s }) {
   return /* @__PURE__ */ e.jsxs("p", { id: a, className: "cms:flex cms:items-start cms:gap-2 cms:rounded-md cms:border cms:border-amber-500/40 cms:bg-amber-500/10 cms:px-3 cms:py-2 cms:text-sm cms:text-amber-900 cms:dark:text-amber-200", children: [
     /* @__PURE__ */ e.jsx(xe, { className: "cms:mt-0.5 cms:size-4 cms:shrink-0", "aria-hidden": !0 }),
     /* @__PURE__ */ e.jsx("span", { className: "cms:min-w-0 cms:[overflow-wrap:anywhere] cms:[&_code]:rounded cms:[&_code]:bg-amber-500/15 cms:[&_code]:px-1 cms:[&_code]:font-mono cms:[&_code]:text-[0.8125rem]", children: s })
   ] });
 }
-function he({ fields: a, onChange: s, types: c, errors: p, depth: m = 1, idPrefix: u = "field", reserved: o, locales: v = [] }) {
+function he({ fields: a, onChange: s, types: c, errors: p, depth: o = 1, idPrefix: u = "field", reserved: m, locales: v = [] }) {
   const [y, r] = C.useState(() => /* @__PURE__ */ new Set()), b = (h) => r((f) => {
     const g = new Set(f);
     return g.has(h) ? g.delete(h) : g.add(h), g;
@@ -231,14 +231,14 @@ function he({ fields: a, onChange: s, types: c, errors: p, depth: m = 1, idPrefi
     const f = Ne(h.type, h.label, a);
     s([...a, f]), r(/* @__PURE__ */ new Set([f.key]));
   }, [d, j] = C.useState(""), l = (h) => {
-    const f = je(a, h, o, t);
+    const f = je(a, h, m, t);
     f && (s(f.fields), r(/* @__PURE__ */ new Set([f.copy.key])), j(t(":title duplicated as :copy, below it.", { title: a[h]?.label || a[h]?.handle || "", copy: f.copy.label ?? f.copy.handle })));
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
     a.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "cms:rounded-lg cms:border cms:border-dashed cms:p-4 cms:text-sm cms:text-muted-foreground", children: t("No fields yet.") }),
     a.length > 1 && /* @__PURE__ */ e.jsx("div", { className: "cms:flex cms:justify-end", children: y.size > 0 ? /* @__PURE__ */ e.jsx(n.Button, { type: "button", variant: "ghost", size: "sm", onClick: () => r(/* @__PURE__ */ new Set()), children: t("Close all") }) : /* @__PURE__ */ e.jsx(n.Button, { type: "button", variant: "ghost", size: "sm", onClick: () => r(new Set(a.map((h) => h.key))), children: t("Open all") }) }),
     /* @__PURE__ */ e.jsx(n.SortableList, { items: a, getId: (h) => h.key, getLabel: (h) => h.label || h.handle, onReorder: (h) => s(h), children: (h, { index: f, handle: g, isOverlay: $ }) => {
-      const _ = c.find((L) => L.type === h.type), z = pe(p, String(f)) || P(h, a, o) !== null, I = !$ && (y.has(h.key) || z), M = `${u}-${h.key}`;
+      const _ = c.find((L) => L.type === h.type), z = pe(p, String(f)) || P(h, a, m) !== null, I = !$ && (y.has(h.key) || z), M = `${u}-${h.key}`;
       return /* @__PURE__ */ e.jsxs("div", { "data-invalid": z ? "true" : void 0, className: `cms:rounded-lg cms:border cms:bg-card ${z ? "cms:border-destructive" : ""}`, children: [
         /* @__PURE__ */ e.jsx(
           ts,
@@ -265,8 +265,8 @@ function he({ fields: a, onChange: s, types: c, errors: p, depth: m = 1, idPrefi
             onChange: (L) => x(f, L),
             types: c,
             errors: F(p, String(f)),
-            depth: m,
-            reserved: o,
+            depth: o,
+            reserved: m,
             locales: v
           }
         )
@@ -279,7 +279,7 @@ function he({ fields: a, onChange: s, types: c, errors: p, depth: m = 1, idPrefi
         " ",
         t("Add field")
       ] }) }),
-      /* @__PURE__ */ e.jsx(n.DropdownMenuContent, { align: "start", children: c.filter((h) => !h.hasChildren || m < ge).map((h) => /* @__PURE__ */ e.jsx(n.DropdownMenuItem, { onSelect: () => i(h), children: h.label }, h.type)) })
+      /* @__PURE__ */ e.jsx(n.DropdownMenuContent, { align: "start", children: c.filter((h) => !h.hasChildren || o < ge).map((h) => /* @__PURE__ */ e.jsx(n.DropdownMenuItem, { onSelect: () => i(h), children: h.label }, h.type)) })
     ] }) })
   ] });
 }
@@ -302,23 +302,23 @@ const ss = {
   fieldset: Ge,
   file: Xe
 };
-function ts({ field: a, type: s, expanded: c, controls: p, handle: m, shared: u, onToggle: o, onDuplicate: v, onRemove: y }) {
+function ts({ field: a, type: s, expanded: c, controls: p, handle: o, shared: u, onToggle: m, onDuplicate: v, onRemove: y }) {
   const r = a.label || a.handle, b = ss[a.type] ?? Ze, x = a.type === "fieldset", i = x ? typeof a.config?.fieldset == "string" ? a.config.fieldset : "" : a.handle, d = u && !x && !U(a, s?.translatable ?? !1), j = x ? 100 : q(a);
   return /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:items-center cms:gap-1 cms:py-1.5 cms:pr-1.5 cms:pl-2", children: [
-    /* @__PURE__ */ e.jsx(n.SortableHandle, { ...m, label: t("Move :title", { title: r }) }),
+    /* @__PURE__ */ e.jsx(n.SortableHandle, { ...o, label: t("Move :title", { title: r }) }),
     /* @__PURE__ */ e.jsx(
       "button",
       {
         type: "button",
         "aria-expanded": c,
         "aria-controls": p,
-        onClick: o,
+        onClick: m,
         "aria-label": c ? t("Close :title", { title: r }) : t("Open :title", { title: r }),
         className: "cms:inline-flex cms:size-7 cms:shrink-0 cms:items-center cms:justify-center cms:rounded-md cms:text-muted-foreground cms:transition-colors cms:hover:bg-accent cms:hover:text-foreground cms:focus-visible:outline-none cms:focus-visible:ring-2 cms:focus-visible:ring-ring",
         children: /* @__PURE__ */ e.jsx(fe, { "aria-hidden": !0, className: `cms:size-4 cms:transition-transform cms:duration-200 ${c ? "cms:rotate-90" : ""}` })
       }
     ),
-    /* @__PURE__ */ e.jsxs("div", { role: "presentation", onClick: o, className: "cms:flex cms:min-w-0 cms:flex-1 cms:cursor-pointer cms:flex-wrap cms:items-center cms:gap-x-2.5 cms:gap-y-1 cms:py-0.5", children: [
+    /* @__PURE__ */ e.jsxs("div", { role: "presentation", onClick: m, className: "cms:flex cms:min-w-0 cms:flex-1 cms:cursor-pointer cms:flex-wrap cms:items-center cms:gap-x-2.5 cms:gap-y-1 cms:py-0.5", children: [
       /* @__PURE__ */ e.jsxs("span", { className: "cms:inline-flex cms:shrink-0 cms:items-center cms:gap-1 cms:rounded-md cms:bg-muted cms:px-1.5 cms:py-0.5 cms:text-xs cms:text-muted-foreground", children: [
         /* @__PURE__ */ e.jsx(b, { "aria-hidden": !0, className: "cms:size-3.5" }),
         s?.label ?? a.type
@@ -366,14 +366,14 @@ function ts({ field: a, type: s, expanded: c, controls: p, handle: m, shared: u,
     )
   ] });
 }
-function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, errors: o, depth: v, reserved: y, locales: r }) {
+function as({ id: a, field: s, type: c, siblings: p, onChange: o, types: u, errors: m, depth: v, reserved: y, locales: r }) {
   const b = s.config ?? {}, x = P(s, p, y, t);
   if (s.type === "fieldset")
     return /* @__PURE__ */ e.jsxs("div", { id: a, className: "cms:flex cms:flex-col cms:gap-4 cms:border-t cms:p-4", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "cms:grid cms:gap-4 cms:md:grid-cols-2", children: [
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
           /* @__PURE__ */ e.jsx(n.Label, { htmlFor: `${a}-label`, children: t("Label") }),
-          /* @__PURE__ */ e.jsx(n.Input, { id: `${a}-label`, value: s.label ?? "", onChange: (l) => m(E(s, l.target.value, p)) }),
+          /* @__PURE__ */ e.jsx(n.Input, { id: `${a}-label`, value: s.label ?? "", onChange: (l) => o(E(s, l.target.value, p)) }),
           /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: t("Only shown here, in the builder.") })
         ] }),
         c?.settings.map((l) => /* @__PURE__ */ e.jsx(
@@ -382,13 +382,13 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
             id: `${a}-config-${l.handle}`,
             field: l,
             value: b[l.handle],
-            errors: H(o, `config.${l.handle}`),
-            onChange: (h) => m({ ...s, config: { ...b, [l.handle]: h } })
+            errors: H(m, `config.${l.handle}`),
+            onChange: (h) => o({ ...s, config: { ...b, [l.handle]: h } })
           },
           l.handle
         ))
       ] }),
-      /* @__PURE__ */ e.jsx(w, { message: o.handle ?? o.type })
+      /* @__PURE__ */ e.jsx(w, { message: m.handle ?? m.type })
     ] });
   const i = ve(c?.settings ?? []), d = (l, h = !1) => /* @__PURE__ */ e.jsx(
     R,
@@ -397,19 +397,19 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
       field: l,
       value: b[l.handle],
       fill: h,
-      errors: H(o, `config.${l.handle}`),
-      onChange: (f) => m({ ...s, config: { ...b, [l.handle]: f } })
+      errors: H(m, `config.${l.handle}`),
+      onChange: (f) => o({ ...s, config: { ...b, [l.handle]: f } })
     },
     l.handle
-  ), j = o.validation ?? Object.entries(o).find(([l]) => l.startsWith("validation."))?.[1];
+  ), j = m.validation ?? Object.entries(m).find(([l]) => l.startsWith("validation."))?.[1];
   return /* @__PURE__ */ e.jsxs("div", { id: a, className: "cms:flex cms:flex-col cms:gap-5 cms:border-t cms:p-4", children: [
     !c && /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-destructive", children: t(`The field type ":type" isn't registered. Its data is kept; register the type or remove the field.`, { type: s.type }) }),
     /* @__PURE__ */ e.jsxs(D, { title: t("Basics"), children: [
       /* @__PURE__ */ e.jsxs("div", { className: "cms:grid cms:items-start cms:gap-4 cms:md:grid-cols-2", children: [
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:min-w-0 cms:flex-col cms:gap-2", children: [
           /* @__PURE__ */ e.jsx(n.Label, { htmlFor: `${a}-label`, children: t("Label") }),
-          /* @__PURE__ */ e.jsx(n.Input, { id: `${a}-label`, value: s.label ?? "", onChange: (l) => m(E(s, l.target.value, p)) }),
-          /* @__PURE__ */ e.jsx(w, { message: o.label })
+          /* @__PURE__ */ e.jsx(n.Input, { id: `${a}-label`, value: s.label ?? "", onChange: (l) => o(E(s, l.target.value, p)) }),
+          /* @__PURE__ */ e.jsx(w, { message: m.label })
         ] }),
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:min-w-0 cms:flex-col cms:gap-2", children: [
           /* @__PURE__ */ e.jsx(n.Label, { htmlFor: `${a}-handle`, children: t("Handle") }),
@@ -419,7 +419,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
               id: `${a}-handle`,
               className: "cms:font-mono",
               value: s.handle,
-              onChange: (l) => m({ ...s, handle: J(l.target.value), handleTouched: !0 })
+              onChange: (l) => o({ ...s, handle: J(l.target.value), handleTouched: !0 })
             }
           ),
           V(s) === null && /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: t("How templates read it. Renaming it hides values saved under the old one.") }),
@@ -427,7 +427,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
             t("Content saved under :old won't show under :new, and templates reading :old get nothing. To rename it with its content: put back :old, save, then run :command."),
             { old: V(s) ?? "", new: s.handle || "…", command: "php artisan sunrice:rename-field" }
           ) }) }),
-          /* @__PURE__ */ e.jsx(w, { message: o.handle ?? x ?? void 0 })
+          /* @__PURE__ */ e.jsx(w, { message: m.handle ?? x ?? void 0 })
         ] })
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
@@ -438,7 +438,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
             id: `${a}-instructions`,
             value: s.instructions ?? "",
             "aria-describedby": `${a}-instructions-help`,
-            onChange: (l) => m({ ...s, instructions: l.target.value || null })
+            onChange: (l) => o({ ...s, instructions: l.target.value || null })
           }
         ),
         /* @__PURE__ */ e.jsxs("p", { id: `${a}-instructions-help`, className: "cms:text-sm cms:text-muted-foreground", children: [
@@ -446,7 +446,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
           " ",
           O(t("Simple Markdown works: :link, :bold, :italic, :code."), { link: "[text](https://…)", bold: "**bold**", italic: "*italic*", code: "`code`" })
         ] }),
-        /* @__PURE__ */ e.jsx(w, { message: o.instructions })
+        /* @__PURE__ */ e.jsx(w, { message: m.instructions })
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "cms:grid cms:items-start cms:gap-4 cms:md:grid-cols-2", children: [
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:min-w-0 cms:flex-col cms:gap-2", children: [
@@ -458,11 +458,11 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
               value: s.hint ?? "",
               maxLength: 100,
               "aria-describedby": `${a}-hint-help`,
-              onChange: (l) => m({ ...s, hint: l.target.value || null })
+              onChange: (l) => o({ ...s, hint: l.target.value || null })
             }
           ),
           /* @__PURE__ */ e.jsx("p", { id: `${a}-hint-help`, className: "cms:text-sm cms:text-muted-foreground", children: t('A short note at the right of the label, like "Max 160 characters".') }),
-          /* @__PURE__ */ e.jsx(w, { message: o.hint })
+          /* @__PURE__ */ e.jsx(w, { message: m.hint })
         ] }),
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:min-w-0 cms:flex-col cms:gap-2", children: [
           /* @__PURE__ */ e.jsx(n.Label, { htmlFor: `${a}-hint-tooltip`, children: t("Hint tooltip") }),
@@ -475,16 +475,16 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
               value: s.hint_tooltip ?? "",
               maxLength: 500,
               "aria-describedby": `${a}-hint-tooltip-help`,
-              onChange: (l) => m({ ...s, hint_tooltip: l.target.value || null })
+              onChange: (l) => o({ ...s, hint_tooltip: l.target.value || null })
             }
           ),
           /* @__PURE__ */ e.jsx("p", { id: `${a}-hint-tooltip-help`, className: "cms:text-sm cms:text-muted-foreground", children: t("A longer explanation, behind an ⓘ beside the hint.") }),
-          /* @__PURE__ */ e.jsx(w, { message: o.hint_tooltip })
+          /* @__PURE__ */ e.jsx(w, { message: m.hint_tooltip })
         ] })
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "cms:grid cms:items-start cms:gap-4 cms:md:grid-cols-2", children: [
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:h-9 cms:items-center cms:gap-3 cms:md:h-auto", children: [
-          /* @__PURE__ */ e.jsx(n.Switch, { id: `${a}-required`, checked: s.required === !0, onCheckedChange: (l) => m({ ...s, required: l }) }),
+          /* @__PURE__ */ e.jsx(n.Switch, { id: `${a}-required`, checked: s.required === !0, onCheckedChange: (l) => o({ ...s, required: l }) }),
           /* @__PURE__ */ e.jsx(n.Label, { htmlFor: `${a}-required`, children: t("Required") })
         ] }),
         /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:min-w-0 cms:flex-col cms:gap-1", children: [
@@ -495,7 +495,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
                 id: `${a}-translatable`,
                 checked: U(s, c?.translatable ?? !1),
                 "aria-describedby": `${a}-translatable-help`,
-                onCheckedChange: (l) => m(be(s, l, c?.translatable ?? !1))
+                onCheckedChange: (l) => o(be(s, l, c?.translatable ?? !1))
               }
             ),
             /* @__PURE__ */ e.jsx(n.Label, { htmlFor: `${a}-translatable`, children: t("Translatable") })
@@ -514,7 +514,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
             "aria-checked": q(s) === l,
             variant: q(s) === l ? "secondary" : "ghost",
             className: "cms:tabular-nums",
-            onClick: () => m(we(s, l)),
+            onClick: () => o(we(s, l)),
             children: [
               l,
               "%"
@@ -523,7 +523,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
           l
         )) }),
         /* @__PURE__ */ e.jsx("p", { id: `${a}-width-help`, className: "cms:text-sm cms:text-muted-foreground", children: t("How much of the row the field takes in the editor. Fields side by side wrap to the next row when they don't fit; on narrow screens every field is full width.") }),
-        /* @__PURE__ */ e.jsx(w, { message: o.width })
+        /* @__PURE__ */ e.jsx(w, { message: m.width })
       ] })
     ] }),
     i.options.length > 0 && /* @__PURE__ */ e.jsx(D, { title: t("Options"), children: i.options.map((l) => (i.dependents[l.handle]?.length ?? 0) > 0 ? /* @__PURE__ */ e.jsx(
@@ -533,8 +533,8 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
         toggle: l,
         dependents: i.dependents[l.handle] ?? [],
         config: b,
-        errors: o,
-        onChange: (h) => m({ ...s, config: { ...b, ...h } })
+        errors: m,
+        onChange: (h) => o({ ...s, config: { ...b, ...h } })
       },
       l.handle
     ) : d(l, !0)) }),
@@ -543,8 +543,8 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
       /* @__PURE__ */ e.jsx("p", { className: "cms:-mt-1 cms:text-sm cms:text-muted-foreground", children: t("How the input looks in the editor. Never saved with the value.") }),
       /* @__PURE__ */ e.jsx("div", { className: "cms:grid cms:grid-cols-1 cms:items-start cms:gap-4 cms:min-[420px]:grid-cols-2 cms:lg:grid-cols-3", children: i.appearance.map((l) => /* @__PURE__ */ e.jsx("div", { className: "cms:min-w-0", children: d(l, !0) }, l.handle)) })
     ] }),
-    /* @__PURE__ */ e.jsx(is, { id: a, field: s, siblings: p, onChange: m, errors: F(o, "condition") }),
-    r.length > 0 && /* @__PURE__ */ e.jsx(ls, { id: a, field: s, locales: r, onChange: m, errors: F(o, "translations") }),
+    /* @__PURE__ */ e.jsx(is, { id: a, field: s, siblings: p, onChange: o, errors: F(m, "condition") }),
+    r.length > 0 && /* @__PURE__ */ e.jsx(ls, { id: a, field: s, locales: r, onChange: o, errors: F(m, "translations") }),
     /* @__PURE__ */ e.jsxs("details", { className: "cms:group cms:rounded-lg cms:border cms:p-3", open: (s.validation ?? []).some((l) => l.trim() !== "") || j !== void 0, children: [
       /* @__PURE__ */ e.jsx("summary", { className: "cms:cursor-pointer cms:text-sm cms:font-medium", children: t("Advanced") }),
       /* @__PURE__ */ e.jsxs("div", { className: "cms:mt-3 cms:flex cms:flex-col cms:gap-2", children: [
@@ -557,7 +557,7 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
             className: "cms:min-h-0 cms:font-mono",
             value: (s.validation ?? []).join(`
 `),
-            onChange: (l) => m({ ...s, validation: l.target.value.split(`
+            onChange: (l) => o({ ...s, validation: l.target.value.split(`
 `) })
           }
         ),
@@ -571,28 +571,28 @@ function as({ id: a, field: s, type: c, siblings: p, onChange: m, types: u, erro
         he,
         {
           fields: s.fields,
-          onChange: (l) => m({ ...s, fields: l }),
+          onChange: (l) => o({ ...s, fields: l }),
           types: u,
-          errors: F(o, "fields"),
+          errors: F(m, "fields"),
           depth: v + 1,
           idPrefix: a,
           locales: r
         }
       ),
-      /* @__PURE__ */ e.jsx(w, { message: o.fields })
+      /* @__PURE__ */ e.jsx(w, { message: m.fields })
     ] }),
-    /* @__PURE__ */ e.jsx(w, { message: o.type })
+    /* @__PURE__ */ e.jsx(w, { message: m.type })
   ] });
 }
-function ns({ id: a, toggle: s, dependents: c, config: p, errors: m, onChange: u }) {
-  const o = p[s.handle] === !0, v = `${a}-config-${s.handle}`, y = [s, ...c].map((r) => H(m, `config.${r.handle}`)[""]).filter((r) => r !== void 0);
+function ns({ id: a, toggle: s, dependents: c, config: p, errors: o, onChange: u }) {
+  const m = p[s.handle] === !0, v = `${a}-config-${s.handle}`, y = [s, ...c].map((r) => H(o, `config.${r.handle}`)[""]).filter((r) => r !== void 0);
   return /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:min-h-9 cms:flex-wrap cms:items-center cms:gap-x-6 cms:gap-y-2", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:items-center cms:gap-3", children: [
-        /* @__PURE__ */ e.jsx(n.Switch, { id: v, checked: o, onCheckedChange: (r) => u({ [s.handle]: r }) }),
+        /* @__PURE__ */ e.jsx(n.Switch, { id: v, checked: m, onCheckedChange: (r) => u({ [s.handle]: r }) }),
         /* @__PURE__ */ e.jsx(n.Label, { htmlFor: v, children: s.label || s.handle })
       ] }),
-      o && c.map((r) => {
+      m && c.map((r) => {
         const b = `${a}-config-${r.handle}`, x = p[r.handle];
         return r.type === "number" ? /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:items-center cms:gap-2", children: [
           /* @__PURE__ */ e.jsx(n.Label, { htmlFor: b, className: "cms:font-normal", children: r.label || r.handle }),
@@ -612,7 +612,7 @@ function ns({ id: a, toggle: s, dependents: c, config: p, errors: m, onChange: u
             }
           ),
           r.instructions && /* @__PURE__ */ e.jsx("span", { id: `${b}-help`, className: "cms:text-sm cms:text-muted-foreground", children: r.instructions })
-        ] }, r.handle) : /* @__PURE__ */ e.jsx("div", { className: "cms:basis-full", children: /* @__PURE__ */ e.jsx(R, { id: b, field: r, value: x, fill: !0, errors: H(m, `config.${r.handle}`), onChange: (i) => u({ [r.handle]: i }) }) }, r.handle);
+        ] }, r.handle) : /* @__PURE__ */ e.jsx("div", { className: "cms:basis-full", children: /* @__PURE__ */ e.jsx(R, { id: b, field: r, value: x, fill: !0, errors: H(o, `config.${r.handle}`), onChange: (i) => u({ [r.handle]: i }) }) }, r.handle);
       })
     ] }),
     s.instructions && /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: s.instructions }),
@@ -626,11 +626,11 @@ function D({ title: a, children: s }) {
     s
   ] });
 }
-function ls({ id: a, field: s, locales: c, onChange: p, errors: m }) {
-  const u = s.translations ?? {}, o = s.type === "select" && Array.isArray(s.config?.options) ? s.config.options.filter((i) => typeof i?.value == "string" && i.value !== "") : [], v = (i, d) => {
+function ls({ id: a, field: s, locales: c, onChange: p, errors: o }) {
+  const u = s.translations ?? {}, m = s.type === "select" && Array.isArray(s.config?.options) ? s.config.options.filter((i) => typeof i?.value == "string" && i.value !== "") : [], v = (i, d) => {
     const j = { ...u, [i]: { ...u[i], ...d } };
     p({ ...s, translations: j });
-  }, y = Object.entries(m).find(([, i]) => i)?.[1], [r, b] = C.useState(() => c.find(({ code: i }) => Object.keys(m).some((d) => d === i || d.startsWith(`${i}.`)))?.code ?? c[0]?.code ?? ""), x = c.length === 1 ? c[0] : void 0;
+  }, y = Object.entries(o).find(([, i]) => i)?.[1], [r, b] = C.useState(() => c.find(({ code: i }) => Object.keys(o).some((d) => d === i || d.startsWith(`${i}.`)))?.code ?? c[0]?.code ?? ""), x = c.length === 1 ? c[0] : void 0;
   return /* @__PURE__ */ e.jsxs("details", { className: "cms:rounded-lg cms:border cms:p-3", open: Object.keys(u).length > 0 || y !== void 0, children: [
     /* @__PURE__ */ e.jsx("summary", { className: "cms:cursor-pointer cms:text-sm cms:font-medium", children: x ? t("In :language", { language: x.name }) : t("In other languages") }),
     /* @__PURE__ */ e.jsx("p", { className: "cms:mt-2 cms:text-sm cms:text-muted-foreground", children: t("What visitors read in each language, as forms show it. Empty: as above.") }),
@@ -661,9 +661,9 @@ function ls({ id: a, field: s, locales: c, onChange: p, errors: m }) {
           }
         )
       ] }),
-      o.length > 0 && /* @__PURE__ */ e.jsxs("fieldset", { className: "cms:flex cms:flex-col cms:gap-2 cms:md:col-span-2", children: [
+      m.length > 0 && /* @__PURE__ */ e.jsxs("fieldset", { className: "cms:flex cms:flex-col cms:gap-2 cms:md:col-span-2", children: [
         /* @__PURE__ */ e.jsx("legend", { className: "cms:text-sm cms:font-medium", children: t("Options") }),
-        /* @__PURE__ */ e.jsx("div", { className: "cms:grid cms:gap-2 cms:sm:grid-cols-2", children: o.map((d) => {
+        /* @__PURE__ */ e.jsx("div", { className: "cms:grid cms:gap-2 cms:sm:grid-cols-2", children: m.map((d) => {
           const j = String(d.value);
           return /* @__PURE__ */ e.jsx(
             n.Input,
@@ -694,19 +694,19 @@ function cs(a) {
       return t("is empty");
   }
 }
-function is({ id: a, field: s, siblings: c, onChange: p, errors: m }) {
-  const u = ke(s, c), o = $e(s.condition), v = Se(s.condition), y = (i, d = v) => p({ ...s, condition: Ce(i, d) }), r = (i, d) => y(o.map((j, l) => l === i ? { ...j, ...d } : j)), b = () => {
-    const i = u.find((d) => !o.some((j) => j.field === d.handle)) ?? u[0];
-    i && y([...o, { field: i.handle, operator: "equals", value: W(B(i)) }]);
+function is({ id: a, field: s, siblings: c, onChange: p, errors: o }) {
+  const u = ke(s, c), m = $e(s.condition), v = Se(s.condition), y = (i, d = v) => p({ ...s, condition: Ce(i, d) }), r = (i, d) => y(m.map((j, l) => l === i ? { ...j, ...d } : j)), b = () => {
+    const i = u.find((d) => !m.some((j) => j.field === d.handle)) ?? u[0];
+    i && y([...m, { field: i.handle, operator: "equals", value: W(B(i)) }]);
   }, x = (i) => {
-    const d = o.length > 1 || "rules" in (s.condition ?? {}) ? F(m, `rules.${i}`) : m;
+    const d = m.length > 1 || "rules" in (s.condition ?? {}) ? F(o, `rules.${i}`) : o;
     return d.field ?? d.operator ?? d.value;
   };
-  return u.length === 0 && o.length === 0 ? null : /* @__PURE__ */ e.jsxs(D, { title: t("Visibility"), children: [
-    o.length === 0 ? /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: t("Always shown.") }) : /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-      o.length > 1 && /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-wrap cms:items-center cms:gap-2 cms:text-sm", children: [
+  return u.length === 0 && m.length === 0 ? null : /* @__PURE__ */ e.jsxs(D, { title: t("Visibility"), children: [
+    m.length === 0 ? /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: t("Always shown.") }) : /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
+      m.length > 1 && /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-wrap cms:items-center cms:gap-2 cms:text-sm", children: [
         /* @__PURE__ */ e.jsx("span", { id: `${a}-match-label`, children: t("Show when") }),
-        /* @__PURE__ */ e.jsxs(n.Select, { value: v, onValueChange: (i) => y(o, i === "any" ? "any" : "all"), children: [
+        /* @__PURE__ */ e.jsxs(n.Select, { value: v, onValueChange: (i) => y(m, i === "any" ? "any" : "all"), children: [
           /* @__PURE__ */ e.jsx(n.SelectTrigger, { "aria-labelledby": `${a}-match-label`, className: "cms:h-8 cms:w-auto", children: /* @__PURE__ */ e.jsx(n.SelectValue, {}) }),
           /* @__PURE__ */ e.jsxs(n.SelectContent, { children: [
             /* @__PURE__ */ e.jsx(n.SelectItem, { value: "all", children: t("All of these") }),
@@ -715,7 +715,7 @@ function is({ id: a, field: s, siblings: c, onChange: p, errors: m }) {
         ] }),
         /* @__PURE__ */ e.jsx("span", { children: t("are true:") })
       ] }),
-      /* @__PURE__ */ e.jsx("ul", { className: "cms:flex cms:flex-col cms:gap-2", children: o.map((i, d) => {
+      /* @__PURE__ */ e.jsx("ul", { className: "cms:flex cms:flex-col cms:gap-2", children: m.map((i, d) => {
         const j = c.find((g) => g.handle === i.field && g.key !== s.key), l = A.find((g) => g.value === i.operator) ?? A[0], h = B(j), f = x(d);
         return /* @__PURE__ */ e.jsxs("li", { className: "cms:flex cms:flex-col cms:gap-1", children: [
           /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-wrap cms:items-start cms:gap-2", children: [
@@ -750,7 +750,7 @@ function is({ id: a, field: s, siblings: c, onChange: p, errors: m }) {
                 className: "cms:ml-auto cms:size-9 cms:text-muted-foreground cms:hover:text-destructive",
                 "aria-label": t("Remove condition :number", { number: String(d + 1) }),
                 title: t("Remove condition"),
-                onClick: () => y(o.filter((g, $) => $ !== d)),
+                onClick: () => y(m.filter((g, $) => $ !== d)),
                 children: /* @__PURE__ */ e.jsx(De, {})
               }
             )
@@ -764,19 +764,19 @@ function is({ id: a, field: s, siblings: c, onChange: p, errors: m }) {
       " ",
       t("Add condition")
     ] }) }),
-    o.length > 0 && /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: t("A hidden field isn't required, and keeps what it had.") }),
-    /* @__PURE__ */ e.jsx(w, { message: m[""] ?? m.rules ?? m.match })
+    m.length > 0 && /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: t("A hidden field isn't required, and keeps what it had.") }),
+    /* @__PURE__ */ e.jsx(w, { message: o[""] ?? o.rules ?? o.match })
   ] });
 }
-function rs({ id: a, input: s, value: c, invalid: p, onChange: m }) {
+function rs({ id: a, input: s, value: c, invalid: p, onChange: o }) {
   switch (s.kind) {
     case "options":
-      return /* @__PURE__ */ e.jsxs(n.Select, { value: typeof c == "string" && c !== "" ? c : void 0, onValueChange: (u) => m(u), children: [
+      return /* @__PURE__ */ e.jsxs(n.Select, { value: typeof c == "string" && c !== "" ? c : void 0, onValueChange: (u) => o(u), children: [
         /* @__PURE__ */ e.jsx(n.SelectTrigger, { id: a, "aria-label": t("Value"), "aria-invalid": p, className: "cms:w-full", children: /* @__PURE__ */ e.jsx(n.SelectValue, { placeholder: t("Choose…") }) }),
         /* @__PURE__ */ e.jsx(n.SelectContent, { children: s.options.map((u) => /* @__PURE__ */ e.jsx(n.SelectItem, { value: u.value, children: u.label }, u.value)) })
       ] });
     case "toggle":
-      return /* @__PURE__ */ e.jsxs(n.Select, { value: c === !1 || c === "false" ? "false" : "true", onValueChange: (u) => m(u === "true"), children: [
+      return /* @__PURE__ */ e.jsxs(n.Select, { value: c === !1 || c === "false" ? "false" : "true", onValueChange: (u) => o(u === "true"), children: [
         /* @__PURE__ */ e.jsx(n.SelectTrigger, { id: a, "aria-label": t("Value"), "aria-invalid": p, className: "cms:w-full", children: /* @__PURE__ */ e.jsx(n.SelectValue, {}) }),
         /* @__PURE__ */ e.jsxs(n.SelectContent, { children: [
           /* @__PURE__ */ e.jsx(n.SelectItem, { value: "true", children: t("switched on") }),
@@ -794,7 +794,7 @@ function rs({ id: a, input: s, value: c, invalid: p, onChange: m }) {
           required: !1,
           invalid: p,
           value: typeof c == "number" ? c : typeof c == "string" && /^\d+$/.test(c) ? Number(c) : null,
-          onChange: (u) => m(typeof u == "number" ? u : null)
+          onChange: (u) => o(typeof u == "number" ? u : null)
         }
       );
     case "entries":
@@ -807,7 +807,7 @@ function rs({ id: a, input: s, value: c, invalid: p, onChange: m }) {
           collections: s.collections,
           invalid: p,
           value: typeof c == "number" ? c : typeof c == "string" && /^\d+$/.test(c) ? Number(c) : null,
-          onChange: (u) => m(typeof u == "number" ? u : null)
+          onChange: (u) => o(typeof u == "number" ? u : null)
         }
       );
     case "number":
@@ -820,7 +820,7 @@ function rs({ id: a, input: s, value: c, invalid: p, onChange: m }) {
           "aria-invalid": p,
           placeholder: t("A number"),
           value: c == null ? "" : String(c),
-          onChange: (u) => m(u.target.value === "" ? null : Number(u.target.value))
+          onChange: (u) => o(u.target.value === "" ? null : Number(u.target.value))
         }
       );
     default:
@@ -832,18 +832,18 @@ function rs({ id: a, input: s, value: c, invalid: p, onChange: m }) {
           "aria-invalid": p,
           placeholder: t("The text to compare with"),
           value: c == null ? "" : String(c),
-          onChange: (u) => m(u.target.value)
+          onChange: (u) => o(u.target.value)
         }
       );
   }
 }
 function O(a, s) {
   return a.split(/(:[a-z_]+)/).map((c, p) => {
-    const m = s[c.slice(1)];
-    return c.startsWith(":") && m !== void 0 ? /* @__PURE__ */ e.jsx("code", { children: m }, p) : c;
+    const o = s[c.slice(1)];
+    return c.startsWith(":") && o !== void 0 ? /* @__PURE__ */ e.jsx("code", { children: o }, p) : c;
   });
 }
-function os({ users: a }) {
+function ms({ users: a }) {
   return /* @__PURE__ */ e.jsxs("p", { className: "cms:text-sm cms:text-muted-foreground", children: [
     t("Used by:"),
     " ",
@@ -861,7 +861,7 @@ function os({ users: a }) {
     t("Changes show there at once.")
   ] });
 }
-function ms(a, s) {
+function os(a, s) {
   return a === "fieldset" ? s ? t("A short name for this fieldset, set when it was created: flexible blocks keep it with what they hold.") : t("A short name for this fieldset. It can't change later: flexible blocks keep it with what they hold.") : s ? t("A short name for this blueprint. Changing it updates the collections, taxonomies, global sets, forms and entries that use it.") : t("A short name for this blueprint, used by the collections, taxonomies, global sets and forms that pick it.");
 }
 function ds({ kind: a, handle: s }) {
@@ -874,9 +874,9 @@ function ds({ kind: a, handle: s }) {
     /* @__PURE__ */ e.jsx("code", { className: "cms:rounded cms:bg-muted cms:px-1 cms:py-0.5 cms:font-mono cms:text-[0.8125rem] cms:break-words cms:text-foreground", children: p })
   ] });
 }
-function $s({ kind: a = "blueprint", blueprint: s, fieldTypes: c, locales: p = [], usedBy: m = [], reserved: u = [] }) {
-  const o = a === "fieldset", v = ue(o ? "cms/fieldsets" : "cms/blueprints"), y = s ? s.title : o ? t("New fieldset") : t("New blueprint");
-  n.useBreadcrumbs([{ label: o ? t("Fieldsets") : t("Blueprints"), href: v }, { label: y }]);
+function $s({ kind: a = "blueprint", blueprint: s, fieldTypes: c, locales: p = [], usedBy: o = [], reserved: u = [] }) {
+  const m = a === "fieldset", v = ue(m ? "cms/fieldsets" : "cms/blueprints"), y = s ? s.title : m ? t("New fieldset") : t("New blueprint");
+  n.useBreadcrumbs([{ label: m ? t("Fieldsets") : t("Blueprints"), href: v }, { label: y }]);
   const [r, b] = n.useConfirm(), x = T.useForm({ title: s?.title ?? "", handle: s?.handle ?? "" }), [i, d] = C.useState(s !== null), [j, l] = C.useState(() => _e(s?.fields)), h = (N) => c.find((S) => S.type === N)?.hasChildren === !0, f = x.errors, [g, $] = C.useState(() => JSON.stringify(j)), _ = x.isDirty || JSON.stringify(j) !== g, z = () => {
     x.setDefaults();
     const N = Fe(j);
@@ -895,7 +895,7 @@ function $s({ kind: a = "blueprint", blueprint: s, fieldTypes: c, locales: p = [
   };
   n.useUnsavedChanges(_, I);
   const L = () => s && r(
-    o ? t('Delete the fieldset ":title"? Content keeps its values.', { title: s.title }) : t('Delete the blueprint ":title"? Content keeps its values.', { title: s.title }),
+    m ? t('Delete the fieldset ":title"? Content keeps its values.', { title: s.title }) : t('Delete the blueprint ":title"? Content keeps its values.', { title: s.title }),
     () => T.router.delete(`${v}/${s.handle}`, { preserveScroll: !0 }),
     { label: t("Delete"), destructive: !0 }
   );
@@ -906,27 +906,33 @@ function $s({ kind: a = "blueprint", blueprint: s, fieldTypes: c, locales: p = [
       n.PageHeader,
       {
         title: y,
-        back: { href: v, label: o ? t("Back to fieldsets") : t("Back to blueprints") },
-        actions: /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-          s && /* @__PURE__ */ e.jsx(n.Button, { type: "button", variant: "outline", size: "icon", className: "cms:text-destructive", "aria-label": t("Delete :title", { title: y }), onClick: L, children: /* @__PURE__ */ e.jsx(G, {}) }),
-          /* @__PURE__ */ e.jsxs(n.Button, { type: "submit", disabled: x.processing, children: [
-            x.processing && /* @__PURE__ */ e.jsx(Be, { className: "cms:animate-spin" }),
-            s ? t("Save") : o ? t("Create fieldset") : t("Create blueprint")
-          ] })
+        back: { href: v, label: m ? t("Back to fieldsets") : t("Back to blueprints") },
+        menu: s ? [{ label: t("Delete"), icon: /* @__PURE__ */ e.jsx(G, {}), destructive: !0, onSelect: () => {
+          L();
+        } }] : [],
+        primary: /* @__PURE__ */ e.jsxs(n.Button, { type: "submit", disabled: x.processing, children: [
+          x.processing && /* @__PURE__ */ e.jsx(Be, { className: "cms:animate-spin" }),
+          s ? t("Save") : m ? t("Create fieldset") : t("Create blueprint")
         ] })
       }
     ),
     /* @__PURE__ */ e.jsx(w, { message: f.blueprint ?? f.fieldset }),
     /* @__PURE__ */ e.jsx(n.Card, { children: /* @__PURE__ */ e.jsxs(n.CardContent, { className: "cms:grid cms:gap-4 cms:md:grid-cols-2", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
-        /* @__PURE__ */ e.jsx(n.Label, { htmlFor: "title", children: t("Title") }),
+        /* @__PURE__ */ e.jsxs(n.Label, { htmlFor: "title", children: [
+          t("Title"),
+          /* @__PURE__ */ e.jsx("span", { className: "cms:text-destructive", "aria-hidden": !0, children: "*" })
+        ] }),
         /* @__PURE__ */ e.jsx(n.Input, { id: "title", value: x.data.title, required: !0, onChange: (N) => {
           x.setData((S) => ({ ...S, title: N.target.value, handle: i ? S.handle : ze(N.target.value) }));
         } }),
         /* @__PURE__ */ e.jsx(w, { message: f.title })
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2", children: [
-        /* @__PURE__ */ e.jsx(n.Label, { htmlFor: "handle", children: t("Handle") }),
+        /* @__PURE__ */ e.jsxs(n.Label, { htmlFor: "handle", children: [
+          t("Handle"),
+          /* @__PURE__ */ e.jsx("span", { className: "cms:text-destructive", "aria-hidden": !0, children: "*" })
+        ] }),
         /* @__PURE__ */ e.jsx(
           n.Input,
           {
@@ -941,13 +947,13 @@ function $s({ kind: a = "blueprint", blueprint: s, fieldTypes: c, locales: p = [
             }
           }
         ),
-        /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: ms(a, s !== null) }),
+        /* @__PURE__ */ e.jsx("p", { className: "cms:text-sm cms:text-muted-foreground", children: os(a, s !== null) }),
         /* @__PURE__ */ e.jsx(ds, { kind: a, handle: x.data.handle }),
         /* @__PURE__ */ e.jsx("div", { "aria-live": "polite", children: s !== null && a === "blueprint" && x.data.handle !== "" && x.data.handle !== s.handle && /* @__PURE__ */ e.jsx(de, { id: "handle-warning", children: t(`Changing the handle can break code. Sunrice updates the collections, taxonomies, global sets, forms and entries that use ":old". You update code that names it (Blueprint::where('handle', ':old')) and structure exports made before.`, { old: s.handle }) }) }),
         /* @__PURE__ */ e.jsx(w, { message: f.handle })
       ] })
     ] }) }),
-    m.length > 0 && /* @__PURE__ */ e.jsx(os, { users: m }),
+    o.length > 0 && /* @__PURE__ */ e.jsx(ms, { users: o }),
     /* @__PURE__ */ e.jsxs("section", { className: "cms:flex cms:flex-col cms:gap-3", "aria-labelledby": "fields-heading", children: [
       /* @__PURE__ */ e.jsx("h2", { id: "fields-heading", className: "cms:text-lg cms:font-medium", children: t("Fields") }),
       /* @__PURE__ */ e.jsx(he, { fields: j, onChange: l, types: c, errors: F(f, "fields"), reserved: a === "blueprint" ? u : void 0, locales: p.slice(1) }),

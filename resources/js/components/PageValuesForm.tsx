@@ -155,25 +155,21 @@ function PageValuesEdit({ title, breadcrumbs, back, saveUrl, editUrl, params = {
                 title={title}
                 back={back}
                 menu={menu}
-                actions={
-                    <>
-                        {viewUrl && (
-                            <Button type="button" variant="ghost" asChild><a href={viewUrl} target="_blank" rel="noopener noreferrer"><ExternalLink /> {t('View')}</a></Button>
-                        )}
-                        {writable && (
-                            <Button type="submit" disabled={form.processing}>
-                                {form.processing && <LoaderCircle className="cms:animate-spin" />} {t('Save')}
-                            </Button>
-                        )}
-                    </>
-                }
+                actions={viewUrl && (
+                    <Button type="button" variant="ghost" asChild><a href={viewUrl} target="_blank" rel="noopener noreferrer"><ExternalLink /> {t('View')}</a></Button>
+                )}
+                primary={writable && (
+                    <Button type="submit" disabled={form.processing}>
+                        {form.processing && <LoaderCircle className="cms:animate-spin" />} {t('Save')}
+                    </Button>
+                )}
             >
                 <UnsavedNote dirty={form.isDirty} />
             </PageHeader>
 
             {hasTemplate ? (
                 // Like the entry and term editors: the page's texts, and its settings beside them.
-                <div className="cms:grid cms:items-start cms:gap-6 cms:lg:grid-cols-[minmax(0,1fr)_20rem]">
+                <div className="cms:grid cms:items-start cms:gap-6 cms:lg:grid-cols-[minmax(0,1fr)_18rem]">
                     <div className="cms:flex cms:min-w-0 cms:flex-col cms:gap-6">{texts}</div>
                     <aside className="cms:flex cms:min-w-0 cms:flex-col cms:gap-6">
                         <CollapsibleCard title={t('Page settings')} titleClassName="cms:text-base" storageKey={`${storageKey}:page-settings`} hasErrors={errors.template !== undefined}

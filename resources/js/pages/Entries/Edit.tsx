@@ -431,8 +431,8 @@ function EntryEditor({ collection, fields, contentDirection, sharedContentDirect
                         <CardContent>
                             <fieldset disabled={!writable} className="cms:grid cms:gap-4 cms:md:grid-cols-[2fr_1fr]">
                                 <div className="cms:flex cms:flex-col cms:gap-2">
-                                    <Label htmlFor="title">{t('Title')}{marker('title')}</Label>
-                                    <Input id="title" dir="auto" value={form.data.title} aria-invalid={errors.title !== undefined} aria-describedby={errors.title ? 'entry-title-error' : undefined}
+                                    <Label htmlFor="title">{t('Title')}<span className="cms:text-destructive" aria-hidden>*</span>{marker('title')}</Label>
+                                    <Input id="title" dir="auto" value={form.data.title} aria-required aria-invalid={errors.title !== undefined} aria-describedby={errors.title ? 'entry-title-error' : undefined}
                                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                                             const title = e.target.value;
                                             // A slug made from the title (a duplicate's "-copy") follows it until first published.
