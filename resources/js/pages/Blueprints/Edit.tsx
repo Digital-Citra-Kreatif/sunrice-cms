@@ -2,9 +2,8 @@ import * as React from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { LoaderCircle, Trash2 } from 'lucide-react';
 import { adminUrl, t } from '@imajiner/admin-sdk';
-import { Button, Card, CardContent, Input, Label, PageHeader, useBreadcrumbs, useUnsavedChanges } from '@imajiner/admin-sdk/ui';
+import { Button, Card, CardContent, Input, Label, PageHeader, useBreadcrumbs, useConfirm, useUnsavedChanges } from '@imajiner/admin-sdk/ui';
 import { ChangeWarning } from '@/components/ChangeWarning.tsx';
-import { useConfirm } from '@/components/Confirm.tsx';
 import { FieldBuilder } from '@/components/FieldBuilder.tsx';
 import { FieldError } from '@/components/FieldError.tsx';
 import { type BuilderField, cleanHandle, errorsUnder, fromDefinitions, handleFromLabel, markSaved, toDefinitions } from '@/lib/builder.ts';
@@ -128,7 +127,7 @@ export default function BlueprintForm({ kind = 'blueprint', blueprint, fieldType
     const remove = () => blueprint && confirm(fieldset
         ? t('Delete the fieldset ":title"? Content keeps its values.', { title: blueprint.title })
         : t('Delete the blueprint ":title"? Content keeps its values.', { title: blueprint.title }),
-        () => router.delete(`${base}/${blueprint.handle}`, { preserveScroll: true }));
+        () => router.delete(`${base}/${blueprint.handle}`, { preserveScroll: true }), { label: t('Delete'), destructive: true });
 
     return (
         <form onSubmit={submit} className="cms:flex cms:max-w-5xl cms:flex-col cms:gap-6">

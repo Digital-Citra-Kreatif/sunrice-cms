@@ -1,8 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
 import { t } from '@imajiner/admin-sdk';
-import { Button, Card, PageHeader, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, useBreadcrumbs } from '@imajiner/admin-sdk/ui';
-import { useConfirm } from '@/components/Confirm.tsx';
+import { Button, Card, PageHeader, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, useBreadcrumbs, useConfirm } from '@imajiner/admin-sdk/ui';
 
 export interface StructureRow {
     id: number;
@@ -49,7 +48,7 @@ export function StructureList({ kind, base, rows, intro }: { kind: 'blueprint' |
                                 <TableCell>
                                     <Button variant="ghost" size="icon" className="cms:size-8 cms:text-destructive" aria-label={t('Delete :title', { title: row.title })}
                                         onClick={() => confirm(blueprint ? t('Delete the blueprint ":title"? Content keeps its values.', { title: row.title }) : t('Delete the fieldset ":title"? Content keeps its values.', { title: row.title }),
-                                            () => router.delete(`${base}/${row.handle}`, { preserveScroll: true }))}>
+                                            () => router.delete(`${base}/${row.handle}`, { preserveScroll: true }), { label: t('Delete'), destructive: true })}>
                                         <Trash2 />
                                     </Button>
                                 </TableCell>

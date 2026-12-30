@@ -4,9 +4,8 @@ import { ChevronLeft, ChevronRight, Download, Inbox, LayoutTemplate, Plus, Trash
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
     Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, PageHeader, Select, SelectContent, SelectItem,
-    SelectTrigger, SelectValue, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, useBreadcrumbs,
+    SelectTrigger, SelectValue, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
-import { useConfirm } from '@/components/Confirm.tsx';
 import { formatDate } from '@/lib/entries.ts';
 
 interface Row {
@@ -58,7 +57,7 @@ export default function SubmissionsIndex({ form, forms, submissions, can, create
 
     const columns = (submissions.data[0]?.rows ?? []).slice(0, COLUMNS);
     const remove = (row: Row) => confirm(t('Permanently delete this submission? It can\'t be restored.'),
-        () => router.delete(adminUrl(`cms/submissions/${row.id}`), { preserveScroll: true, onSuccess: () => setOpen(null) }));
+        () => router.delete(adminUrl(`cms/submissions/${row.id}`), { preserveScroll: true, onSuccess: () => setOpen(null) }), { label: t('Permanently delete'), destructive: true });
 
     return (
         <div className="cms:flex cms:flex-col cms:gap-6">

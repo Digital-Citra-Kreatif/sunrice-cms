@@ -1,16 +1,16 @@
-import { t as s, j as e, r as a } from "./admin-Bp_kbaj0.js";
+import { t as s, j as e, r as a } from "./admin-CltB23sR.js";
 import { u as l } from "./ui-BzV6lfEf.js";
-import { u as o, T as u } from "./Confirm-CX12bAXw.js";
-import { P as j } from "./plus-Cn7AaagX.js";
-function N({ kind: d, base: c, rows: n, intro: m }) {
+import { P as u } from "./plus-Cn7AaagX.js";
+import { T as o } from "./trash-Djw7mwln.js";
+function f({ kind: d, base: c, rows: n, intro: m }) {
   const i = d === "blueprint", r = i ? s("Blueprints") : s("Fieldsets");
   l.useBreadcrumbs([{ label: r }]);
-  const [x, h] = o();
+  const [x, h] = l.useConfirm();
   return /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-6", children: [
     /* @__PURE__ */ e.jsx(a.Head, { title: r }),
     h,
     /* @__PURE__ */ e.jsx(l.PageHeader, { title: r, description: m, actions: /* @__PURE__ */ e.jsx(l.Button, { asChild: !0, children: /* @__PURE__ */ e.jsxs(a.Link, { href: `${c}/create`, children: [
-      /* @__PURE__ */ e.jsx(j, {}),
+      /* @__PURE__ */ e.jsx(u, {}),
       " ",
       i ? s("New blueprint") : s("New fieldset")
     ] }) }) }),
@@ -38,9 +38,10 @@ function N({ kind: d, base: c, rows: n, intro: m }) {
               "aria-label": s("Delete :title", { title: t.title }),
               onClick: () => x(
                 i ? s('Delete the blueprint ":title"? Content keeps its values.', { title: t.title }) : s('Delete the fieldset ":title"? Content keeps its values.', { title: t.title }),
-                () => a.router.delete(`${c}/${t.handle}`, { preserveScroll: !0 })
+                () => a.router.delete(`${c}/${t.handle}`, { preserveScroll: !0 }),
+                { label: s("Delete"), destructive: !0 }
               ),
-              children: /* @__PURE__ */ e.jsx(u, {})
+              children: /* @__PURE__ */ e.jsx(o, {})
             }
           ) })
         ] }, t.id))
@@ -49,5 +50,5 @@ function N({ kind: d, base: c, rows: n, intro: m }) {
   ] });
 }
 export {
-  N as S
+  f as S
 };

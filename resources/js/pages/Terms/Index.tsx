@@ -5,9 +5,8 @@ import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
     Button, Card, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
     DropdownMenuSeparator, DropdownMenuTrigger, Input, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-    SortableHandle, type SortableHandleProps, SortableList, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs,
+    SortableHandle, type SortableHandleProps, SortableList, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
-import { useConfirm } from '@/components/Confirm.tsx';
 import { localeName } from '@/lib/entries.ts';
 import { childIndexes, reorderLevel } from '@/lib/tree.ts';
 
@@ -94,7 +93,7 @@ export default function TermsIndex({ taxonomy, taxonomies, terms, locales, local
             { preserveScroll: true, preserveState: true, onError: () => setRows(terms) });
     };
     const trash = (term: TermRow) => confirm(t('Move ":title" to the trash, with the terms under it? It comes off the site; you can restore it.', { title: term.fallback }) + usedBySentence(term),
-        () => router.delete(adminUrl(`cms/terms/${term.id}`), { preserveScroll: true }), t('Move to trash'));
+        () => router.delete(adminUrl(`cms/terms/${term.id}`), { preserveScroll: true }), { label: t('Move to trash'), destructive: true });
     const needle = search.trim().toLowerCase();
     const found = needle === '' ? null : rows.filter((each) => `${each.title ?? each.fallback} ${each.slug ?? ''}`.toLowerCase().includes(needle));
     const collections = taxonomy.collections ?? [];
@@ -126,7 +125,7 @@ export default function TermsIndex({ taxonomy, taxonomies, terms, locales, local
                         <Button variant="outline" size="sm" onClick={() => router.post(adminUrl(`cms/terms/${term.id}/restore`), {}, { preserveScroll: true })}><RotateCcw /> {t('Restore')}</Button>
                         <Button variant="ghost" size="sm" className="cms:text-destructive"
                             onClick={() => confirm(t('Permanently delete ":title" in every language? Entries lose it.', { title: term.fallback }) + usedBySentence(term),
-                                () => router.delete(adminUrl(`cms/terms/${term.id}/force`), { preserveScroll: true, data: usedByTotal(term) > 0 ? { force: 1 } : {} }))}>
+                                () => router.delete(adminUrl(`cms/terms/${term.id}/force`), { preserveScroll: true, data: usedByTotal(term) > 0 ? { force: 1 } : {} }), { label: t('Permanently delete'), destructive: true })}>
                             <Trash2 /> {t('Permanently delete')}
                         </Button>
                     </div>

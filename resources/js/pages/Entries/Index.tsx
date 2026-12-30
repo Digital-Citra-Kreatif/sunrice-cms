@@ -3,7 +3,6 @@ import { Head, Link, router } from '@inertiajs/react';
 import {
     ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Columns3, Download, ListFilter, Plus, RotateCcw, Trash2, X,
 } from 'lucide-react';
-import { useConfirm } from '@/components/Confirm.tsx';
 import { EntryReorderList, type ReorderRow } from '@/components/EntryReorderList.tsx';
 import { MoveToMenu, type MoveTarget } from '@/components/MoveToMenu.tsx';
 import { TermsPicker } from '@/components/TermsPicker.tsx';
@@ -11,7 +10,7 @@ import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
     Badge, Button, Card, Checkbox, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel,
     DropdownMenuSeparator, DropdownMenuTrigger, Label, PageHeader, Popover, PopoverContent, PopoverTrigger, SearchInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Table,
-    TableBody, TableCell, TableHead, TableHeader, TableRow, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs, useTablePreferences,
+    TableBody, TableCell, TableHead, TableHeader, TableRow, TrashBanner, TrashHint, TrashTitle, useBreadcrumbs, useConfirm, useTablePreferences,
 } from '@imajiner/admin-sdk/ui';
 import { type EntryLocale, type EntryStatus, formatDate, localeName, statusLabel } from '@/lib/entries.ts';
 import { EntryStatusBadges } from '@/components/EntryStatus.tsx';
@@ -177,7 +176,7 @@ function EntryList({
         if (danger) {
             const question = selected.length === 1 ? t(':action: 1 entry?', { action: label }) : t(':action: :count entries?', { action: label, count: selected.length });
             confirm(`${question} ${action === 'delete' ? t('This can\'t be undone.') : t('They come off the site; you can restore them.')}`,
-                go, action === 'trash' ? t('Move to trash') : t('Delete'));
+                go, { label: action === 'trash' ? t('Move to trash') : t('Permanently delete'), destructive: true });
         } else {
             go();
         }
@@ -402,7 +401,7 @@ function EntryList({
                                             </Button>
                                             <Button variant="ghost" size="sm" className="cms:text-destructive cms:hover:text-destructive" aria-label={t('Permanently delete :title', { title: row.title })}
                                                 onClick={() => confirm(t('Permanently delete :title? This can\'t be undone.', { title: row.title }),
-                                                    () => router.post(`${base}/bulk`, { action: 'delete', ids: [row.id] }, { preserveScroll: true }), t('Delete'))}>
+                                                    () => router.post(`${base}/bulk`, { action: 'delete', ids: [row.id] }, { preserveScroll: true }), { label: t('Permanently delete'), destructive: true })}>
                                                 <Trash2 /> {t('Permanently delete')}
                                             </Button>
                                         </div>

@@ -5,9 +5,8 @@ import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
     Badge, Button, Card, CardContent, CollapsibleCard, DatePicker, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Input, KeptEditsNotice, Label, LanguageTabs, PageHeader,
-    Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Skeleton, Switch, Textarea, toast, useBreadcrumbs, useEditLock, useUnsavedChanges, ViewingNotice,
+    Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Skeleton, Switch, Textarea, toast, useBreadcrumbs, useConfirm, useEditLock, useUnsavedChanges, ViewingNotice,
 } from '@imajiner/admin-sdk/ui';
-import { useConfirm } from '@/components/Confirm.tsx';
 import { TemplateField, type TemplateLookup, withTemplateChoices } from '@/components/TemplateHelp.tsx';
 import { ChangedMarker, EntryStatusBadges } from '@/components/EntryStatus.tsx';
 import { diffSide, wordDiff } from '@/lib/diff.ts';
@@ -286,7 +285,7 @@ function EntryEditor({ collection, fields, contentDirection, sharedContentDirect
                         {entry?.trashed && can.delete && (
                             <Button type="button" variant="outline" className="cms:text-destructive"
                                 onClick={() => confirm(t('Permanently delete ":title" in every language, with its revisions? This can\'t be undone.', { title: values.title }) + usedBySentence(usedBy),
-                                    () => router.delete(`${url}/force`, { data: usedBy.length > 0 ? { force: 1 } : {} }))}>
+                                    () => router.delete(`${url}/force`, { data: usedBy.length > 0 ? { force: 1 } : {} }), { label: t('Permanently delete'), destructive: true })}>
                                 <Trash2 /> {t('Permanently delete')}
                             </Button>
                         )}
@@ -319,7 +318,7 @@ function EntryEditor({ collection, fields, contentDirection, sharedContentDirect
                                         <>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem className="cms:text-destructive"
-                                                onSelect={() => confirm(t('Move ":title" to the trash? It comes off the site; you can restore it.', { title: values.title }) + usedBySentence(usedBy), () => router.delete(url), t('Move to trash'))}>
+                                                onSelect={() => confirm(t('Move ":title" to the trash? It comes off the site; you can restore it.', { title: values.title }) + usedBySentence(usedBy), () => router.delete(url), { label: t('Move to trash'), destructive: true })}>
                                                 <Trash2 /> {t('Move to trash')}
                                             </DropdownMenuItem>
                                         </>
@@ -394,14 +393,14 @@ function EntryEditor({ collection, fields, contentDirection, sharedContentDirect
                         t('Discard the unpublished changes to ":title"? The editor goes back to the live version, as visitors see it. This can\'t be undone.', { title: values.title })
                             + (form.isDirty ? ` ${t('Your unsaved edits are lost too.')}` : ''),
                         () => router.post(adminUrl(`cms/entries/${entry.id}/translations/${entry.locale}/discard`), { version: entry.version }, { preserveScroll: true }),
-                        t('Discard changes'))} />
+                        { label: t('Discard changes'), destructive: true })} />
             )}
 
             {entry && locales.length > 1 && (
                 <LanguageBar entryUrl={url} editUrl={`${list}/${entry.id}/edit`} current={entry.locale} locales={locales} canAdd={(can.create || can.translate === true) && !entry.trashed}
                     canRemove={can.delete && !entry.isMain && !entry.trashed}
                     onRemove={() => confirm(t('Remove the :language translation of ":title"? Its revisions go with it.', { language: localeName(entry.locale), title: values.title }),
-                        () => router.delete(`${url}/translations/${entry.locale}`))} />
+                        () => router.delete(`${url}/translations/${entry.locale}`), { label: t('Remove'), destructive: true })} />
             )}
 
             <ViewingNotice by={lock.viewingBy} onTakeOver={lock.requestTakeOver} />
@@ -411,11 +410,11 @@ function EntryEditor({ collection, fields, contentDirection, sharedContentDirect
                     <span>{conflict ? t('Someone else saved this entry. Your unsaved edits are still here.') : errors.version}</span>
                     {conflict && <span className="cms:flex cms:flex-wrap cms:gap-2">
                         <Button type="button" variant="outline" size="sm" disabled={form.processing}
-                            onClick={() => confirm(t('Load the saved draft and discard your unsaved edits?'), resetForm, t('Load saved draft'))}>
+                            onClick={() => confirm(t('Load the saved draft and discard your unsaved edits?'), resetForm, { label: t('Load saved draft'), destructive: true })}>
                             {t('Load saved draft')}
                         </Button>
                         {writable && <Button type="button" variant="destructive" size="sm" disabled={form.processing}
-                            onClick={() => confirm(t('Save your version over theirs? Their changes are replaced (their earlier published versions stay in the revisions).'), () => saveMine(entry.version), t('Save mine anyway'))}>
+                            onClick={() => confirm(t('Save your version over theirs? Their changes are replaced (their earlier published versions stay in the revisions).'), () => saveMine(entry.version), { label: t('Save mine anyway'), destructive: true })}>
                             {t('Save mine anyway')}
                         </Button>}
                     </span>}
@@ -533,7 +532,7 @@ function EntryEditor({ collection, fields, contentDirection, sharedContentDirect
                                             ? t('Make ":title" the homepage? Visitors to / will see it instead of ":current".', { title: values.title, current: homepage.current })
                                             : t('Make ":title" the homepage? Visitors to / will see it.', { title: values.title }))
                                         + ' ' + t('Its own address will lead to / as well.'),
-                                        () => router.post(`${url}/homepage`, {}, { preserveScroll: true }), t('Make this the homepage'))}>
+                                        () => router.post(`${url}/homepage`, {}, { preserveScroll: true }), { label: t('Make this the homepage') })}>
                                     {t('Make this the homepage')}
                                 </Button>
                             )}

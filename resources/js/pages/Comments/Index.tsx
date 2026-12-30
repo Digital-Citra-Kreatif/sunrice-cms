@@ -4,9 +4,8 @@ import { Check, ChevronLeft, ChevronRight, ExternalLink, MessageSquare, MessageS
 import { adminUrl, t } from '@imajiner/admin-sdk';
 import {
     Badge, Button, Card, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, PageHeader, SearchInput, Select,
-    SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsList, TabsTrigger, Textarea, TrashHint, useBreadcrumbs,
+    SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsList, TabsTrigger, Textarea, TrashHint, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
-import { useConfirm } from '@/components/Confirm.tsx';
 import { FieldError } from '@/components/FieldError.tsx';
 import { formatDate } from '@/lib/entries.ts';
 
@@ -63,7 +62,7 @@ export default function CommentsIndex({ tab, counts, filters, collections, comme
     const setStatus = (row: Row, status: Row['status']) => post(`cms/comments/${row.id}/status`, { status });
     const bulk = (action: string) => {
         const run = () => post('cms/comments/bulk', { action, ids: selected });
-        action === 'delete' ? confirm(selected.length === 1 ? t('Permanently delete 1 comment? This can\'t be undone.') : t('Permanently delete :count comments? This can\'t be undone.', { count: selected.length }), run) : run();
+        action === 'delete' ? confirm(selected.length === 1 ? t('Permanently delete 1 comment? This can\'t be undone.') : t('Permanently delete :count comments? This can\'t be undone.', { count: selected.length }), run, { label: t('Permanently delete'), destructive: true }) : run();
     };
     const all = comments.data.length > 0 && selected.length === comments.data.length;
 
@@ -165,7 +164,7 @@ export default function CommentsIndex({ tab, counts, filters, collections, comme
                                         <>
                                             <Button size="sm" variant="ghost" onClick={() => post(`cms/comments/${row.id}/restore`)}><RotateCcw /> {t('Restore')}</Button>
                                             <Button size="sm" variant="ghost" onClick={() => confirm(t('Permanently delete this comment? Replies to it stay.'),
-                                                () => router.delete(adminUrl(`cms/comments/${row.id}/force`), { preserveScroll: true }))}><Trash2 /> {t('Permanently delete')}</Button>
+                                                () => router.delete(adminUrl(`cms/comments/${row.id}/force`), { preserveScroll: true }), { label: t('Permanently delete'), destructive: true })}><Trash2 /> {t('Permanently delete')}</Button>
                                         </>
                                     )}
                                 </div>

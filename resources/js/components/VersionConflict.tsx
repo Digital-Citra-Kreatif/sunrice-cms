@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react';
 import { t } from '@imajiner/admin-sdk';
-import { Button } from '@imajiner/admin-sdk/ui';
-import { useConfirm } from '@/components/Confirm.tsx';
+import { Button, useConfirm } from '@imajiner/admin-sdk/ui';
 
 /**
  * The notice after "someone else saved": load their version, or save
@@ -20,7 +19,7 @@ export function VersionConflict({ message, processing, onSaveMine, onLoadTheirs 
             <span className="cms:flex cms:gap-2">
                 <Button type="button" variant="outline" size="sm" onClick={onLoadTheirs ?? (() => router.reload())}>{t('Load theirs')}</Button>
                 <Button type="button" variant="destructive" size="sm" disabled={processing}
-                    onClick={() => confirm(t('Save your version over theirs? Their changes are replaced.'), onSaveMine, saveAnyway)}>
+                    onClick={() => confirm(t('Save your version over theirs? Their changes are replaced.'), onSaveMine, { label: saveAnyway, destructive: true })}>
                     {saveAnyway}
                 </Button>
             </span>

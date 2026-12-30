@@ -1,14 +1,14 @@
-import { j as e, t as a, r as p, a as M, l as O, f as R, s as U } from "./admin-Bp_kbaj0.js";
+import { j as e, t as a, r as p, a as M, l as O, f as R, s as U } from "./admin-CltB23sR.js";
 import { c as T, _ as v, u as t } from "./ui-BzV6lfEf.js";
-import { u as $e, T as Pe } from "./Confirm-CX12bAXw.js";
-import { E as le, T as Le, X as ne } from "./TermsPicker-B8xlDfxT.js";
-import { E as Be } from "./ellipsis-BA6pVhi_.js";
-import { t as ze, c as H, m as Ee, r as Ie } from "./tree-BdgFD7PS.js";
-import { D as Fe } from "./download-O5RUS1Kt.js";
+import { E as le, T as $e, X as ne } from "./TermsPicker-BZ033FRy.js";
+import { E as Pe } from "./ellipsis-BA6pVhi_.js";
+import { t as Le, c as H, m as Be, r as ze } from "./tree-BdgFD7PS.js";
+import { D as Ee } from "./download-O5RUS1Kt.js";
 import { P as re } from "./plus-Cn7AaagX.js";
-import { R as Re } from "./rotate-ccw-BxpZ9siY.js";
-import { C as He } from "./chevron-left-DDGNQO3o.js";
-import { C as Ae } from "./chevron-right-1BqdTUoX.js";
+import { R as Ie } from "./rotate-ccw-BxpZ9siY.js";
+import { T as Fe } from "./trash-Djw7mwln.js";
+import { C as Re } from "./chevron-left-DDGNQO3o.js";
+import { C as He } from "./chevron-right-1BqdTUoX.js";
 const ce = {
   name: "arrow-down-to-line",
   size: 24,
@@ -19,7 +19,7 @@ const ce = {
   ]
 };
 ce.node;
-const Ve = T(ce);
+const Ae = T(ce);
 const ie = {
   name: "arrow-down",
   size: 24,
@@ -52,7 +52,7 @@ const ue = {
   ]
 };
 ue.node;
-const Oe = T(ue);
+const Ve = T(ue);
 const he = {
   name: "arrow-up",
   size: 24,
@@ -74,7 +74,7 @@ const pe = {
   aliases: ["panels-left-right"]
 };
 pe.node;
-const Ue = T(pe);
+const Oe = T(pe);
 const ge = {
   name: "list-filter",
   size: 24,
@@ -85,7 +85,7 @@ const ge = {
   ]
 };
 ge.node;
-const Qe = T(ge);
+const Ue = T(ge);
 const je = {
   name: "list-ordered",
   size: 24,
@@ -99,29 +99,29 @@ const je = {
   ]
 };
 je.node;
-const Xe = T(je);
+const Qe = T(je);
 function fe({ title: n, position: c, count: r, onMove: l }) {
   const [d, i] = v.useState(!1), [h, D] = v.useState(""), S = v.useId(), k = /^\d+$/.test(h.trim()) ? Number(h.trim()) : null, x = k !== null && k >= 1, g = (m) => {
     m.preventDefault(), x && (i(!1), l(r !== void 0 ? Math.min(k, r) : k));
   };
   return /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
     /* @__PURE__ */ e.jsxs(t.DropdownMenu, { children: [
-      /* @__PURE__ */ e.jsx(t.DropdownMenuTrigger, { asChild: !0, children: /* @__PURE__ */ e.jsx(t.Button, { variant: "ghost", size: "icon", "aria-label": a("More ways to move :title", { title: n }), children: /* @__PURE__ */ e.jsx(Be, {}) }) }),
+      /* @__PURE__ */ e.jsx(t.DropdownMenuTrigger, { asChild: !0, children: /* @__PURE__ */ e.jsx(t.Button, { variant: "ghost", size: "icon", "aria-label": a("More ways to move :title", { title: n }), children: /* @__PURE__ */ e.jsx(Pe, {}) }) }),
       /* @__PURE__ */ e.jsxs(t.DropdownMenuContent, { align: "end", children: [
         /* @__PURE__ */ e.jsxs(t.DropdownMenuItem, { disabled: c === 1, onSelect: () => l("top"), children: [
-          /* @__PURE__ */ e.jsx(Oe, {}),
+          /* @__PURE__ */ e.jsx(Ve, {}),
           " ",
           a("Move to top")
         ] }),
         /* @__PURE__ */ e.jsxs(t.DropdownMenuItem, { disabled: c !== void 0 && c === r, onSelect: () => l("bottom"), children: [
-          /* @__PURE__ */ e.jsx(Ve, {}),
+          /* @__PURE__ */ e.jsx(Ae, {}),
           " ",
           a("Move to bottom")
         ] }),
         /* @__PURE__ */ e.jsxs(t.DropdownMenuItem, { onSelect: () => {
           D(c !== void 0 ? String(c) : ""), i(!0);
         }, children: [
-          /* @__PURE__ */ e.jsx(Xe, {}),
+          /* @__PURE__ */ e.jsx(Qe, {}),
           " ",
           a("Move to position…")
         ] })
@@ -157,14 +157,14 @@ function fe({ title: n, position: c, count: r, onMove: l }) {
     ] }) }) })
   ] });
 }
-function Ge({ collection: n, rows: c, hierarchical: r = !1, onError: l }) {
+function Xe({ collection: n, rows: c, hierarchical: r = !1, onError: l }) {
   const d = v.useCallback(
-    (x) => ze(x, (g) => r ? g.parentId : null),
+    (x) => Le(x, (g) => r ? g.parentId : null),
     [r]
   ), [i, h] = v.useState(() => d(c));
   v.useEffect(() => h(d(c)), [c, d]);
   const D = (x, g) => {
-    const m = Ie(i, x, g), u = H(m, x).map((C) => m[C].id);
+    const m = ze(i, x, g), u = H(m, x).map((C) => m[C].id);
     h(m), p.router.post(
       M("cms/entries/reorder"),
       { collection: n, ids: u, parent_id: x < 0 ? null : i[x]?.id ?? null },
@@ -173,7 +173,7 @@ function Ge({ collection: n, rows: c, hierarchical: r = !1, onError: l }) {
       } }
     );
   }, S = (x, g) => {
-    const m = Ee(i, x, g === "top" ? 1 : g === "bottom" ? Number.MAX_SAFE_INTEGER : g);
+    const m = Be(i, x, g === "top" ? 1 : g === "bottom" ? Number.MAX_SAFE_INTEGER : g);
     m && D(m.parent, m.order);
   }, k = (x) => {
     const g = H(i, x), m = new Map(g.map((u, C) => [u, C + 1]));
@@ -210,7 +210,7 @@ function se(n, c, r) {
   const l = { ...n, ...c }, d = Object.fromEntries(Object.entries(l.terms).filter(([, h]) => h !== "")), i = {};
   return l.search && (i.search = l.search), l.status && (i.status = l.status), l.author && (i.author = l.author), Object.keys(d).length > 0 && (i.terms = d), l.locale && l.locale !== r && (i.locale = l.locale), l.sort && (i.sort = l.sort), i.per_page = l.perPage, i;
 }
-function Ke(n) {
+function Ge(n) {
   const c = new URLSearchParams();
   for (const [r, l] of Object.entries(n))
     if (typeof l == "object")
@@ -219,33 +219,33 @@ function Ke(n) {
       c.set(r, String(l));
   return c.toString();
 }
-function We(n, c) {
+function Ke(n, c) {
   return n === c ? `-${c}` : n === `-${c}` ? "" : c;
 }
-function Je(n, c) {
+function We(n, c) {
   return n === c ? "asc" : n === `-${c}` ? "desc" : null;
 }
 function te(n) {
   return [n.search, n.status, n.author, ...Object.values(n.terms)].filter((c) => c !== "").length;
 }
-const Ye = 2;
-function Ze(n, c) {
+const Je = 2;
+function Ye(n, c) {
   return [n.author, ...c.map((r) => n.terms[r] ?? "")].filter((r) => r !== "").length;
 }
-const A = "__all", qe = () => [
+const A = "__all", Ze = () => [
   { value: "draft", label: a("Drafts") },
   { value: "published", label: a("Live") },
   { value: "scheduled", label: a("Scheduled") },
   { value: "trashed", label: a("Trash") }
 ];
-function ps(n) {
+function xs(n) {
   const { collection: c, entries: r, query: l } = n;
   return t.useBreadcrumbs([{ label: c ? c.title : a("Entries") }]), !c || !r || !l ? /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-4", children: [
     /* @__PURE__ */ e.jsx(p.Head, { title: a("Entries") }),
     /* @__PURE__ */ e.jsx(t.PageHeader, { title: a("Entries"), description: a("There are no collections yet. Create one under Structure → Collections, then come back to write its entries.") })
-  ] }) : /* @__PURE__ */ e.jsx(es, { ...n, collection: c, entries: r, query: l });
+  ] }) : /* @__PURE__ */ e.jsx(qe, { ...n, collection: c, entries: r, query: l });
 }
-function es({
+function qe({
   collection: n,
   collections: c,
   entries: r,
@@ -264,7 +264,7 @@ function es({
   v.useEffect(() => {
     S !== void 0 && (Q(S), S === null && _(!1));
   }, [S]);
-  const X = () => p.router.reload({ only: ["order"] }), [G, ve] = $e(), { setColumns: be, setPerPage: Ce } = t.useTablePreferences(x ?? `table.cms.entries.${n.handle}`, { columns: l.columns, perPage: l.perPage });
+  const X = () => p.router.reload({ only: ["order"] }), [G, ve] = t.useConfirm(), { setColumns: be, setPerPage: Ce } = t.useTablePreferences(x ?? `table.cms.entries.${n.handle}`, { columns: l.columns, perPage: l.perPage });
   v.useEffect(() => y([]), [r]);
   const N = l.status === "trashed", Ne = te(l) > 0, B = [
     ...i.authors.length > 0 ? [{ key: "author", label: a("Author"), value: l.author, options: i.authors, onChange: (s) => b({ author: s }) }] : [],
@@ -276,7 +276,7 @@ function es({
       onChange: (o) => b({ terms: { ...l.terms, [s.handle]: o } }),
       ...s.search ? { taxonomy: s.handle } : {}
     }))
-  ], Se = B.length > Ye || B.some((s) => s.taxonomy), K = Ze(l, i.taxonomies.map((s) => s.handle)), I = d.filter((s) => l.columns.includes(s.key)), z = v.useRef(l), W = v.useRef(l);
+  ], Se = B.length > Je || B.some((s) => s.taxonomy), K = Ye(l, i.taxonomies.map((s) => s.handle)), I = d.filter((s) => l.columns.includes(s.key)), z = v.useRef(l), W = v.useRef(l);
   W.current !== l && (W.current = l, z.current = l);
   const ke = (s = {}) => se(z.current, s, C), b = (s) => {
     const o = ke(s);
@@ -291,7 +291,7 @@ function es({
       G(
         `${_e} ${s === "delete" ? a("This can't be undone.") : a("They come off the site; you can restore them.")}`,
         E,
-        s === "trash" ? a("Move to trash") : a("Delete")
+        { label: s === "trash" ? a("Move to trash") : a("Permanently delete"), destructive: !0 }
       );
     } else
       E();
@@ -302,7 +302,7 @@ function es({
     b({ search: "", status: "", author: "", terms: {} });
   }, L = D && !!m?.update, Z = L && r.total > 1, we = () => {
     Q(void 0), _(!0), X();
-  }, q = w && $?.entries === null, Me = !L && n.ordered && !!m?.update && !N && r.total > 1, Te = (s, o) => p.router.post(M(`cms/entries/${s.id}/move`), typeof o == "number" ? { position: o } : { direction: o }, { preserveScroll: !0 }), F = N && !!m?.delete, De = 1 + I.length + (P.length > 0 ? 1 : 0) + (L ? 1 : 0) + (F ? 1 : 0), ee = Ke(se(l, {}, C));
+  }, q = w && $?.entries === null, Me = !L && n.ordered && !!m?.update && !N && r.total > 1, Te = (s, o) => p.router.post(M(`cms/entries/${s.id}/move`), typeof o == "number" ? { position: o } : { direction: o }, { preserveScroll: !0 }), F = N && !!m?.delete, De = 1 + I.length + (P.length > 0 ? 1 : 0) + (L ? 1 : 0) + (F ? 1 : 0), ee = Ge(se(l, {}, C));
   return /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-6", children: [
     /* @__PURE__ */ e.jsx(p.Head, { title: n.title }),
     ve,
@@ -316,7 +316,7 @@ function es({
           a("New entry")
         ] }) }),
         menu: [
-          ...r.total > 0 && m?.export ? [{ label: a("Export CSV"), href: `${u}/export${ee ? `?${ee}` : ""}`, download: !0, icon: /* @__PURE__ */ e.jsx(Fe, {}) }] : [],
+          ...r.total > 0 && m?.export ? [{ label: a("Export CSV"), href: `${u}/export${ee ? `?${ee}` : ""}`, download: !0, icon: /* @__PURE__ */ e.jsx(Ee, {}) }] : [],
           ...h.map((s) => ({ label: s.label, href: s.href, external: s.external, group: s.group }))
         ],
         children: c.length > 1 && /* @__PURE__ */ e.jsxs(t.Select, { value: n.handle, onValueChange: (s) => p.router.get(M(`cms/collections/${s}/entries`)), children: [
@@ -329,10 +329,10 @@ function es({
     /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-2 cms:md:flex-row cms:md:items-start", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:min-w-0 cms:flex-1 cms:flex-wrap cms:items-center cms:gap-2", children: [
         /* @__PURE__ */ e.jsx(t.SearchInput, { value: l.search, onSearch: (s) => b({ search: s }), placeholder: a("Search titles, slugs or #id"), "aria-label": a("Search entries") }),
-        /* @__PURE__ */ e.jsx(V, { label: a("Status"), value: l.status, options: qe(), onChange: (s) => b({ status: s }) }),
+        /* @__PURE__ */ e.jsx(V, { label: a("Status"), value: l.status, options: Ze(), onChange: (s) => b({ status: s }) }),
         Se ? /* @__PURE__ */ e.jsxs(t.Popover, { children: [
           /* @__PURE__ */ e.jsx(t.PopoverTrigger, { asChild: !0, children: /* @__PURE__ */ e.jsxs(t.Button, { variant: "outline", children: [
-            /* @__PURE__ */ e.jsx(Qe, {}),
+            /* @__PURE__ */ e.jsx(Ue, {}),
             " ",
             a("Filters"),
             K > 0 && /* @__PURE__ */ e.jsx(t.Badge, { variant: "secondary", className: "cms:ml-1 cms:px-1.5", children: K })
@@ -340,7 +340,7 @@ function es({
           /* @__PURE__ */ e.jsx(t.PopoverContent, { align: "start", className: "cms:flex cms:w-80 cms:flex-col cms:gap-3", children: B.map((s) => /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:gap-1.5", children: [
             /* @__PURE__ */ e.jsx(t.Label, { htmlFor: `entry-filter-${s.key}`, children: s.label }),
             s.taxonomy ? /* @__PURE__ */ e.jsx(
-              Le,
+              $e,
               {
                 id: `entry-filter-${s.key}`,
                 taxonomy: s.taxonomy,
@@ -381,7 +381,7 @@ function es({
         Me && /* @__PURE__ */ e.jsx("span", { className: "cms:text-xs cms:text-muted-foreground", children: a("Clear the search, filters and sorting to reorder.") }),
         d.length > 0 && /* @__PURE__ */ e.jsxs(t.DropdownMenu, { children: [
           /* @__PURE__ */ e.jsx(t.DropdownMenuTrigger, { asChild: !0, children: /* @__PURE__ */ e.jsxs(t.Button, { variant: "outline", children: [
-            /* @__PURE__ */ e.jsx(Ue, {}),
+            /* @__PURE__ */ e.jsx(Oe, {}),
             " ",
             a("Columns")
           ] }) }),
@@ -420,7 +420,7 @@ function es({
       ] })
     ] }),
     q && $ && /* @__PURE__ */ e.jsx("p", { role: "status", className: "cms:rounded-lg cms:border cms:bg-muted/40 cms:px-4 cms:py-3 cms:text-sm", children: a("This collection has more than :limit entries, too many to drag. Use each row's ⋯ menu to move an entry to the top, the bottom or a position, or its arrows to move it a place.", { limit: $.limit }) }),
-    w && Z && !q ? $?.entries ? /* @__PURE__ */ e.jsx(Ge, { collection: n.handle, rows: $.entries, hierarchical: n.hierarchical === !0, onError: X }) : /* @__PURE__ */ e.jsx(t.Card, { className: "cms:p-6 cms:text-center cms:text-sm cms:text-muted-foreground", role: "status", children: a("Loading the order…") }) : /* @__PURE__ */ e.jsxs(t.Card, { className: "cms:gap-0 cms:overflow-hidden cms:py-0", children: [
+    w && Z && !q ? $?.entries ? /* @__PURE__ */ e.jsx(Xe, { collection: n.handle, rows: $.entries, hierarchical: n.hierarchical === !0, onError: X }) : /* @__PURE__ */ e.jsx(t.Card, { className: "cms:p-6 cms:text-center cms:text-sm cms:text-muted-foreground", role: "status", children: a("Loading the order…") }) : /* @__PURE__ */ e.jsxs(t.Card, { className: "cms:gap-0 cms:overflow-hidden cms:py-0", children: [
       /* @__PURE__ */ e.jsxs(t.Table, { children: [
         /* @__PURE__ */ e.jsx(t.TableHeader, { className: "cms:bg-muted/60", children: /* @__PURE__ */ e.jsxs(t.TableRow, { className: "cms:hover:bg-transparent", children: [
           P.length > 0 && /* @__PURE__ */ e.jsx(t.TableHead, { className: "cms:w-10", children: /* @__PURE__ */ e.jsx(
@@ -438,7 +438,7 @@ function es({
         ] }) }),
         /* @__PURE__ */ e.jsxs(t.TableBody, { children: [
           r.data.length === 0 && /* @__PURE__ */ e.jsx(t.TableRow, { className: "cms:hover:bg-transparent", children: /* @__PURE__ */ e.jsxs(t.TableCell, { colSpan: De, className: "cms:h-32 cms:text-center cms:text-muted-foreground", children: [
-            /* @__PURE__ */ e.jsx(as, { trashed: N, filtered: te(N ? { ...l, status: "" } : l) > 0, canCreate: !!m?.create, createUrl: `${u}/create`, onClear: Y }),
+            /* @__PURE__ */ e.jsx(ts, { trashed: N, filtered: te(N ? { ...l, status: "" } : l) > 0, canCreate: !!m?.create, createUrl: `${u}/create`, onClear: Y }),
             !N && /* @__PURE__ */ e.jsx("div", { className: "cms:mt-2", children: /* @__PURE__ */ e.jsx(t.TrashHint, { count: g, onShow: () => b({ status: "trashed" }) }) })
           ] }) }),
           r.data.map((s, o) => /* @__PURE__ */ e.jsxs(t.TableRow, { className: N ? "sunrice-row-in cms:text-muted-foreground" : "sunrice-row-in", style: { "--i": o }, "data-state": j.includes(s.id) ? "selected" : void 0, children: [
@@ -467,7 +467,7 @@ function es({
                 s.parent && a("under :parent", { parent: s.parent })
               ] })
             ] }),
-            I.map((f) => /* @__PURE__ */ e.jsx(t.TableCell, { className: f.key === "status" ? "" : "cms:text-muted-foreground", children: /* @__PURE__ */ e.jsx("div", { className: "cms:max-w-72 cms:truncate", children: /* @__PURE__ */ e.jsx(ss, { row: s, column: f }) }) }, f.key)),
+            I.map((f) => /* @__PURE__ */ e.jsx(t.TableCell, { className: f.key === "status" ? "" : "cms:text-muted-foreground", children: /* @__PURE__ */ e.jsx("div", { className: "cms:max-w-72 cms:truncate", children: /* @__PURE__ */ e.jsx(es, { row: s, column: f }) }) }, f.key)),
             L && /* @__PURE__ */ e.jsx(t.TableCell, { className: "cms:w-px", children: /* @__PURE__ */ e.jsxs("span", { className: "cms:flex", children: [
               /* @__PURE__ */ e.jsx(t.Button, { variant: "ghost", size: "icon", "aria-label": a("Move :title up", { title: s.title }), onClick: () => p.router.post(M(`cms/entries/${s.id}/move`), { direction: "up" }, { preserveScroll: !0 }), children: /* @__PURE__ */ e.jsx(xe, {}) }),
               /* @__PURE__ */ e.jsx(t.Button, { variant: "ghost", size: "icon", "aria-label": a("Move :title down", { title: s.title }), onClick: () => p.router.post(M(`cms/entries/${s.id}/move`), { direction: "down" }, { preserveScroll: !0 }), children: /* @__PURE__ */ e.jsx(oe, {}) }),
@@ -482,7 +482,7 @@ function es({
                   "aria-label": a("Restore :title", { title: s.title }),
                   onClick: () => p.router.post(M(`cms/entries/${s.id}/restore`), {}, { preserveScroll: !0 }),
                   children: [
-                    /* @__PURE__ */ e.jsx(Re, {}),
+                    /* @__PURE__ */ e.jsx(Ie, {}),
                     " ",
                     a("Restore")
                   ]
@@ -498,10 +498,10 @@ function es({
                   onClick: () => G(
                     a("Permanently delete :title? This can't be undone.", { title: s.title }),
                     () => p.router.post(`${u}/bulk`, { action: "delete", ids: [s.id] }, { preserveScroll: !0 }),
-                    a("Delete")
+                    { label: a("Permanently delete"), destructive: !0 }
                   ),
                   children: [
-                    /* @__PURE__ */ e.jsx(Pe, {}),
+                    /* @__PURE__ */ e.jsx(Fe, {}),
                     " ",
                     a("Permanently delete")
                   ]
@@ -532,7 +532,7 @@ function es({
               "aria-label": a("Previous page"),
               disabled: !r.prev_page_url,
               onClick: () => r.prev_page_url && p.router.get(r.prev_page_url, {}, { preserveScroll: !0 }),
-              children: /* @__PURE__ */ e.jsx(He, { className: "cms:rtl:-scale-x-100" })
+              children: /* @__PURE__ */ e.jsx(Re, { className: "cms:rtl:-scale-x-100" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -544,7 +544,7 @@ function es({
               "aria-label": a("Next page"),
               disabled: !r.next_page_url,
               onClick: () => r.next_page_url && p.router.get(r.next_page_url, {}, { preserveScroll: !0 }),
-              children: /* @__PURE__ */ e.jsx(Ae, { className: "cms:rtl:-scale-x-100" })
+              children: /* @__PURE__ */ e.jsx(He, { className: "cms:rtl:-scale-x-100" })
             }
           )
         ] })
@@ -562,12 +562,12 @@ function V({ id: n, label: c, value: r, options: l, onChange: d, wide: i = !1 })
   ] });
 }
 function ae({ label: n, sortKey: c, sort: r, onSort: l }) {
-  const d = Je(r, c);
+  const d = We(r, c);
   return /* @__PURE__ */ e.jsx(t.TableHead, { "aria-sort": d === "asc" ? "ascending" : d === "desc" ? "descending" : void 0, children: /* @__PURE__ */ e.jsxs(
     "button",
     {
       type: "button",
-      onClick: () => l(We(r, c)),
+      onClick: () => l(Ke(r, c)),
       className: "cms:-ml-2 cms:inline-flex cms:h-8 cms:items-center cms:gap-1 cms:rounded-md cms:px-2 cms:hover:bg-accent cms:hover:text-accent-foreground",
       children: [
         n,
@@ -576,7 +576,7 @@ function ae({ label: n, sortKey: c, sort: r, onSort: l }) {
     }
   ) });
 }
-function ss({ row: n, column: c }) {
+function es({ row: n, column: c }) {
   switch (c.key) {
     case "slug":
       return /* @__PURE__ */ e.jsx("bdi", { dir: "ltr", className: "cms:font-mono", children: n.slug });
@@ -584,7 +584,7 @@ function ss({ row: n, column: c }) {
       return /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-wrap cms:items-center cms:gap-1", children: [
         n.trashed ? /* @__PURE__ */ e.jsx(t.Badge, { variant: "outline", className: "cms:text-destructive", title: a(":status before it was trashed", { status: U(n.status) }), children: a("Trashed") }) : /* @__PURE__ */ e.jsx(le, { status: n.status, changes: n.changes }),
         n.locales.length > 1 && n.locales.filter((r) => !r.main).map((r) => {
-          const l = ts(r);
+          const l = ss(r);
           return /* @__PURE__ */ e.jsxs(
             t.Badge,
             {
@@ -613,10 +613,10 @@ function ss({ row: n, column: c }) {
       return /* @__PURE__ */ e.jsx("span", { title: n.cells[c.key] ?? void 0, children: n.cells[c.key] ?? "—" });
   }
 }
-function ts(n) {
+function ss(n) {
   return n.status === null ? { variant: "outline", className: "cms:border-dashed cms:text-muted-foreground", word: a("missing"), title: a("not translated") } : n.outdated ? { variant: "warning", className: "", word: a("outdated"), title: a(":status, outdated: the main language changed since", { status: U(n.status) }) } : n.status === "published" ? { variant: "secondary", className: "", word: null, title: a("Live") } : { variant: "outline", className: "", word: n.status === "scheduled" ? a("scheduled") : a("draft"), title: U(n.status) };
 }
-function as({ trashed: n, filtered: c, canCreate: r, createUrl: l, onClear: d }) {
+function ts({ trashed: n, filtered: c, canCreate: r, createUrl: l, onClear: d }) {
   return c ? /* @__PURE__ */ e.jsxs("div", { className: "cms:flex cms:flex-col cms:items-center cms:gap-2", children: [
     /* @__PURE__ */ e.jsx("span", { children: a("Nothing matches these filters.") }),
     /* @__PURE__ */ e.jsxs(t.Button, { variant: "outline", size: "sm", onClick: d, children: [
@@ -634,5 +634,5 @@ function as({ trashed: n, filtered: c, canCreate: r, createUrl: l, onClear: d })
   ] });
 }
 export {
-  ps as default
+  xs as default
 };
