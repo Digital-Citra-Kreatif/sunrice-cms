@@ -140,7 +140,7 @@ final class Seo
     {
         $term = $translation->term;
         $alternates = [];
-        foreach ($term->translations as $other) {
+        foreach ($term->translations->sortBy('id') as $other) {
             // The same page in each language: a collection's term page stays in that collection.
             $other->setRelation('term', $term)->in($translation->scope);
             if (($url = $other->url()) !== null) {
@@ -474,7 +474,7 @@ final class Seo
     {
         $entry = $translation->entry;
         $alternates = [];
-        foreach ($entry->translations as $other) {
+        foreach ($entry->translations->sortBy('id') as $other) {
             $other->setRelation('entry', $entry);
             if ($other->isLive() && ($url = $other->url()) !== null) {
                 $alternates[$other->locale] = $url;
