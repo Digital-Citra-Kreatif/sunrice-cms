@@ -219,7 +219,7 @@ function Control({ field, value, onChange, errors, id, content, fill = false, de
         }
         case 'date': {
             const time = field.config?.time === true;
-            return <DatePicker id={id} withTime={time} invalid={invalid} required={field.required === true} value={dateValueFromInput(dateInputValue(value, time))}
+            return <DatePicker id={id} withTime={time} invalid={invalid} aria-describedby={describedBy} required={field.required === true} value={dateValueFromInput(dateInputValue(value, time))}
                 onChange={(picked: string | null) => onChange(dateValueFromInput(picked ?? ''))} />;
         }
         case 'select':

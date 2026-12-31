@@ -74,12 +74,12 @@ final class RedirectResource extends Resource
         return $table
             ->columns([
                 Column::make('from_path')->label('From')->searchable()->sortable(),
-                Column::make('match')->label('Match')->badge()
+                Column::make('match')->label('Match')->badge('outline')
                     ->state(fn (Model $redirect): string => $redirect instanceof Redirect && $redirect->isWildcard() ? __('Everything under it') : __('This address')),
                 Column::make('to_url')->label('To')->searchable(),
                 Column::make('status')->label('Type')->format(fn (string|int|float|bool|null $status): string => __(self::TYPES[(int) $status] ?? (string) $status)),
                 // What answers its address first, worked out for the whole page at once (query()).
-                Column::make('shadowed')->label('Warning')->badge()
+                Column::make('shadowed')->label('Warning')->badge('warning')
                     ->state(fn (Model $redirect): ?string => $redirect instanceof Redirect ? RedirectShadows::badge($redirect) : null),
                 ...(count(Locales::all()) > 1 ? [Column::make('every_language')->label('Every language')->boolean()] : []),
                 Column::make('updated_at')->label('Updated')->date('d/m/Y')->sortable(),

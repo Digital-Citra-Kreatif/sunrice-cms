@@ -1,8 +1,8 @@
-import { j as n, t as x, k as je } from "./admin-CfrNVIzi.js";
+import { j as n, t as x, k as je } from "./admin-CTGYU8bD.js";
 import { c as R, _ as N, u as m } from "./ui-BzV6lfEf.js";
-import { E as se } from "./EntriesPicker-DxL2AKFI.js";
-import { F as E } from "./FieldError-CfOzM9I0.js";
-import { c as A, T as ve, o as ke, d as V, e as we, g as _e, i as te, n as Ne, f as $e, l as L, h as K, j as Se, L as Ae, s as Ce, b as Te, k as Ie, m as Oe, p as Re } from "./TermsPicker-DUEWM-uO.js";
+import { E as se } from "./EntriesPicker-DuX1My1U.js";
+import { F as E } from "./FieldError-C0qjhafp.js";
+import { c as A, T as ve, o as ke, d as V, e as we, g as _e, i as te, n as Ne, f as $e, l as L, h as K, j as Se, L as Ae, s as Ce, b as Te, k as Ie, m as Oe, p as Re } from "./TermsPicker-C4kYGxGi.js";
 import { P as ne } from "./plus-Cn7AaagX.js";
 import { T as re } from "./trash-Djw7mwln.js";
 const ae = {
@@ -465,6 +465,7 @@ function fs({ field: e, value: s, onChange: t, errors: a, id: r, content: l, fil
           id: r,
           withTime: u,
           invalid: o,
+          "aria-describedby": d,
           required: e.required === !0,
           value: V(we(s, u)),
           onChange: (b) => t(V(b ?? ""))
